@@ -1644,6 +1644,23 @@ with sync_playwright() as pw:
             check("見本の結果は1人ずつ（横書きの紙のカード）にも切りかえられ、編集はできない。閉じると消える（保存しない）", one and pg.query_selector(".result-back") is None and pg.evaluate("state.rounds.length") == 0 and pg.evaluate("localStorage.getItem('sc.rounds')") in (None, "[]") and not errs)
         pg.context.close()
 
+    # タップで選ぶ入力（お試し ?tap=1）: ちょん＝選択肢が開いたまま残る → 選んで押すと入る。外を押すと閉じる（入らない）。押したまま動かす今のフリックもそのまま使える
+    pg, errs = open_page(b, {"sc.fields": ALL, "sc.player": "\"たろう\""}, query="?tap=1")
+    start_preset(pg, "firtree")
+    def tapc(sel):
+        r = pg.locator(sel).first.bounding_box(); pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); pg.wait_for_timeout(80)
+    tapc('.fc[data-k="s"][data-i="0"]')
+    open1 = pg.query_selector(".fpop") is not None and pg.evaluate("state.draft.holes[0].strokes") != 7
+    tapc('.fpop .fpc[data-v="7"]')
+    s7 = pg.evaluate("state.draft.holes[0].strokes") == 7 and pg.query_selector(".fpop") is None
+    tapc('.fc[data-k="s"][data-i="0"]'); tapc('.fpop .fpc[data-v="2"]')
+    s2 = pg.evaluate("state.draft.holes[0].strokes") == 2
+    tapc('.fc[data-k="s"][data-i="0"]'); pg.mouse.click(180, 330); pg.wait_for_timeout(80)
+    outside = pg.query_selector(".fpop") is None and pg.evaluate("state.draft.holes[0].strokes") == 2
+    flick(pg, "s", 0, 4); fl = pg.evaluate("state.draft.holes[0].strokes") == 5 and pg.query_selector(".fpop") is None   # フリックは今まで通り（押して動かして離すと決まる）
+    check("タップで選ぶ入力(?tap=1): ちょんで選択肢が残る・選んで押すと入る・外を押すと閉じて変わらない・フリックも今まで通り", open1 and s7 and s2 and outside and fl and not errs)
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))

@@ -2437,6 +2437,8 @@ const TRY = (()=>{ const o={mates:"",show:"",game:"",set:false}, ok={mates:["m1"
     o.set=!!o.mates; if(!o.mates) o.mates="m25";   // 何も付けないときは「前回と同じ＋最近の6人」   // 何も付けないときは「前回と同じ＋最近の6人」（iPhone の候補は出さない）
     o.show=["9","18"].includes(q.get("show"))?q.get("show"):""; o.game=q.get("game")==="skins"?"skins":""; }catch(e){}
   return o; })();
+// タップで選ぶ入力（お試し。?tap=1 で ON、?tap=0 で OFF。端末に覚える）: ちょん＝選択肢が開いたまま残り、選んで押す。押したまま動かす今のフリックもそのまま使える
+const TAPSEL = (()=>{ try{ const q=new URLSearchParams(location.search).get("tap"); if(q==="1") localStorage.setItem("sc.tapSel","1"); else if(q==="0") localStorage.removeItem("sc.tapSel"); return localStorage.getItem("sc.tapSel")==="1"; }catch(e){ return false; } })();
 const TRY_NAMES = ["はなこ","じろう","さぶろう","ゆきこ","けんた","みさき","だいき","あやか"];
 const SHOW_PRESETS = (()=>{ try{ if(/[?&]presets=1/.test(location.search)) localStorage.setItem("sc.presets","1"); if(/[?&]presets=0/.test(location.search)) localStorage.removeItem("sc.presets"); return localStorage.getItem("sc.presets")==="1"; }catch(e){ return false; } })();
 /* 選べるコース = 登録済み + （確認用のときだけ）まだ追加していない用意済みコース（id は "preset:キー"） */
@@ -2504,7 +2506,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-41-1000";
+const BUILD = "2026-12-42-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -4565,10 +4567,20 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
     if(c.prop){ const W=document.documentElement.clientWidth, rs=c.vals.length-1-c.def, ls=c.def, k=dx>=0?(rs?Math.min(c.cw,(W-10-st.x)/rs):1):(ls?Math.min(c.cw,(st.x-10)/ls):1);
       const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/Math.max(8,k)))); if(i!==st.idx) mark(i); return; }
     const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/st.step))); if(i!==st.idx) mark(i); });
+  let sticky=null;   // タップで選ぶ入力: 開いたまま残っている選択肢
+  function closeSticky(){ if(!sticky) return; try{ sticky.pop.remove(); }catch(_){} sticky.el.classList.remove("down"); sticky=null; }
   function end(e,commit){
     if(!st||e.pointerId!==st.id) return;
-    const c=st.cfg, kind=st.kind, who=st.who, idx=st.idx, moved=!!st.moved; st.el.classList.remove("down"); if(pop) pop.remove(); pop=null; st=null;
+    const c=st.cfg, kind=st.kind, who=st.who, idx=st.idx, moved=!!st.moved; st.el.classList.remove("down");
+    if(commit && TAPSEL && !moved){ sticky={pop,c,kind,who,el:st.el}; st.el.classList.add("down"); pop.style.pointerEvents="auto"; pop=null; st=null; return; }   // ちょん＝開いたまま残す
+    if(pop) pop.remove(); pop=null; st=null;
     if(!commit) return;
+    apply(c,kind,who,idx);
+  }
+  document.addEventListener("pointerdown",e=>{ if(!sticky) return; const cell=e.target.closest&&e.target.closest(".fpop .fpc"), S=sticky;
+    e.stopPropagation(); e.preventDefault(); closeSticky();
+    if(cell && S.pop.contains(cell)) apply(S.c,S.kind,S.who,S.c.type==="cross"?cell.dataset.k:+cell.dataset.k); },true);
+  function apply(c,kind,who,idx){
     const X1=fctx(); if(X1&&X1.card){ if(kind==="m"){ const cd=X1.d, hh=X1.hole, PP=cd.players.length, v=c.vals[idx]; cd.medals=cd.medals||{}; const arr=(cd.medals[hh]||Array(PP).fill(0)).slice();
         if(v>0) arr.forEach((x,k)=>{ if(x===v) arr[k]=0; }); arr[who]=v; cd.medals[hh]=arr; saveCDraft(); render(); } return; }
     const d=state.draft; if(!d) return; const h=d.holes[state.hole];
