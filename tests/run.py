@@ -34,7 +34,7 @@ def check(name, cond):
     results.append((bool(cond), name)); print(("OK  " if cond else "NG  ") + name)
 
 def open_page(b, ls=None, dark=False, offline=False, repl=None, query=""):
-    ls = {"sc.flickTip": True, "sc.presets": "1", **(ls or {})}   # 用意済みコースはふだんは出さないが、テストでは出す   # 初回のフリック案内は、ふだんのテストでは出さない
+    ls = {"sc.flickTip": True, "sc.presets": "1", "sc.tapSel": "0", **(ls or {})}   # 用意済みコースはふだんは出さないが、テストでは出す   # 初回のフリック案内は、ふだんのテストでは出さない
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src = re.sub(r'const CF_URL = "[^"]*";', 'const CF_URL = "";', src, count=1)  # ふだんのテストは引っ越しの案内なし
     for a, z in (repl or {}).items(): src = src.replace(a, z)
@@ -1401,7 +1401,7 @@ with sync_playwright() as pw:
         src = (src.replace("setTimeout(checkUpdate, 1500);", "").replace("setTimeout(maybeShowA2HS, 2500);", "").replace("const state = {", "const state = window.state = {")
                   .replace("async function connect(){", "window.connect=async()=>{ await backup(); await legacyPull(); }; window.realConnect=()=>connect(); window.backup=()=>backup(); window.pendN=()=>pendN(); async function connect(){")
                   .replace("function ocrApplyRes(", "window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
-        src = src.replace("<body>", "<body><script>if(!sessionStorage.t){sessionStorage.t=1;localStorage.clear();localStorage.setItem('sc.player',JSON.stringify('たろう'));localStorage.setItem('sc.flickTip','true');localStorage.setItem('sc.presets','1');localStorage.setItem('sc.fields',JSON.stringify(%s));}</script>" % json.dumps(ALL), 1)
+        src = src.replace("<body>", "<body><script>if(!sessionStorage.t){sessionStorage.t=1;localStorage.clear();localStorage.setItem('sc.player',JSON.stringify('たろう'));localStorage.setItem('sc.flickTip','true');localStorage.setItem('sc.presets','1');localStorage.setItem('sc.tapSel','0');localStorage.setItem('sc.fields',JSON.stringify(%s));}</script>" % json.dumps(ALL), 1)
         open(os.path.join(ROOT, "_test_cf.html"), "w", encoding="utf-8").write(src)
         ctx = b.new_context(viewport={"width": 375, "height": 667}, service_workers="block"); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -1414,7 +1414,7 @@ with sync_playwright() as pw:
         check("Web版: コースも保存される", any(c.get("name") for c in srvr["courses"]))
         # 新しい端末（買い替え・入れ直し）: ほかの人の記録は勝手に入らない。「バックアップから戻す」で、同じ名前の記録だけ戻る
         pg.evaluate("fetch('/api',{method:'POST',body:JSON.stringify({action:'saveRound',round:{id:'other1',player:'べつのひと',courseId:'cZ',courseName:'よそ',date:'2026-10-02',createdAt:5,holes:[{par:3,strokes:3,putts:2}]}})})"); pg.wait_for_timeout(200)
-        pg.evaluate("localStorage.clear(); localStorage.setItem('sc.flickTip','true'); localStorage.setItem('sc.presets','1')"); pg.reload(); pg.wait_for_timeout(1200)
+        pg.evaluate("localStorage.clear(); localStorage.setItem('sc.flickTip','true'); localStorage.setItem('sc.presets','1'); localStorage.setItem('sc.tapSel','0')"); pg.reload(); pg.wait_for_timeout(1200)
         C(pg, "nav.tabs [data-tab=history]"); pg.wait_for_timeout(200)
         C(pg, "[data-act=bk-open]")
         check("新しい端末: サーバーにあるほかの人の記録は入らない（履歴は空）", pg.evaluate("state.rounds.length") == 0 and pg.query_selector("[data-act=toggle-round]") is None and pg.query_selector("[data-act=restore]") is not None)

@@ -2437,8 +2437,8 @@ const TRY = (()=>{ const o={mates:"",show:"",game:"",set:false}, ok={mates:["m1"
     o.set=!!o.mates; if(!o.mates) o.mates="m25";   // 何も付けないときは「前回と同じ＋最近の6人」   // 何も付けないときは「前回と同じ＋最近の6人」（iPhone の候補は出さない）
     o.show=["9","18"].includes(q.get("show"))?q.get("show"):""; o.game=q.get("game")==="skins"?"skins":""; }catch(e){}
   return o; })();
-// タップで選ぶ入力（お試し。?tap=1 で ON、?tap=0 で OFF。端末に覚える）: ちょん＝選択肢が開いたまま残り、選んで押す。押したまま動かす今のフリックもそのまま使える
-const TAPSEL = (()=>{ try{ const q=new URLSearchParams(location.search).get("tap"); if(q==="1") localStorage.setItem("sc.tapSel","1"); else if(q==="0") localStorage.removeItem("sc.tapSel"); return localStorage.getItem("sc.tapSel")==="1"; }catch(e){ return false; } })();
+// タップで選ぶ入力（2026-12-43 から ふつうの動き）: ちょん＝選択肢が開いたまま残り、選んで押す。押したまま動かす今のフリックもそのまま使える。?tap=0 で昔の形（ちょん＝今の値が入る）、?tap=1 で戻す（端末に覚える）
+const TAPSEL = (()=>{ try{ const q=new URLSearchParams(location.search).get("tap"); if(q==="0") localStorage.setItem("sc.tapSel","0"); else if(q==="1") localStorage.removeItem("sc.tapSel"); return localStorage.getItem("sc.tapSel")!=="0"; }catch(e){ return true; } })();
 const TRY_NAMES = ["はなこ","じろう","さぶろう","ゆきこ","けんた","みさき","だいき","あやか"];
 const SHOW_PRESETS = (()=>{ try{ if(/[?&]presets=1/.test(location.search)) localStorage.setItem("sc.presets","1"); if(/[?&]presets=0/.test(location.search)) localStorage.removeItem("sc.presets"); return localStorage.getItem("sc.presets")==="1"; }catch(e){ return false; } })();
 /* 選べるコース = 登録済み + （確認用のときだけ）まだ追加していない用意済みコース（id は "preset:キー"） */
@@ -2506,7 +2506,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-42-1000";
+const BUILD = "2026-12-43-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
