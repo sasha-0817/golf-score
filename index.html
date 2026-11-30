@@ -9,6 +9,14 @@
 <meta name="apple-mobile-web-app-title" content="スコアカード">
 <meta name="theme-color" content="#F1F4F3">
 <meta name="color-scheme" content="light">
+<meta name="description" content="ショートコースのスコアを記録・分析。ゲームもできる、無料のスコアカード">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GOLF SC.">
+<meta property="og:title" content="GOLF SC. ショートコース スコアカード">
+<meta property="og:description" content="ショートコースのスコアを記録・分析。ゲームもできる、無料のスコアカード">
+<meta property="og:image" content="https://golf-score-bd6.pages.dev/icon-512.png">
+<meta property="og:url" content="https://golf-score-bd6.pages.dev/">
+<meta name="twitter:card" content="summary">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2374,6 +2382,8 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .cdt .m-bogey,.cdt .m-double,.cdt .m-triple{font-size:14px!important}
 .pv .m-bogey,.pv .m-double,.pv .m-triple{font-size:17px!important}
 .rec2.multi .pv .m-bogey,.rec2.multi .pv .m-double,.rec2.multi .pv .m-triple{font-size:15px!important}
+/* 結果カードの右下にアドレス（LINE などで見た人がたどり着けるように。2026-12-44） */
+.rc-url{text-align:right;font:700 11px/1 var(--f-num);letter-spacing:.02em;color:#0B1310;opacity:.55;margin-top:5px;padding-right:2px}
 </style>
 
 </head>
@@ -2506,7 +2516,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-43-1000";
+const BUILD = "2026-12-44-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2527,6 +2537,7 @@ const isStandalone = () => window.matchMedia("(display-mode: standalone)").match
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const isAndroid = /Android/.test(ua);
+const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter/i.test(ua);   // LINE などのアプリ内の画面（ここではホーム画面に追加できない）
 function maybeShowA2HS(){
   if(isStandalone() || !(isIOS || isAndroid)) return;
   const st = LS.get("sc.a2hs", null);
@@ -2534,14 +2545,17 @@ function maybeShowA2HS(){
   if(document.body.classList.contains("recording")) return;
   const share = '<svg viewBox="0 0 24 24" class="a2-ico"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const dots = '<svg viewBox="0 0 24 24" class="a2-ico"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
-  const steps = isIOS
+  const steps = inApp
+    ? (isIOS ? `<ol class="a2-steps"><li>画面の右下（または右上）の ${dots} または <b>Safari のマーク</b> をタップ</li><li><b>「Safari で開く」</b>（ブラウザで開く）を選ぶ</li><li>開いたら、もう一度この案内が出ます</li></ol>`
+                : `<ol class="a2-steps"><li>右上の ${dots} <b>メニュー</b> をタップ</li><li><b>「他のアプリで開く」</b>または<b>「ブラウザで開く」</b>（Chrome）を選ぶ</li><li>開いたら、もう一度この案内が出ます</li></ol>`)
+    : isIOS
     ? `<ol class="a2-steps"><li>画面下の ${share} <b>共有</b> ボタンをタップ</li><li>メニューを下へスクロールして <b>「ホーム画面に追加」</b></li><li>右上の <b>「追加」</b> をタップ</li></ol>`
     : (installEvt ? `<button class="a2-install" data-act="a2-install">ホーム画面に追加する</button>`
                   : `<ol class="a2-steps"><li>右上の ${dots} <b>メニュー</b> をタップ</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b></li></ol>`);
   const el = document.createElement("div");
   el.className = "a2-back"; el.id = "a2";
   el.innerHTML = `<div class="a2-sheet" role="dialog" aria-label="ホーム画面に追加">
-    <div class="a2-head"><img src="icon-192.png" alt=""><div><b>GOLF SC. をホーム画面に</b><span>アプリのように1タップで開けて、電波が弱くても使えます</span></div></div>
+    <div class="a2-head"><img src="icon-192.png" alt=""><div><b>${inApp?"ブラウザで開くと、ホーム画面に追加できます":"GOLF SC. をホーム画面に"}</b><span>${inApp?"いまの画面（LINE など）では追加できません":"アプリのように1タップで開けて、電波が弱くても使えます"}</span></div></div>
     ${steps}
     <label class="a2-never"><input type="checkbox" id="a2-never"> 今後表示しない</label>
     <button class="a2-close" data-act="a2-close">閉じる</button></div>`;
@@ -2922,7 +2936,7 @@ function resultOverlay(r){
         <div><span>OB</span><b>${s.obN||(fields().ob&&!r.card)?s.obN:"—"}</b></div>
       </div>
       ${state.resultGhost?(()=>{ const g=state.resultGhost, me=t.score, df=me-g.best; return `<div class="rc-skins rc-game"><div class="rs-h"><span>GHOST</span>ゴースト<em>${df<0?"ベスト更新":df===0?"ベストと同じ":"ベストに届かず"}</em></div><div class="rs-row"><span class="rs-n">ゴースト</span><span class="rs-c"></span><b>${g.best}</b></div><div class="rs-row top"><span class="rs-n">今回</span><span class="rs-c"></span><b>${me}</b></div><div class="rs-sum">${df<0?`ゴーストに ${-df}打 勝ち`:df===0?"ゴーストと同じスコア":`ゴーストに ${df}打 負け`}</div></div>`; })():""}
-      <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div>
+      <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golf-score-bd6.pages.dev</div>
     </div></div>`}
     ${(state.resultGroup||[]).length>1?(()=>{ const g=state.resultGroup, nm=g.map(x=>x.player);
       return `<div class="rc-who" role="group" aria-label="だれのリザルト"><button data-act="result-all" aria-pressed="${!!state.resultAll}">みんな</button>${g.map((x,k)=>`<button data-act="result-pick" data-id="${esc(x.id)}" aria-pressed="${!state.resultAll&&x.id===r.id}">${esc(dupLabel(nm,k))}</button>`).join("")}</div>`; })():""}
@@ -2955,7 +2969,7 @@ function groupCard(g){
   return `<div class="result-card paper grp-card"><div class="rc-band"><b>${esc(r0.courseName)}</b><span class="rc-date">${y}.${m}.${d}</span></div><div class="rc-in">
     <div class="rc-sc">${table}</div>
     ${gameBox}
-    <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div>
+    <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golf-score-bd6.pages.dev</div>
   </div></div>`;
 }
 /* お試し: ?show=9 / ?show=18 で、見本の4人の結果を開く（保存はしない） */
@@ -3955,7 +3969,7 @@ async function shotCard(card){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function shareFiles(files){
-  if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:"GOLF SC."}); return; }
+  if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:"GOLF SC.", text:"GOLF SC. で記録しました https://golf-score-bd6.pages.dev"}); return; }
   for(const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,250)); }
   toast(files.length>1?`${files.length}枚の画像を保存しました`:"画像を保存しました");
 }

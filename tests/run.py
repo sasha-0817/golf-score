@@ -1661,6 +1661,27 @@ with sync_playwright() as pw:
     check("タップで選ぶ入力(?tap=1): ちょんで選択肢が残る・選んで押すと入る・外を押すと閉じて変わらない・フリックも今まで通り", open1 and s7 and s2 and outside and fl and not errs)
     pg.context.close()
 
+    # ホーム画面に追加の案内: iPhone / Android / LINE などの中の画面（そこでは追加できないのでブラウザで開く案内）。結果カードにはアドレスが入る
+    _src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    _src = re.sub(r'const CF_URL = "[^"]*";', 'const CF_URL = "";', _src, count=1).replace("setTimeout(checkUpdate, 1500);", "")
+    _p = os.path.join(ROOT, "_test_a2.html"); open(_p, "w", encoding="utf-8").write(_src)
+    _UA = {"ac": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+           "al": "Mozilla/5.0 (Linux; Android 13; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0 Mobile Safari/537.36 Line/13.0.0",
+           "il": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Line/13.0.0",
+           "is": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"}
+    _T = {}
+    for _k, _ua in _UA.items():
+        _c = b.new_context(user_agent=_ua, viewport={"width": 375, "height": 667}); _g = _c.new_page(); _g.goto("file://" + _p); _g.wait_for_timeout(3200)
+        _T[_k] = _g.evaluate("document.querySelector('#a2')?document.querySelector('#a2').innerText.replace(/\\s+/g,' '):''"); _c.close()
+    os.remove(_p)
+    check("ホーム画面の案内: Android のブラウザ・iPhone の Safari では追加の手順、LINE などの中の画面ではブラウザで開く案内（iPhone・Android とも）",
+          "ホーム画面に追加" in _T["ac"] and "共有" in _T["is"] and "ブラウザで開く" in _T["al"] and "Safari で開く" in _T["il"] and "追加できません" in _T["al"] and "追加できません" in _T["il"])
+    pg, errs = open_page(b, {"sc.fields": NONE, "sc.player": "\"たろう\""})
+    start_preset(pg, "firtree"); play_round(pg, NONE)
+    check("結果カードの右下に、アプリのアドレスが入る（LINE などで見た人がたどり着ける）", "golf-score-bd6.pages.dev" in (pg.evaluate("document.querySelector('.result-card .rc-url')?.textContent") or ""))
+    check("リンクの紹介用の情報（タイトル・説明・画像）がページに入っている", pg.evaluate("!!document.querySelector('meta[property=\"og:title\"]') && !!document.querySelector('meta[property=\"og:image\"]')"))
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))
