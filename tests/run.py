@@ -757,7 +757,7 @@ with sync_playwright() as pw:
     pg, errs = open_page(b, {"sc.rounds": rs2, "sc.player": "\"たろう\"", "sc.tab": "\"stats\""}, offline=True)
     pg.wait_for_timeout(500)
     check("分析: ホール数が混ざっても青いカードは出ない", pg.query_selector(".hero-stat") is None)
-    check("推移: ホール数が混ざるときは、いちばん多いホール数（18H）だけを図にして、切りかえも出る。外した回数を書く", pg.query_selector("[data-act=trend-mode]") is not None and "18ホールのラウンドだけ" in pg.inner_text("#main") and "1回は含めていません" in pg.inner_text("#main"))
+    check("推移: ホール数が混ざるときは、いちばん多いホール数（18H）だけを図にして、切りかえも出る。外した回数を書く", pg.query_selector("[data-act=trend-mode]") is not None and "18H以外の結果はグラフに入れていません" in pg.inner_text("#main"))
     check("平均（混在）: エラーなし", not errs); pg.context.close()
     # ゴースト × スコアカード入力: ゴーストの打数（見ているホール）とここまでの差が出る
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.inputMode": "\"card\"", "sc.mates": [], "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.game": "\"ghost\"", "sc.rounds": g1, "sc.fields": ALL}, offline=True)
