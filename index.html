@@ -2384,6 +2384,10 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .rec2.multi .pv .m-bogey,.rec2.multi .pv .m-double,.rec2.multi .pv .m-triple{font-size:15px!important}
 /* 結果カードの右下にアドレス（LINE などで見た人がたどり着けるように。2026-12-44） */
 .rc-url{text-align:right;font:700 11px/1 var(--f-num);letter-spacing:.02em;color:#0B1310;opacity:.55;margin-top:5px;padding-right:2px}
+/* 問い合わせのリンク（全画面の一番下。記録中は出さない。共通のGoogleフォーム。2026-12-46） */
+.site-foot{display:flex;justify-content:center;padding:6px 0 10px}
+.site-foot a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 20px;font-size:14px;font-weight:700;color:var(--muted,#5B6B64);text-decoration:underline;text-underline-offset:3px}
+body.recording .site-foot{display:none}
 </style>
 
 </head>
@@ -2400,6 +2404,7 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
     <button role="tab" data-tab="courses" aria-selected="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="9" ry="5"/><path d="M12 15V3l6 2.5L12 8"/></svg>コース</button>
   </nav>
   <main id="main"></main>
+  <footer class="site-foot"><a data-contact href="https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform?usp=pp_url&amp;entry.20427854=golf-score/home" target="_blank" rel="noopener">問い合わせ</a></footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -2516,7 +2521,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-45-1000";
+const BUILD = "2026-12-46-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2568,6 +2573,17 @@ document.addEventListener("click", async ev=>{
   $("#a2")?.remove();
 });
 setTimeout(maybeShowA2HS, 2500);
+
+/* ---------- 問い合わせのリンク（画面名と端末の情報を、押した瞬間にフォームへ足す。個人を特定する情報は読まない） ---------- */
+document.addEventListener("click", ev=>{
+  const a = ev.target.closest && ev.target.closest("a[data-contact]"); if(!a) return;
+  const screen = ({record:"home", stats:"stats", history:"history", courses:"courses"})[state.tab] || "home";
+  const u = navigator.userAgent;
+  const os = /iPhone|iPad|iPod/.test(u) ? "iOS " + ((u.match(/OS (\d+)[_.](\d+)/)||[])[1]||"?") : /Android/.test(u) ? "Android " + ((u.match(/Android (\d+)/)||[])[1]||"?") : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "other";
+  const br = /Line\//.test(u) ? "LINE" : /EdgA?\//.test(u) ? "Edge" : /CriOS|Chrome\//.test(u) ? "Chrome" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "other";
+  const info = [os, br, innerWidth + "x" + innerHeight, isStandalone() ? "app" : "web", BUILD].join(" / ");
+  a.href = "https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform?usp=pp_url&entry.20427854=" + encodeURIComponent("golf-score/" + screen) + "&entry.1956477641=" + encodeURIComponent(info);
+}, true);
 
 /* ---------- storage: Google スプレッドシート (Apps Script) ---------- */
 // ↓ Apps Script を「ウェブアプリ」として公開したときの URL を貼り付けてください

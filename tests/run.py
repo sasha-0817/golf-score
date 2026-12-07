@@ -1682,6 +1682,22 @@ with sync_playwright() as pw:
     check("リンクの紹介用の情報（タイトル・説明・画像）がページに入っている", pg.evaluate("!!document.querySelector('meta[property=\"og:title\"]') && !!document.querySelector('meta[property=\"og:image\"]')"))
     pg.context.close()
 
+    # 問い合わせのリンク: 記録中以外の画面の一番下に1つ。高さ44px以上。押した瞬間に画面名と端末情報が足される。記録中は出さない
+    pg, errs = open_page(b, {"sc.fields": ALL, "sc.player": "\"たろう\""})
+    pg.evaluate("document.addEventListener('click',e=>{ if(e.target.closest('a[data-contact]')) e.preventDefault(); })")   # 画面を離れないように
+    _ok = True; _hrefs = {}
+    for _tab, _name in (("record", "home"), ("stats", "stats"), ("history", "history"), ("courses", "courses")):
+        C(pg, f"nav.tabs [data-tab={_tab}]"); pg.wait_for_timeout(300)
+        _a = pg.locator("a[data-contact]"); _bb = _a.first.bounding_box()
+        pg.evaluate("document.querySelector('a[data-contact]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))")
+        _h = pg.evaluate("document.querySelector('a[data-contact]').href"); _hrefs[_tab] = _h
+        _ok = _ok and _a.count() == 1 and _bb["height"] >= 44 and ("entry.20427854=golf-score%2F" + _name) in _h and "entry.1956477641=" in _h and _h.startswith("https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform")
+    check("問い合わせのリンク: 記録・分析・履歴・コースの一番下に1つ（高さ44px以上）。押すと画面名（home/stats/history/courses）と端末の情報がフォームの欄に入る", _ok and not errs)
+    C(pg, "nav.tabs [data-tab=record]"); pg.wait_for_timeout(200)
+    start_preset(pg, "firtree"); pg.wait_for_timeout(300)
+    check("問い合わせのリンク: 記録中は出ない", pg.evaluate("document.body.classList.contains('recording')") and not pg.is_visible("a[data-contact]"))
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))
