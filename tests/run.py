@@ -1703,7 +1703,7 @@ with sync_playwright() as pw:
     pg.context.close()
     _tp = open(os.path.join(ROOT, "terms.html"), encoding="utf-8").read(); _ap = open(os.path.join(ROOT, "about.html"), encoding="utf-8").read(); _pp = open(os.path.join(ROOT, "privacy.html"), encoding="utf-8").read()
     _idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    check("利用規約・運営者情報・プライバシーポリシー: 3ページとも、運営者名（ヘッジホッグ・アップワークス）と、4つのリンク（問い合わせ・規約・プライバシー・運営者）が入っている", all("ヘッジホッグ・アップワークス" in t and 'href="/terms"' in t and 'href="/privacy"' in t and 'href="/about"' in t and "data-contact" in t for t in (_tp, _ap, _pp)) and "第10条" in _tp)
+    check("利用規約・運営者情報・プライバシーポリシー: 3ページとも、運営者名（ヘッジホッグ・アップワークス）と、4つのリンク（問い合わせ・規約・プライバシー・運営者）が入っている", all("ヘッジホッグ・アップワークス" in t and 'href="/terms"' in t and 'href="/privacy"' in t and 'href="/about"' in t and "data-contact" in t for t in (_tp, _ap, _pp)) and "第7条" in _tp and "第8条" not in _tp and "/privacy" in _tp)
     check("Google 検索用の文字: タイトル・説明文・canonical・robots.txt・sitemap.xml", "<title>GOLF SC.｜ショートコースのスコア管理アプリ(無料)</title>" in _idx and "登録もログインもいりません" in _idx and 'rel="canonical"' in _idx and os.path.exists(os.path.join(ROOT, "robots.txt")) and os.path.exists(os.path.join(ROOT, "sitemap.xml")))
 
     b.close()
