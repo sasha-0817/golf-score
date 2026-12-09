@@ -9,14 +9,16 @@
 <meta name="apple-mobile-web-app-title" content="スコアカード">
 <meta name="theme-color" content="#F1F4F3">
 <meta name="color-scheme" content="light">
-<meta name="description" content="ショートコースのスコアを記録・分析。ゲームもできる、無料のスコアカード">
+<meta name="description" content="ショートコースのスコアを、1ホールずつかんたんに記録。分析やスキンズなどのゲーム、LINEで送れる結果カードも。登録もログインもいりません。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GOLF SC.">
-<meta property="og:title" content="GOLF SC. ショートコース スコアカード">
-<meta property="og:description" content="ショートコースのスコアを記録・分析。ゲームもできる、無料のスコアカード">
+<meta property="og:title" content="GOLF SC.｜ショートコースのスコア管理アプリ(無料)">
+<meta property="og:description" content="ショートコースのスコアを、1ホールずつかんたんに記録。分析やスキンズなどのゲーム、LINEで送れる結果カードも。登録もログインもいりません。">
 <meta property="og:image" content="https://golf-score-bd6.pages.dev/icon-512.png">
 <meta property="og:url" content="https://golf-score-bd6.pages.dev/">
 <meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://golf-score-bd6.pages.dev/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GOLF SC.","alternateName":["ゴルフSC","ショートコース スコアカード"],"url":"https://golf-score-bd6.pages.dev/"}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -210,7 +212,7 @@ select.ph{color:var(--muted)}
 .stat-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#1E3A8A,#2F7DE1);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px #2F7DE1}
 
 </style>
-<title>ショートコース スコアカード</title>
+<title>GOLF SC.｜ショートコースのスコア管理アプリ(無料)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -2384,10 +2386,14 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .rec2.multi .pv .m-bogey,.rec2.multi .pv .m-double,.rec2.multi .pv .m-triple{font-size:15px!important}
 /* 結果カードの右下にアドレス（LINE などで見た人がたどり着けるように。2026-12-44） */
 .rc-url{text-align:right;font:700 11px/1 var(--f-num);letter-spacing:.02em;color:#0B1310;opacity:.55;margin-top:5px;padding-right:2px}
-/* 問い合わせのリンク（全画面の一番下。記録中は出さない。共通のGoogleフォーム。2026-12-46） */
-.site-foot{display:flex;justify-content:center;padding:6px 0 10px}
-.site-foot a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 20px;font-size:14px;font-weight:700;color:var(--muted,#5B6B64);text-decoration:underline;text-underline-offset:3px}
-body.recording .site-foot{display:none}
+/* メニュー（右上の「…」。問い合わせ・規約・プライバシー・運営者。2026-12-47） */
+.hd-r{display:flex;align-items:center;gap:8px}
+.menu-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink,#0B1310);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.menu-btn svg{fill:currentColor}
+.menu-btn:active{background:rgba(0,0,0,.06)}
+.menu-sheet a.m-link{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--rec-line);background:var(--rec-bg);color:var(--rec-fg);font-weight:700;font-size:15px;text-decoration:none}
+.menu-sheet a.m-link small{font-weight:400;font-size:13px;color:var(--rec-muted)}
+.menu-sheet .m-ver{text-align:center;font-size:12px;color:var(--rec-muted);margin:2px 0 0}
 </style>
 
 </head>
@@ -2395,7 +2401,7 @@ body.recording .site-foot{display:none}
 <div class="wrap">
   <header class="top">
     <div class="brand"><img src="mark.png" alt=""><div class="wm"><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></div></div>
-    <div class="sync" id="sync" hidden></div>
+    <div class="hd-r"><div class="sync" id="sync" hidden></div><button class="menu-btn" data-act="menu-open" aria-label="メニュー（問い合わせ・規約など）"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
   </header>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="record" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 21V3"/><path d="M6 4l11 3.5L6 11"/><path d="M3 21h10"/></svg>記録</button>
@@ -2404,7 +2410,6 @@ body.recording .site-foot{display:none}
     <button role="tab" data-tab="courses" aria-selected="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="9" ry="5"/><path d="M12 15V3l6 2.5L12 8"/></svg>コース</button>
   </nav>
   <main id="main"></main>
-  <footer class="site-foot"><a data-contact href="https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform?usp=pp_url&amp;entry.20427854=golf-score/home" target="_blank" rel="noopener">問い合わせ</a></footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -2521,7 +2526,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-46-1000";
+const BUILD = "2026-12-47-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2574,14 +2579,21 @@ document.addEventListener("click", async ev=>{
 });
 setTimeout(maybeShowA2HS, 2500);
 
-/* ---------- 問い合わせのリンク（画面名と端末の情報を、押した瞬間にフォームへ足す。個人を特定する情報は読まない） ---------- */
+/* ---------- 問い合わせのリンク（画面名と端末の情報を、押した瞬間にフォームへ足す。個人を特定する情報は読まない。爆速日程・スグコンと同じ書き方） ---------- */
 document.addEventListener("click", ev=>{
   const a = ev.target.closest && ev.target.closest("a[data-contact]"); if(!a) return;
   const screen = ({record:"home", stats:"stats", history:"history", courses:"courses"})[state.tab] || "home";
-  const u = navigator.userAgent;
-  const os = /iPhone|iPad|iPod/.test(u) ? "iOS " + ((u.match(/OS (\d+)[_.](\d+)/)||[])[1]||"?") : /Android/.test(u) ? "Android " + ((u.match(/Android (\d+)/)||[])[1]||"?") : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "other";
-  const br = /Line\//.test(u) ? "LINE" : /EdgA?\//.test(u) ? "Edge" : /CriOS|Chrome\//.test(u) ? "Chrome" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "other";
-  const info = [os, br, innerWidth + "x" + innerHeight, isStandalone() ? "app" : "web", BUILD].join(" / ");
+  const u = navigator.userAgent, m = re => (u.match(re)||[])[1]||"";
+  let os = "";
+  if(/iPhone|iPod/.test(u)) os = "iPhone iOS " + m(/OS (\d+[_\d]*)/).replace(/_/g,".");
+  else if(/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1)) os = "iPad";
+  else if(/Android/.test(u)) os = "Android " + m(/Android (\d+[.\d]*)/);
+  else if(/Windows/.test(u)) os = "Windows"; else if(/Macintosh/.test(u)) os = "Mac"; else if(/CrOS/.test(u)) os = "ChromeOS"; else if(/Linux/.test(u)) os = "Linux";
+  let br = "ブラウザ不明";
+  if(/Line\//.test(u)) br = "LINE内"; else if(/Instagram/.test(u)) br = "Instagram内"; else if(/FBAN|FBAV/.test(u)) br = "Facebook内";
+  else if(/EdgiOS|EdgA|Edg\//.test(u)) br = "Edge"; else if(/FxiOS|Firefox/.test(u)) br = "Firefox"; else if(/SamsungBrowser/.test(u)) br = "Samsung";
+  else if(/CriOS|Chrome/.test(u)) br = "Chrome"; else if(/Safari/.test(u)) br = "Safari";
+  const info = [os.trim(), br, innerWidth + "x" + innerHeight, isStandalone() ? "ホーム画面から" : "ブラウザ", BUILD].filter(Boolean).join(" / ");
   a.href = "https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform?usp=pp_url&entry.20427854=" + encodeURIComponent("golf-score/" + screen) + "&entry.1956477641=" + encodeURIComponent(info);
 }, true);
 
@@ -2801,6 +2813,15 @@ function roundMates(r){ const g=roundGroup(r); if(!g.length) return "";
 const MEMO_MAX = 200;
 function memoSheet(){ const r=state.rounds.find(x=>x.id===state.memoId); if(!r) return "";
   return `<div class="sheet-back memo-back" data-act="memo-close"><div class="sheet memo-sheet" data-stop="1"><p>メモ</p><textarea id="memo-in" maxlength="${MEMO_MAX}" rows="4" placeholder="天気・調子・気づいたことなど">${esc(r.memo||"")}</textarea><button class="memo-ok" data-act="memo-save">保存する</button><button data-act="memo-close">やめる</button></div></div>`; }
+function menuSheet(){
+  const FORM="https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform?usp=pp_url&amp;entry.20427854=golf-score/home";
+  return `<div class="sheet-back" data-act="menu-close"><div class="sheet menu-sheet" data-stop="1"><p>メニュー</p>
+    <a class="m-link" data-contact href="${FORM}" target="_blank" rel="noopener">問い合わせ<small>不具合・ご意見</small></a>
+    <a class="m-link" href="/terms" target="_blank" rel="noopener">利用規約</a>
+    <a class="m-link" href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
+    <a class="m-link" href="/about" target="_blank" rel="noopener">運営者情報</a>
+    <button data-act="menu-close">閉じる</button><p class="m-ver">GOLF SC. ${esc(BUILD)}</p></div></div>`;
+}
 function bkSheet(){
   return `<div class="sheet-back" data-act="bk-close"><div class="sheet data-sheet" data-stop="1"><p>バックアップ</p><div class="ds-msg">${esc(backupLine())}</div>
     <button data-act="file-save">記録をファイルに保存</button><button data-act="file-pick">ファイルから読み込む</button>${hasBackend?`<button data-act="restore">バックアップから戻す</button>`:""}<button data-act="bk-close">閉じる</button></div></div>`;
@@ -2900,6 +2921,7 @@ function render(){
   m.innerHTML = `${moveBar}<section class="view">${view()}</section>`;
   [".game-sheet",".rp",".ocr-sheet",".ocr-scroll"].forEach((q,i)=>{ const e=document.querySelector(q); if(e&&keepScroll[i]) e.scrollTop=keepScroll[i]; });
   if(state.bkMenu && state.tab==="history" && !state.dataAsk) m.insertAdjacentHTML("beforeend", bkSheet());
+  if(state.menu && !document.body.classList.contains("recording")) m.insertAdjacentHTML("beforeend", menuSheet());
   if(state.dataAsk) m.insertAdjacentHTML("beforeend", dataSheet());
   placeMedalTip();
   after[state.tab] && after[state.tab]();
@@ -4281,7 +4303,7 @@ document.addEventListener("click", ev => { if(state.trendSel!=null && !ev.target
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act], nav.tabs button, [data-stop], label.fs-row");
   if(!b || b.dataset.stop || b.classList.contains("fs-row")) return;
-  if(b.dataset.tab){ if(b.dataset.tab!==state.tab) state.oneRound=null; state.tab=b.dataset.tab; state.confirm=null; state.bkMenu=false; LS.set("sc.tab",state.tab); render(); window.scrollTo({top:0}); return; }
+  if(b.dataset.tab){ if(b.dataset.tab!==state.tab) state.oneRound=null; state.tab=b.dataset.tab; state.confirm=null; state.bkMenu=false; state.menu=false; LS.set("sc.tab",state.tab); render(); window.scrollTo({top:0}); return; }
   const a=b.dataset.act, d=state.draft, h=d && d.holes[state.hole];
   state.tap = (a==="sv"||a==="pv"||a==="dir") ? a+b.dataset.v : null;
   switch(a){
@@ -4466,6 +4488,8 @@ document.addEventListener("click", async ev => {
     case "cancel-confirm": state.confirm=null; render(); break;
     case "ask-del-round": state.confirm="del:"+b.dataset.id; render(); break;
     case "del-round": state.confirm=null; await store.delRound(b.dataset.id); toast("削除しました"); break;
+    case "menu-open": state.menu=true; render(); break;
+    case "menu-close": state.menu=false; render(); break;
     case "bk-open": state.bkMenu=true; render(); break;
     case "bk-close": state.bkMenu=false; render(); break;
     case "memo-open": state.memoId=b.dataset.id; render(); { const t=document.getElementById("memo-in"); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } } break;

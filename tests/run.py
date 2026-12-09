@@ -1682,21 +1682,29 @@ with sync_playwright() as pw:
     check("リンクの紹介用の情報（タイトル・説明・画像）がページに入っている", pg.evaluate("!!document.querySelector('meta[property=\"og:title\"]') && !!document.querySelector('meta[property=\"og:image\"]')"))
     pg.context.close()
 
-    # 問い合わせのリンク: 記録中以外の画面の一番下に1つ。高さ44px以上。押した瞬間に画面名と端末情報が足される。記録中は出さない
+    # メニュー（右上の「…」）: 問い合わせ・利用規約・プライバシーポリシー・運営者情報。押した瞬間に画面名と端末情報が問い合わせに足される。記録中は出ない。下に常時のリンクはない
     pg, errs = open_page(b, {"sc.fields": ALL, "sc.player": "\"たろう\""})
-    pg.evaluate("document.addEventListener('click',e=>{ if(e.target.closest('a[data-contact]')) e.preventDefault(); })")   # 画面を離れないように
-    _ok = True; _hrefs = {}
+    pg.evaluate("document.addEventListener('click',e=>{ if(e.target.closest('a')) e.preventDefault(); })")   # 画面を離れないように
+    _ok = True; _links = ""
     for _tab, _name in (("record", "home"), ("stats", "stats"), ("history", "history"), ("courses", "courses")):
         C(pg, f"nav.tabs [data-tab={_tab}]"); pg.wait_for_timeout(300)
-        _a = pg.locator("a[data-contact]"); _bb = _a.first.bounding_box()
-        pg.evaluate("document.querySelector('a[data-contact]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))")
-        _h = pg.evaluate("document.querySelector('a[data-contact]').href"); _hrefs[_tab] = _h
-        _ok = _ok and _a.count() == 1 and _bb["height"] >= 44 and ("entry.20427854=golf-score%2F" + _name) in _h and "entry.1956477641=" in _h and _h.startswith("https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform")
-    check("問い合わせのリンク: 記録・分析・履歴・コースの一番下に1つ（高さ44px以上）。押すと画面名（home/stats/history/courses）と端末の情報がフォームの欄に入る", _ok and not errs)
+        _bb = pg.locator("button.menu-btn").first.bounding_box()
+        C(pg, "[data-act=menu-open]"); pg.wait_for_timeout(150)
+        _open = pg.query_selector(".menu-sheet") is not None
+        _links = pg.evaluate("[...document.querySelectorAll('.menu-sheet a.m-link')].map(a=>a.getAttribute('href').split('?')[0]).join(' ')")
+        pg.evaluate("document.querySelector('.menu-sheet a[data-contact]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))")
+        _h = pg.evaluate("document.querySelector('.menu-sheet a[data-contact]').href")
+        C(pg, ".menu-sheet button[data-act=menu-close]"); pg.wait_for_timeout(100)
+        _ok = _ok and _bb["height"] >= 44 and _bb["x"] > 250 and _open and pg.query_selector(".menu-sheet") is None and ("entry.20427854=golf-score%2F" + _name) in _h and "entry.1956477641=" in _h and _h.startswith("https://docs.google.com/forms/d/e/1FAIpQLSet0OxeImLI23x1JBnDSPJkuV1z2HfEfkD5__bu58_eK8HNhw/viewform")
+    check("メニュー: 右上の「…」（高さ44px以上）から、問い合わせ・利用規約・プライバシー・運営者情報が開く。押すと画面名（home/stats/history/courses）と端末の情報が問い合わせに入る", _ok and "/terms" in _links and "/privacy" in _links and "/about" in _links and not errs and pg.query_selector(".site-foot") is None)
     C(pg, "nav.tabs [data-tab=record]"); pg.wait_for_timeout(200)
     start_preset(pg, "firtree"); pg.wait_for_timeout(300)
-    check("問い合わせのリンク: 記録中は出ない", pg.evaluate("document.body.classList.contains('recording')") and not pg.is_visible("a[data-contact]"))
+    check("メニュー: 記録中は出ない（見出しごと隠れる）", pg.evaluate("document.body.classList.contains('recording')") and not pg.is_visible("button.menu-btn"))
     pg.context.close()
+    _tp = open(os.path.join(ROOT, "terms.html"), encoding="utf-8").read(); _ap = open(os.path.join(ROOT, "about.html"), encoding="utf-8").read(); _pp = open(os.path.join(ROOT, "privacy.html"), encoding="utf-8").read()
+    _idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    check("利用規約・運営者情報・プライバシーポリシー: 3ページとも、運営者名（ヘッジホッグ・アップワークス）と、4つのリンク（問い合わせ・規約・プライバシー・運営者）が入っている", all("ヘッジホッグ・アップワークス" in t and 'href="/terms"' in t and 'href="/privacy"' in t and 'href="/about"' in t and "data-contact" in t for t in (_tp, _ap, _pp)) and "第10条" in _tp)
+    check("Google 検索用の文字: タイトル・説明文・canonical・robots.txt・sitemap.xml", "<title>GOLF SC.｜ショートコースのスコア管理アプリ(無料)</title>" in _idx and "登録もログインもいりません" in _idx and 'rel="canonical"' in _idx and os.path.exists(os.path.join(ROOT, "robots.txt")) and os.path.exists(os.path.join(ROOT, "sitemap.xml")))
 
     b.close()
 
