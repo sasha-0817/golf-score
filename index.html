@@ -14,11 +14,11 @@
 <meta property="og:site_name" content="GOLF SC.">
 <meta property="og:title" content="GOLF SC.｜ショートコースのスコア管理アプリ(無料)">
 <meta property="og:description" content="ショートコースのスコアを、1ホールずつかんたんに記録。分析やスキンズなどのゲーム、LINEで送れる結果カードも。登録もログインもいりません。">
-<meta property="og:image" content="https://golf-score-bd6.pages.dev/icon-512.png">
-<meta property="og:url" content="https://golf-score-bd6.pages.dev/">
+<meta property="og:image" content="https://golfsc.hedgehog-appworks.com/icon-512.png">
+<meta property="og:url" content="https://golfsc.hedgehog-appworks.com/">
 <meta name="twitter:card" content="summary">
-<link rel="canonical" href="https://golf-score-bd6.pages.dev/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GOLF SC.","alternateName":["ゴルフSC","ショートコース スコアカード"],"url":"https://golf-score-bd6.pages.dev/"}</script>
+<link rel="canonical" href="https://golfsc.hedgehog-appworks.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GOLF SC.","alternateName":["ゴルフSC","ショートコース スコアカード"],"url":"https://golfsc.hedgehog-appworks.com/"}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2526,7 +2526,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-47-1000";
+const BUILD = "2026-12-52-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2601,8 +2601,9 @@ document.addEventListener("click", ev=>{
 // ↓ Apps Script を「ウェブアプリ」として公開したときの URL を貼り付けてください
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0sl0SbAukE3UDirc5iYePK-XaY9pD5gZvwg5g-IJMdAuiRRqwilifThZvbinzDTuO/exec";
 /* Web版（Cloudflare Pages + D1）。github.io 以外の http(s) で開いたときは同じサイトの /api に読み書きする */
-const CF_URL = "https://golf-score-bd6.pages.dev";   // 新しいアプリ（Cloudflare Pages + D1）のアドレス。ここが入っていると古いアプリ（github.io）に引っ越しの案内が出る
+const CF_URL = "https://golfsc.hedgehog-appworks.com";   // 新しいアプリ（Cloudflare Pages + D1）のアドレス。ここが入っていると古いアプリ（github.io）に引っ越しの案内が出る
 const ON_CF = !!window.__onCF || (/^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname));
+const OLD_CF = location.hostname === "golf-score-bd6.pages.dev";   // 引っ越し前の古いアドレス（開くと引っ越しの案内が出る）
 const API_URL = ON_CF ? "/api" : SCRIPT_URL;
 const hasBackend = ON_CF || /^https:\/\/script\.google\.com\//.test(SCRIPT_URL);
 /* ===== 端末（スマホ）が本体、サーバーはバックアップ（2026-11-16） =====
@@ -2917,7 +2918,7 @@ function render(){
   const m=$("#main");
   const view = {record:viewRecord, stats:viewStats, history:viewHistory, courses:viewCourses}[state.tab] || viewRecord;
   const keepScroll=[".game-sheet",".rp",".ocr-sheet",".ocr-scroll"].map(q=>{ const e=document.querySelector(q); return e?e.scrollTop:0; });
-  const moveBar = (!ON_CF && CF_URL && !document.body.classList.contains("recording")) ? `<div class="move-bar"><b>GOLF SC. は新しいアドレスに引っ越しました</b><small>この端末の記録（クラブ・方向なども）を送ってから、新しいアプリを開きます。何回押しても大丈夫です。</small><button data-act="migrate" ${state.migrating?"disabled":""}>${state.migrating?"送っています…":"記録を送って新しいアプリへ"}</button>${LS.get("sc.migrated","")?`<a href="${CF_URL}">送らずに新しいアプリを開く ›</a>`:""}</div>` : "";
+  const moveBar = ((!ON_CF || OLD_CF) && CF_URL && !document.body.classList.contains("recording")) ? `<div class="move-bar"><b>GOLF SC. は新しいアドレスに引っ越しました</b><small>この端末の記録（クラブ・方向なども）を送ってから、新しいアプリを開きます。何回押しても大丈夫です。</small><button data-act="migrate" ${state.migrating?"disabled":""}>${state.migrating?"送っています…":"記録を送って新しいアプリへ"}</button>${LS.get("sc.migrated","")?`<a href="${CF_URL}">送らずに新しいアプリを開く ›</a>`:""}</div>` : "";
   m.innerHTML = `${moveBar}<section class="view">${view()}</section>`;
   [".game-sheet",".rp",".ocr-sheet",".ocr-scroll"].forEach((q,i)=>{ const e=document.querySelector(q); if(e&&keepScroll[i]) e.scrollTop=keepScroll[i]; });
   if(state.bkMenu && state.tab==="history" && !state.dataAsk) m.insertAdjacentHTML("beforeend", bkSheet());
@@ -2974,7 +2975,7 @@ function resultOverlay(r){
         <div><span>OB</span><b>${s.obN||(fields().ob&&!r.card)?s.obN:"—"}</b></div>
       </div>
       ${state.resultGhost?(()=>{ const g=state.resultGhost, me=t.score, df=me-g.best; return `<div class="rc-skins rc-game"><div class="rs-h"><span>GHOST</span>ゴースト<em>${df<0?"ベスト更新":df===0?"ベストと同じ":"ベストに届かず"}</em></div><div class="rs-row"><span class="rs-n">ゴースト</span><span class="rs-c"></span><b>${g.best}</b></div><div class="rs-row top"><span class="rs-n">今回</span><span class="rs-c"></span><b>${me}</b></div><div class="rs-sum">${df<0?`ゴーストに ${-df}打 勝ち`:df===0?"ゴーストと同じスコア":`ゴーストに ${df}打 負け`}</div></div>`; })():""}
-      <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golf-score-bd6.pages.dev</div>
+      <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golfsc.hedgehog-appworks.com</div>
     </div></div>`}
     ${(state.resultGroup||[]).length>1?(()=>{ const g=state.resultGroup, nm=g.map(x=>x.player);
       return `<div class="rc-who" role="group" aria-label="だれのリザルト"><button data-act="result-all" aria-pressed="${!!state.resultAll}">みんな</button>${g.map((x,k)=>`<button data-act="result-pick" data-id="${esc(x.id)}" aria-pressed="${!state.resultAll&&x.id===r.id}">${esc(dupLabel(nm,k))}</button>`).join("")}</div>`; })():""}
@@ -3007,7 +3008,7 @@ function groupCard(g){
   return `<div class="result-card paper grp-card"><div class="rc-band"><b>${esc(r0.courseName)}</b><span class="rc-date">${y}.${m}.${d}</span></div><div class="rc-in">
     <div class="rc-sc">${table}</div>
     ${gameBox}
-    <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golf-score-bd6.pages.dev</div>
+    <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golfsc.hedgehog-appworks.com</div>
   </div></div>`;
 }
 /* お試し: ?show=9 / ?show=18 で、見本の4人の結果を開く（保存はしない） */
@@ -4007,7 +4008,7 @@ async function shotCard(card){
   return new Promise(r=>cv.toBlob(r,"image/png"));
 }
 async function shareFiles(files){
-  if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:"GOLF SC.", text:"GOLF SC. で記録しました https://golf-score-bd6.pages.dev"}); return; }
+  if(navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title:"GOLF SC.", text:"GOLF SC. で記録しました https://golfsc.hedgehog-appworks.com"}); return; }
   for(const f of files){ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r=>setTimeout(r,250)); }
   toast(files.length>1?`${files.length}枚の画像を保存しました`:"画像を保存しました");
 }
@@ -4425,9 +4426,9 @@ document.addEventListener("click", async ev => {
       if(k==="ghost" && !ghostFor(state.pick,(state.sp||LS.get("sc.player","")).trim())){ toast("このコースの過去の記録がないので、ゴーストはまだ選べません"); break; }
       state.game=k; LS.set("sc.game",state.game); state.sheet=null; state.rulesOpen=null; render(); break; }   // 選んだら自動で戻る
     case "migrate": { if(state.migrating || !CF_URL) break; state.migrating=true; render();
-      try{ const res=await fetch(CF_URL.replace(/\/$/,"")+"/api", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"import", courses:state.courses, rounds:state.rounds}) });
+      try{ const res=await fetch((OLD_CF?"":CF_URL.replace(/\/$/,""))+"/api", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"import", courses:state.courses, rounds:state.rounds}) });
         const j=await res.json(); if(!j.ok) throw new Error(j.error); LS.set("sc.migrated", Date.now()); toast(`ラウンド${j.rounds}件・コース${j.courses}件を送りました`);
-        if(!window.__noNav) setTimeout(()=>{ location.href=CF_URL; }, 900); }
+        if(!window.__noNav) setTimeout(()=>{ location.href=CF_URL.replace(/\/$/,"")+"/?from=old&name="+encodeURIComponent((LS.get("sc.player","")||"").trim()); }, 900); }
       catch(e){ toast("送れませんでした。電波の良い場所でもう一度お試しください"); }
       state.migrating=false; render(); break; }
     case "open-rules": state.rulesOpen=b.dataset.v; render(); break;
@@ -4658,6 +4659,10 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
   document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(".fc")) e.preventDefault(); });
 })();
 if(TRY.show) tryShow();
+// 古いアドレスから引っ越してきたとき: 名前を引き継いで、バックアップからの読み込みの確認を開く（?from=old&name=名前）
+try{ const q=new URLSearchParams(location.search);
+  if(q.get("from")==="old"){ const nm=(q.get("name")||"").trim().slice(0,20); try{ history.replaceState(null,"",location.pathname); }catch(e){}
+    if(nm && ON_CF && !OLD_CF){ if(!LS.get("sc.player","")) LS.set("sc.player",nm); state.dataAsk={ kind:"restore", step:"name", name:nm }; setTimeout(()=>restoreFind(),0); } } }catch(e){}
 render();
 connect();
 })();

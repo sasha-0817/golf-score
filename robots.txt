@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://golf-score-bd6.pages.dev/sitemap.xml
+Sitemap: https://golfsc.hedgehog-appworks.com/sitemap.xml

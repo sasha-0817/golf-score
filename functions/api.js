@@ -16,10 +16,10 @@ const json = (obj, status = 200) =>
 
 /* 本番のアドレス以外（確認用のプレビューなど）では、同じデータベースの中でも別の表（p_courses / p_rounds）を使う。
    プレビューで試したデータが、本番のコース・ラウンドに混ざらないようにするため（プレビューに本番と同じ D1 をつないでしまっても安全）。 */
-const PROD_HOST = "golf-score-bd6.pages.dev";
+const PROD_HOSTS = ["golfsc.hedgehog-appworks.com", "golf-score-bd6.pages.dev"];   // 新しい独自ドメインと、引っ越し前のアドレス（同じデータベースを見る）
 const tablesFor = (request) => {
   const h = new URL(request.url).hostname;
-  const prod = h === PROD_HOST || h === "localhost" || h === "127.0.0.1";
+  const prod = PROD_HOSTS.includes(h) || h === "localhost" || h === "127.0.0.1";
   return prod ? { c: "courses", r: "rounds" } : { c: "p_courses", r: "p_rounds" };
 };
 
