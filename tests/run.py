@@ -1493,6 +1493,12 @@ with sync_playwright() as pw:
         prod = call("golf-score-bd6.pages.dev"); prev = call(PREV)
         check("プレビュー: 試したラウンド・コースは、プレビューのほうにだけ入る", any(r["id"] == "prev-r1" for r in prev["rounds"]) and any(c["id"] == "prev-c1" for c in prev["courses"]))
         check("プレビュー: 本番のアドレスから見えるデータには、プレビューで試したものが混ざらない", not any(r["id"] == "prev-r1" for r in prod["rounds"]) and not any(c["id"] == "prev-c1" for c in prod["courses"]))
+        # 引っ越し: 新しい独自ドメインも本番として同じデータを見る（古いアドレスで保存したものが新しいほうで読める）
+        NEWH = "golfsc.hedgehog-appworks.com"
+        call("golf-score-bd6.pages.dev", {"action": "saveRound", "round": {"id": "mv-r1", "player": "引っ越し太郎", "courseId": "c", "courseName": "C", "date": "2026-12-11", "createdAt": 1, "holes": [{"par": 3, "strokes": 3, "putts": 2}]}})
+        check("サーバー: 新しい独自ドメインは本番として、古いアドレスと同じデータを見る", any(r["id"] == "mv-r1" for r in call(NEWH)["rounds"]))
+        check("サーバー: 新しい独自ドメインでも、プレビューのデータは混ざらない", not any(r["id"] == "prev-r1" for r in call(NEWH)["rounds"]))
+        call("golf-score-bd6.pages.dev", {"action": "deleteRound", "id": "mv-r1"})
         check("写真読み取り: エラーなし", not errs)
         check("Web版: エラーなし", not errs)
         ctx.close()
@@ -1678,7 +1684,7 @@ with sync_playwright() as pw:
           "ホーム画面に追加" in _T["ac"] and "共有" in _T["is"] and "ブラウザで開く" in _T["al"] and "Safari で開く" in _T["il"] and "追加できません" in _T["al"] and "追加できません" in _T["il"])
     pg, errs = open_page(b, {"sc.fields": NONE, "sc.player": "\"たろう\""})
     start_preset(pg, "firtree"); play_round(pg, NONE)
-    check("結果カードの右下に、アプリのアドレスが入る（LINE などで見た人がたどり着ける）", "golf-score-bd6.pages.dev" in (pg.evaluate("document.querySelector('.result-card .rc-url')?.textContent") or ""))
+    check("結果カードの右下に、アプリのアドレスが入る（LINE などで見た人がたどり着ける）", "golfsc.hedgehog-appworks.com" in (pg.evaluate("document.querySelector('.result-card .rc-url')?.textContent") or ""))
     check("リンクの紹介用の情報（タイトル・説明・画像）がページに入っている", pg.evaluate("!!document.querySelector('meta[property=\"og:title\"]') && !!document.querySelector('meta[property=\"og:image\"]')"))
     pg.context.close()
 
@@ -1705,6 +1711,23 @@ with sync_playwright() as pw:
     _idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     check("利用規約・運営者情報・プライバシーポリシー: 3ページとも、運営者名（ヘッジホッグ・アップワークス）と、4つのリンク（問い合わせ・規約・プライバシー・運営者）が入っている", all("ヘッジホッグ・アップワークス" in t and 'href="/terms"' in t and 'href="/privacy"' in t and 'href="/about"' in t and "data-contact" in t for t in (_tp, _ap, _pp)) and "第11条" in _tp and "第12条" not in _tp and "/privacy" in _tp)
     check("Google 検索用の文字: タイトル・説明文・canonical・robots.txt・sitemap.xml", "<title>GOLF SC.｜ショートコースのスコア管理アプリ(無料)</title>" in _idx and "登録もログインもいりません" in _idx and 'rel="canonical"' in _idx and os.path.exists(os.path.join(ROOT, "robots.txt")) and os.path.exists(os.path.join(ROOT, "sitemap.xml")))
+
+    # 引っ越し（古いアドレス → 新しい独自ドメイン）
+    ON = {'const CF_URL = "";': 'const CF_URL = "https://golfsc.hedgehog-appworks.com";', "const ON_CF = ": "const ON_CF = true || ", 'const API_URL = ON_CF ? "/api" : SCRIPT_URL;': "const API_URL = SCRIPT_URL;"}
+    pg, errs = open_page(b, {"sc.player": "\"たろう\""}, repl={**ON, 'location.hostname === "golf-score-bd6.pages.dev"': "true"})
+    check("古いアドレス（golf-score-bd6.pages.dev）では、引っ越しの案内が出る", pg.query_selector(".move-bar [data-act=migrate]") is not None)
+    pg.context.close()
+    pg, errs = open_page(b, {"sc.player": "\"たろう\""}, repl=ON)
+    check("新しいアドレスでは、引っ越しの案内は出ない", pg.query_selector(".move-bar") is None)
+    pg.context.close()
+    seed = "window.__db.courses.push({id:'cM',name:'引っ越しコース',holes:[{par:3}]}); window.__db.rounds.push({id:'mv1',player:'たろう',courseId:'cM',courseName:'引っ越しコース',date:'2026-12-01',createdAt:1,holes:[{par:3,strokes:4,putts:2}]}); if(TRY.show) tryShow();"
+    pg, errs = open_page(b, {}, repl={**ON, "if(TRY.show) tryShow();": seed}, query="?from=old&name=%E3%81%9F%E3%82%8D%E3%81%86")
+    pg.wait_for_timeout(600)
+    check("新しいアドレスに引っ越してくると、名前を引き継いで、バックアップから読み込む確認が開く", pg.query_selector(".ds-go") is not None or "引っ越しコース" in (pg.evaluate("document.body.innerText") or "") or pg.evaluate("!!(state.dataAsk&&state.dataAsk.plan)"))
+    C(pg, "[data-act=data-ok]"); pg.wait_for_timeout(300)
+    check("引っ越し: 読み込むと、古いアドレスで記録したラウンドが新しい端末に入る", pg.evaluate("state.rounds.some(r=>r.id==='mv1')") and pg.evaluate("localStorage.getItem('sc.player')") == '"たろう"')
+    check("引っ越し: 新しいアドレスの案内・読み込みでエラーなし", not errs)
+    pg.context.close()
 
     b.close()
 
