@@ -1896,6 +1896,7 @@ header.top .sync[hidden]{display:none}
 .stat-tabs button[aria-selected="true"]{background:color-mix(in srgb,#0E9F62 9%,var(--paper));color:var(--fg);border-color:#0E9F62;box-shadow:inset 0 0 0 1px #0E9F62}
 .stat-tabs button[aria-selected="true"] em{color:#0E9F62;opacity:1}
 /* 履歴の一番上のバックアップの1行 */
+.empty-plain{text-align:center;color:var(--muted);font-size:15px;padding:56px 12px}
 .bk-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:0 2px}
 .bk-bar span{font-size:13px;color:var(--muted);line-height:1.4;min-width:0}
 .bk-bar .btn{flex:0 0 auto;height:38px;padding:0 14px;font-size:13px}
@@ -2526,7 +2527,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-54-1000";
+const BUILD = "2026-12-55-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2712,7 +2713,7 @@ const fmtDT = t => { const d=new Date(t); return `${d.getMonth()+1}/${d.getDate(
 function backupLine(){ const n=pendN(), lb=LS.get("sc.lastBackup",0);
   if(!hasBackend) return "記録はこの端末に保存しています。";
   if(n && state.bkFail) return `まだ送れていない記録が${n}件あります。バックアップはあとで自動で送ります。`;
-  return lb ? `最後にバックアップした日時: ${fmtDT(lb)}` : "記録はこの端末に保存して、自動でバックアップします。"; }
+  return lb ? `最後にバックアップした日時: ${fmtDT(lb)}` : "記録は自動でバックアップされます。"; }
 
 /* ----- 記録のファイル保存・読み込み、バックアップから戻す ----- */
 const okRound = r => r && typeof r.id==="string" && r.id && r.id.length<=80 && typeof r.player==="string" && typeof r.date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Array.isArray(r.holes) && r.holes.length>0 && r.holes.length<=18 && r.holes.every(h=>h && Number.isFinite(h.par) && Number.isFinite(h.strokes));
@@ -2805,7 +2806,7 @@ function dataSheet(){
 }
 function backupBar(){
   if(state.demo) return "";
-  return `<div class="bk-bar"><span id="bk-line">${esc(backupLine().replace("最後にバックアップした日時: ","最後のバックアップ "))}</span><button class="btn small" data-act="bk-open">バックアップ</button><input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden></div>`;
+  return `<div class="bk-bar"><span id="bk-line">${esc(backupLine().replace("最後にバックアップした日時: ","最後のバックアップ "))}</span><button class="btn small" data-act="bk-open">データ管理</button><input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden></div>`;
 }
 /* いっしょに回った人（同じ日・同じコースで、保存が1分以内のラウンド）と、ラウンドのメモ */
 function roundGroup(r){ return state.rounds.filter(x=>x.id!==r.id && x.player && x.date===r.date && x.courseId===r.courseId && Math.abs((x.createdAt||0)-(r.createdAt||0))<60000).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
@@ -2824,7 +2825,7 @@ function menuSheet(){
     <button data-act="menu-close">閉じる</button><p class="m-ver">GOLF SC. ${esc(BUILD)}</p></div></div>`;
 }
 function bkSheet(){
-  return `<div class="sheet-back" data-act="bk-close"><div class="sheet data-sheet" data-stop="1"><p>バックアップ</p><div class="ds-msg">${esc(backupLine())}</div>
+  return `<div class="sheet-back" data-act="bk-close"><div class="sheet data-sheet" data-stop="1"><p>データ管理</p><div class="ds-msg">${esc(backupLine())}</div>
     <button data-act="file-save">記録をファイルに保存</button><button data-act="file-pick">ファイルから読み込む</button>${hasBackend?`<button data-act="restore">バックアップから戻す</button>`:""}<button data-act="bk-close">閉じる</button></div></div>`;
 }
 document.addEventListener("change", ev=>{ const t=ev.target; if(t && t.id==="bk-file" && t.files && t.files[0]){ const f=t.files[0]; t.value=""; fileRead(f); } });
@@ -3180,7 +3181,7 @@ function viewRecord(){
   }
   if(!d){
     if(state.mode==="connecting") return `<div class="panel empty">読み込み中…</div>`;
-    if(!pickableCourses().length) return `<div class="panel empty"><strong>はじめに、回るコースを登録します</strong>入れるのは、コース名と各ホールのパーだけです。${state.ocrReady?"<br>スコアカードの写真からも入れられます。":""}<button class="sl-go sm" data-act="goto-courses">コースを登録する</button></div>`;
+    if(!pickableCourses().length) return `<div class="panel empty"><strong>はじめに、回るコースを登録します</strong>${state.ocrReady?"スコアカードの写真からも入れられます。":""}<button class="sl-go sm" data-act="goto-courses">コースを登録する</button></div>`;
     const last = LS.get("sc.player","");
     const pl = players();
     const mlist=matesList().map(x=>x.trim()).filter(Boolean);
@@ -3860,7 +3861,7 @@ function mark(h){ return `<span class="mk3 m-${TONEH(h)}">${h.strokes}</span>`; 
 function viewHistory(){
   const demoBand = state.demo ? `<div class="demo-band">サンプルデータを表示中です（保存はされていません）<button class="btn small" data-act="demo-off">自分のデータに戻る</button></div>` : "";
   const all = rounds();
-  if(!all.length) return backupBar() + (state.mode==="connecting"?`<div class="panel empty">読み込み中…</div>`:`<div class="panel empty"><strong>まだラウンドの記録がありません</strong>保存したラウンドが、新しい順にここに並びます。</div>`);
+  if(!all.length) return backupBar() + (state.mode==="connecting"?`<div class="panel empty">読み込み中…</div>`:`<div class="empty-plain">まだラウンドの記録がありません</div>`);
   state.fPlayer = me();
   const mine = all.filter(r=>r.player===state.fPlayer);
   const hcs = (()=>{ const m=new Map(); mine.forEach(r=>{ if(r.courseId && !m.has(r.courseId)){ const c=courses().find(x=>x.id===r.courseId); m.set(r.courseId, (c&&c.name)||r.courseName||"（名前なし）"); } }); return [...m].map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"ja")); })();

@@ -1012,7 +1012,7 @@ with sync_playwright() as pw:
     pg.context.close()
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.v2": 1, "sc.presets": "0"})
     txt = pg.inner_text(".panel.empty")
-    check("コースがないときの案内: 説明文が正しく、ボタンは黒い丸ボタン（緑のグラデーションではない）", "コース名と各ホールのパーだけ" in txt and pg.evaluate("(()=>{const e=document.querySelector('[data-act=goto-courses]'); return e.classList.contains('sl-go') && getComputedStyle(e).backgroundImage==='none'})()") and not errs)
+    check("コースがないときの案内: 説明文が正しく、ボタンは黒い丸ボタン（緑のグラデーションではない）", "コース名と各ホールのパーだけ" not in txt and "回るコースを登録します" in txt and pg.evaluate("(()=>{const e=document.querySelector('[data-act=goto-courses]'); return e.classList.contains('sl-go') && getComputedStyle(e).backgroundImage==='none'})()") and not errs)
     pg.context.close()
 
     # 19p. 端末が本体・サーバーはバックアップ（2026-11-16 のバグ出しで見つかった不具合のチェック）
@@ -1282,8 +1282,8 @@ with sync_playwright() as pw:
     # ラウンドがないとき: 分析の2つのボタンは同じ幅。分析と履歴は別の文
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [], "sc.courses": c93, "sc.tab": "\"stats\"", "sc.v2": 1}, offline=True)
     bw = pg.evaluate("[...document.querySelectorAll('.empty-b .btn')].map(e=>Math.round(e.getBoundingClientRect().width))"); t1 = pg.inner_text(".panel.empty strong")
-    C(pg, "nav.tabs [data-tab=history]"); t2 = pg.inner_text(".panel.empty strong")
-    check("ラウンドがないとき: 分析のボタン2つは同じ幅。分析と履歴の見出しは別", len(bw) == 2 and bw[0] == bw[1] and t1 != t2 and not errs)
+    C(pg, "nav.tabs [data-tab=history]"); t2 = pg.inner_text(".empty-plain")
+    check("ラウンドがないとき: 分析のボタン2つは同じ幅。分析と履歴の見出しは別", len(bw) == 2 and bw[0] == bw[1] and t1 != t2 and t2 == "まだラウンドの記録がありません" and pg.query_selector(".panel.empty") is None and pg.inner_text("[data-act=bk-open]") == "データ管理" and not errs)
     pg.context.close()
     # 開始画面の「練習として回る」: ONで始めると練習ラウンドとして保存され、分析に入らない。次のラウンドではOFFに戻る
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [], "sc.courses": c93, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.inputMode": "\"card\"", "sc.fields": {"putts": False}, "sc.v2": 1}, offline=True, repl={"function ghostBest(": "window.filteredRounds=filteredRounds; function ghostBest("})
