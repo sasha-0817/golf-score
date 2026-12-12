@@ -2526,7 +2526,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-53-1000";
+const BUILD = "2026-12-54-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3573,9 +3573,16 @@ after.record = () => {
   const card = $(".rec2") || $("#rec-card"); if(!card) return;   // 記録画面の空いているところ（ホールカード・余白・スコア欄のすき間）でも左右にはじけばホールが移る
   let x0=null, y0=null;
   card.addEventListener("touchstart", e=>{ if(e.target.closest&&e.target.closest(".fc, .dots, .rec-top, .rec-bar, input, select, textarea, [data-act=\"mate-open\"]")){ x0=null; return; } const t=e.touches[0]; x0=t.clientX; y0=t.clientY; }, {passive:true});
+  // 指に合わせてホールカードとスコア欄が横についてくる（動いていることが見て分かる）。離したとき、一定以上ならホールが移り、足りなければ元に戻る
+  const mv=dx=>{ const N=state.draft.holes.length, edge=(dx<0&&state.hole>=N-1)||(dx>0&&state.hole<=0), k=edge?.2:.7, tx=Math.max(-140,Math.min(140,dx*k));
+    card.querySelectorAll(".hole-card, #rec-card").forEach(el=>{ el.style.transition="none"; el.style.transform=`translateX(${tx}px)`; el.style.opacity=String(1-Math.min(.45,Math.abs(tx)/260)); }); };
+  const back=()=>card.querySelectorAll(".hole-card, #rec-card").forEach(el=>{ el.style.transition="transform .18s ease, opacity .18s ease"; el.style.transform=""; el.style.opacity=""; });
+  card.addEventListener("touchmove", e=>{ if(x0==null) return; const t=e.touches[0], dx=t.clientX-x0, dy=t.clientY-y0; if(Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)*1.5) mv(dx); }, {passive:true});
+  card.addEventListener("touchcancel", ()=>{ x0=null; back(); }, {passive:true});
   card.addEventListener("touchend", e=>{ if(x0==null) return; const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const N=state.draft.holes.length; mark_entered();
-      if(dx<0 && state.hole<N-1){ state.hole++; state.slide="l"; } else if(dx>0 && state.hole>0){ state.hole--; state.slide="r"; } else return; saveDraft(); render(); } }, {passive:true});
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const N=state.draft.holes.length;
+      if(!((dx<0 && state.hole<N-1)||(dx>0 && state.hole>0))){ back(); return; }
+      mark_entered(); if(dx<0){ state.hole++; state.slide="l"; } else { state.hole--; state.slide="r"; } saveDraft(); render(); } else back(); }, {passive:true});
 };
 
 /* ----- 分析 ----- */

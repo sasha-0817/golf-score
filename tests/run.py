@@ -1742,6 +1742,12 @@ with sync_playwright() as pw:
     check("記録画面: 右にはじくと前のホールへ戻る", pg.evaluate("state.hole") == h0)
     pg.evaluate(SW, [".dots", -120]); pg.wait_for_timeout(300)
     check("記録画面: ホール番号の列ではじいても移らない", pg.evaluate("state.hole") == h0)
+    MV = """([sel,dx])=>{ const el=document.querySelector(sel); const r=el.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2;
+      const mk=(t,cx)=>{ const tc=new Touch({identifier:1,target:el,clientX:cx,clientY:y}); return new TouchEvent(t,{bubbles:true,cancelable:true,touches:t==='touchend'?[]:[tc],changedTouches:[tc]}); };
+      el.dispatchEvent(mk('touchstart',x)); el.dispatchEvent(mk('touchmove',x+dx)); const m=document.querySelector('.hole-card').style.transform; el.dispatchEvent(mk('touchend',x+dx/4)); return m; }"""
+    mvt = pg.evaluate(MV, [".hole-card", -80]); pg.wait_for_timeout(300)
+    check("記録画面: 指に合わせてホールカードが横についてくる（動きが見える）", "translateX(-" in (mvt or ""))
+    check("記録画面: 短くて離すと元に戻り、ホールは移らない", pg.evaluate("state.hole") == h0 and pg.evaluate("document.querySelector('.hole-card').style.transform") == "")
     check("記録画面: はじいてもエラーなし", not errs)
     pg.context.close()
 
