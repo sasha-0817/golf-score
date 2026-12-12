@@ -1729,6 +1729,22 @@ with sync_playwright() as pw:
     check("引っ越し: 新しいアドレスの案内・読み込みでエラーなし", not errs)
     pg.context.close()
 
+    # 記録画面: 空いているところ（ホールカード）を左右にはじいても、ホールが移る
+    pg, errs = open_page(b, {"sc.player": "\"たろう\""})
+    start_preset(pg, "firtree")
+    SW = """([sel,dx])=>{ const el=document.querySelector(sel); const r=el.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2;
+      const mk=(t,cx)=>{ const tc=new Touch({identifier:1,target:el,clientX:cx,clientY:y}); return new TouchEvent(t,{bubbles:true,cancelable:true,touches:t==='touchend'?[]:[tc],changedTouches:[tc]}); };
+      el.dispatchEvent(mk('touchstart',x)); el.dispatchEvent(mk('touchend',x+dx)); }"""
+    h0 = pg.evaluate("state.hole")
+    pg.evaluate(SW, [".hole-card", -120]); pg.wait_for_timeout(300)
+    check("記録画面: ホールカードの空きを左にはじくと次のホールへ", pg.evaluate("state.hole") == h0 + 1)
+    pg.evaluate(SW, [".hole-card", 120]); pg.wait_for_timeout(300)
+    check("記録画面: 右にはじくと前のホールへ戻る", pg.evaluate("state.hole") == h0)
+    pg.evaluate(SW, [".dots", -120]); pg.wait_for_timeout(300)
+    check("記録画面: ホール番号の列ではじいても移らない", pg.evaluate("state.hole") == h0)
+    check("記録画面: はじいてもエラーなし", not errs)
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))
