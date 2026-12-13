@@ -1898,7 +1898,10 @@ header.top .sync[hidden]{display:none}
 .stat-tabs button[aria-selected="true"]{background:color-mix(in srgb,#0E9F62 9%,var(--paper));color:var(--fg);border-color:#0E9F62;box-shadow:inset 0 0 0 1px #0E9F62}
 .stat-tabs button[aria-selected="true"] em{color:#0E9F62;opacity:1}
 /* 履歴の一番上のバックアップの1行 */
-.ocr-tipimg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 2px}.ocr-tipimg>div{border:1.5px solid var(--line);border-radius:14px;padding:8px 6px 9px;text-align:center;background:var(--paper)}.ocr-tipimg svg{display:block;width:100%;height:auto;max-height:84px}.ocr-tipimg b{display:block;margin-top:5px;font-size:13px}.ocr-tipimg b.ok{color:#0E9F62}.ocr-tipimg b.ng{color:#D93A3F}
+.ocr-tipimg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}.ocr-tipimg>div{position:relative;border-radius:16px;padding:10px 6px 9px;text-align:center}
+.ocr-tipimg>div.ok{grid-column:1/-1;padding:12px 8px 11px;background:color-mix(in srgb,#0E9F62 9%,#fff);border:1.5px solid color-mix(in srgb,#0E9F62 45%,#fff)}.ocr-tipimg>div.ng{padding-top:20px;background:#F6F7F7;border:1.5px solid #E3E7E5}
+.ocr-tipimg svg{display:block;width:100%;height:auto}.ocr-tipimg .ok>svg{max-height:104px}.ocr-tipimg b{display:block;margin-top:6px;font-size:13px;font-weight:700}.ocr-tipimg .ok b{font-size:14px;color:#0B7F4E}.ocr-tipimg .ng b{color:#6F7B77}
+.ocr-tipimg i{position:absolute;top:7px;left:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}.ocr-tipimg .ok>i{width:24px;height:24px;top:9px;left:9px}.ocr-tipimg i.ok{background:#0E9F62}.ocr-tipimg i.ng{background:#E5484D}.ocr-tipimg i svg{width:13px;height:13px}
 .ocr-sheet button[data-act="ocr-go"]{background:#0E9F62;border-color:#0E9F62;color:#fff}
 .ocr-tips{margin:6px 0 8px;padding-left:22px;font-size:14px;line-height:1.6;text-align:left;font-weight:400}.ocr-tips li{margin:3px 0}
 .need-legend{display:flex;gap:8px;align-items:flex-start;margin:10px 0 8px;font-size:13px;line-height:1.5;color:var(--muted)}.need-legend i{flex:0 0 16px;height:16px;margin-top:2px;border-radius:5px;border:1.5px solid #E5484D;background:#FCE8E8}
@@ -2540,7 +2543,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-64-1000";
+const BUILD = "2026-12-65-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3944,11 +3947,28 @@ function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
 const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
   const o=state.ocr; if(!o) return ""; let body;
-  if(o.tip){ const card=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fff" stroke="#9AA5A1"/><rect x="${x+w*.08}" y="${y+h*.14}" width="${w*.38}" height="${h*.72}" fill="#F3C5CD"/><rect x="${x+w*.54}" y="${y+h*.14}" width="${w*.38}" height="${h*.72}" fill="#F3C5CD"/>`;
+  if(o.tip){
+    // 絵: 線画のスマホの中に、真ん中に折り目のある1枚のスコアカード。○は横向きで画面いっぱい、×は「小さい・影や反射・ななめ」
+    // スコアカード: 1枚の紙の真ん中に折り目、左右に表（ピンクの見出し・紺のホール番号・色つきのヤードの列・赤いパーの列・書きこむ欄）
+    const half=(x,y,w,h)=>{ const hd=h*.2, ty=y+hd, th=h-hd, cw=w*.085, n=6, cols=["#1E3A8A","#BBD9F2","#DADDDC","#F6E48C","#F2C4D4"]; let g=`<rect x="${x}" y="${y}" width="${w*.56}" height="${hd}" fill="#E9798C"/>`;
+      cols.forEach((c,k)=>{ g+=`<rect x="${x+cw*k}" y="${ty}" width="${cw}" height="${th}" fill="${c}"/>`; });
+      g+=`<rect x="${x+cw*5}" y="${ty}" width="${cw*.9}" height="${th}" fill="#fff"/><rect x="${x+cw*5+cw*.3}" y="${ty+th*.08}" width="${cw*.3}" height="${th*.84}" fill="#E5484D" opacity=".55"/>`;
+      for(let k=1;k<n;k++){ const yy=ty+th*k/n; g+=`<line x1="${x}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="#fff" stroke-width="${Math.max(.35,h*.012)}"/><line x1="${x+cw*5.9}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="#C3CAC7" stroke-width="${Math.max(.3,h*.01)}"/>`; }
+      for(let k=0;k<4;k++){ const xx=x+cw*5.9+(w-cw*5.9)*k/4; g+=`<line x1="${xx}" x2="${xx}" y1="${ty}" y2="${ty+th}" stroke="#C3CAC7" stroke-width="${Math.max(.3,h*.01)}"/>`; }
+      return g+`<rect x="${x}" y="${ty}" width="${w}" height="${th}" fill="none" stroke="#8D9793" stroke-width="${Math.max(.35,h*.012)}"/>`; };
+    const card=(x,y,w,h)=>{ const px=w*.05, py=h*.12, tw=(w-px*4)/2;
+      return `<rect x="${x+.8}" y="${y+1}" width="${w}" height="${h}" rx="1.2" fill="#1B2622" opacity=".16"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#fff"/>${half(x+px,y+py,tw,h-py*2)}${half(x+px*3+tw,y+py,tw,h-py*2)}<line x1="${x+w/2}" x2="${x+w/2}" y1="${y}" y2="${y+h}" stroke="#AEB7B3" stroke-width="${Math.max(.5,h*.014)}"/><rect x="${x+w/2}" y="${y}" width="${w*.03}" height="${h}" fill="#1B2622" opacity=".06"/>`; };
+    // スマホ: 黒いふちのカメラの画面（机の色のファインダー、黒い帯に白いシャッター）。land=横向き
+    let cid=0;
+    const phone=(x,y,w,h,land,inner)=>{ const b=3, r=land?h*.14:w*.2, sx=x+b, sy=y+b, sw=w-b*2, sh=h-b*2, st=land?Math.max(11,sw*.15):Math.max(11,sh*.2), vw=land?sw-st:sw, vh=land?sh:sh-st, id="tipc"+(++cid), cx=land?sx+vw+st/2:sx+sw/2, cy=land?sy+sh/2:sy+vh+st/2, rr=st*.3;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#1B2622"/><clipPath id="${id}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${r-b}"/></clipPath><g clip-path="url(#${id})"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#D9C9AE"/><clipPath id="${id}v"><rect x="${sx}" y="${sy}" width="${vw}" height="${vh}"/></clipPath><g clip-path="url(#${id}v)">${inner}</g><rect x="${land?sx+vw:sx}" y="${land?sy:sy+vh}" width="${land?st:sw}" height="${land?sh:st}" fill="#0C1512"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${rr*1.45}" fill="none" stroke="#fff" stroke-width="${rr*.22}"/></g>`; };
+    const badge=(ok)=>`<i class="${ok?"ok":"ng"}"><svg viewBox="0 0 16 16" aria-hidden="true">${ok?`<path d="M4 8.4l2.7 2.7L12 5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M5 5l6 6M11 5l-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`}</svg></i>`;
+    const glare=`<path d="M8 58L8 26L44 58Z" fill="#1B2622" opacity=".34"/><ellipse cx="47" cy="29" rx="17" ry="11" fill="#FFDF80" opacity=".8"/><ellipse cx="47" cy="29" rx="8.5" ry="5" fill="#fff"/><path d="M47 15l1.5 9.5L58 29l-9.5 1.5L47 43l-1.5-12.500L36 29l9.5-1.5z" fill="#fff" opacity=".9"/>`;
     body=`<p>きれいに読み取るコツ</p><div class="ocr-tipimg">
-      <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="6" y="12" width="108" height="56" rx="8" fill="#0C1512"/><rect x="14" y="17" width="92" height="46" rx="2" fill="#DDE3E0"/>${card(18,20,84,40)}</svg><b class="ok">○ 表を画面いっぱいに</b></div>
-      <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="38" y="2" width="44" height="76" rx="7" fill="#0C1512"/><rect x="42" y="9" width="36" height="62" rx="2" fill="#DDE3E0"/>${card(46,14,28,14)}</svg><b class="ng">× 表が小さい</b></div></div>
-      <ol class="ocr-tips"><li>パーとヤードの<b>表だけ</b>を、画面いっぱいに。</li><li>横に長い表は、<b>スマホを横向き</b>に。</li><li>真上から、影や反射が入らないように。</li></ol>
+      <div class="ok">${badge(true)}<svg viewBox="0 0 180 84" aria-hidden="true">${phone(24,5,132,74,true,card(31,13,99,58))}</svg><b>スマホを横向きにして、表を画面いっぱいに</b></div>
+      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(26,2,36,66,false,card(34,18,20,11))}</svg><b>小さい</b></div>
+      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,card(13,19,48,32)+glare)}</svg><b>影・反射</b></div>
+      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,`<g transform="rotate(-15 37 35)">${card(15,22,44,26)}</g>`)}</svg><b>ななめ</b></div></div>
       <button class="primary" data-act="ocr-go">写真を撮る・選ぶ</button><button data-act="ocr-close">閉じる</button>`; }
   else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
   else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-close">閉じる</button>`;
