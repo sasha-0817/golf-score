@@ -2534,7 +2534,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-60-1000";
+const BUILD = "2026-12-61-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3927,6 +3927,7 @@ async function ocrRun(file){
   }catch(e){ state.ocr={err:"通信できませんでした。電波のあるところでお試しください。"}; render(); } }
 /* 9ホールしかないコースのスコアカードを「同じ表を2つ並べて18H」にしてあることがある → 前半と後半が全部同じなら、9ホールのコースとして入れられる */
 function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
+  if(!r.holes.some(h=>h.yards.some(y=>y!=null))) return false;   // ヤードがない（パーだけ読んだ）ときは、パーがたまたま同じ並びの18ホールかもしれないので、9ホールにしない
   return r.holes.slice(0,H).every((h,i)=>{ const g=r.holes[i+H]; return h.par===g.par && h.yards.every((y,k)=>y===g.yards[k]); }); }
 const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
@@ -3954,10 +3955,10 @@ function ocrApplyRes(res){
   const full=res.holes.map((h,i)=>{ const x={par:h.par||3, yards:null, _n:{p:h.par==null, y:[]}}; cols.forEach((c,j)=>{ x[YK[j]]=c.vals[i]||null; x._n.y[j]=c.was[i]; }); return x; });   // 全ホール分を覚えておく（あとでホール数を増やすと戻る）
   e.holes=full.slice(0,N); e.np=Math.max(1,use.length); e.two=e.np>1; e.gn=gnFull(use.map(k=>names[k])); e.all=full; e.warned=false;
   const sl=e.holes;
-  e.ocrNote={ repeat:ocrRepeat(res), blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])) };
+  e.ocrNote={ repeat:ocrRepeat(res), blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
   state.ocr=null; render(); window.scrollTo({top:0}); }
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
-const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
+const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.noYards?"<br>パーだけを入れました（ヤードは入れていません）。ヤードは記録画面に出すための数字で、入れなくても記録と分析はできます。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
 
 /* ----- コース ----- */
 function viewCourses(){

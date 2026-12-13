@@ -1465,6 +1465,17 @@ with sync_playwright() as pw:
         check("写真読み取り: 前半と後半が同じなら、9ホールのコースとして入る（案内の文つき）", pg.evaluate("state.courseEdit.holes.length") == 9 and "9ホールのコース" in pg.inner_text(".ocr-note") and "合計が合いません" not in pg.inner_text(".ocr-note"))
         C(pg, "[data-act=open-holes]"); pg.wait_for_timeout(150); C(pg, "[data-act=set-holes][data-n='18']"); pg.wait_for_timeout(250)
         check("写真読み取り: あとでホール数を18にすると、後半（10番〜）のヤードも入っている", pg.evaluate("state.courseEdit.holes.length") == 18 and pg.evaluate("state.courseEdit.holes[9].yards") == 97 and pg.evaluate("state.courseEdit.holes[9].yards2") == 95)
+        # パーだけの読み取り（本コースのカードなど、ヤードが多すぎる・読めないとき）
+        P18 = "[4,5,3,4,4,3,4,5,4,4,3,5,4,4,4,5,3,4]"
+        pg.evaluate("ocrApplyRes({cols:[],holes:%s.map((p,i)=>({hole:i+1,par:p,yards:[]})),totals:{par:72,yards:[],first:[],second:[]},yardsSkipped:true})" % P18); pg.wait_for_timeout(300)
+        check("写真読み取り: パーだけのとき、18ホールのパーが入り、ヤードは空・赤い枠なし・案内に「パーだけ」", pg.evaluate("state.courseEdit.holes.length") == 18 and pg.evaluate("JSON.stringify(state.courseEdit.holes.map(h=>h.par))") == P18.replace(" ", "") and pg.evaluate("state.courseEdit.holes.every(h=>!h.yards)") and pg.query_selector(".need") is None and "パーだけ" in pg.inner_text(".ocr-note") and "記録と分析はできます" in pg.inner_text(".ocr-note"))
+        pg.evaluate("ocrApplyRes({cols:[],holes:Array.from({length:18},(_,i)=>({hole:i+1,par:3,yards:[]})),totals:{par:54,yards:[],first:[],second:[]},yardsSkipped:true})"); pg.wait_for_timeout(300)
+        check("写真読み取り: パーだけのときは、前半と後半のパーが同じでも9ホールにしない", pg.evaluate("state.courseEdit.holes.length") == 18 and "9ホールのコース" not in pg.inner_text(".ocr-note"))
+        oc = json.loads(subprocess.run(["node", os.path.join(ROOT, "tests", "ocr-check.mjs")], capture_output=True, text=True).stdout.strip().splitlines()[-1])
+        check("写真読み取り（サーバー）: 答えが途中で切れたら、パーだけを読み直す（合計と合う方を使う）", oc.get("broken") is True)
+        check("写真読み取り（サーバー）: ヤードが5列以上なら、ヤードを捨ててパーだけ", oc.get("many") is True)
+        check("写真読み取り（サーバー）: ふつうのカードは、今までどおりヤードも入る", oc.get("normal") is True)
+        check("写真読み取り（サーバー）: 何も読めなければエラー", oc.get("none") is True)
         # 確認用のプレビュー（本番以外のアドレス）は、同じデータベースでも別の表を使う → 本番のデータに混ざらない
         import urllib.request, json as _json
         def call(host, body=None):
