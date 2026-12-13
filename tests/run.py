@@ -80,7 +80,7 @@ def flick(pg, k, i, tgt):
         if k == "m": tgt = pg.evaluate("v=>[...document.querySelectorAll('.fpop .fpc')].findIndex(e=>e.dataset.v===String(v))", tgt)   # メダルは「点数」で指定する
         n = pg.evaluate("document.querySelectorAll('.fpop .fpc').length"); de = pg.evaluate("[...document.querySelectorAll('.fpop .fpc')].findIndex(e=>e.classList.contains('on'))")
         rs, ls = n - 1 - de, de
-        cap = {"m": 36, "c": 44, "s": 34, "p": 40}[k]
+        cap = {"m": 36, "c": 18, "s": 34, "p": 40}[k]
         st = min(cap, (375 - 10 - x) / rs) if tgt > de and rs else (min(cap, (x - 10) / ls) if ls else cap)
         pg.mouse.move(x + (tgt - de) * max(8, st), y, steps=3)
     else:
@@ -627,7 +627,7 @@ with sync_playwright() as pw:
     C(pg, "[data-act=open-fields]")
     check("OB・1ペナは1つの設定（入力するかしないか）", pg.query_selector("#fld-pen") is None and "OB・1ペナ" in pg.inner_text(".fields-sheet"))
     C(pg, "[data-act=close-sheet]")
-    flick(pg, "c", 0, 8); check("クラブ: 指の下のクラブ（9I）がそのまま選ばれる（並びは動かない）", D()["holes"][0]["club"] == "9I")
+    flick(pg, "c", 0, 8); check("クラブ: 小さな動き（1つぶん18pxまで）で9Iが選べる（並びは動かない）", D()["holes"][0]["club"] == "9I")
     flick(pg, "c", 0, 11); check("クラブ: 右端（SW）も選べる・SWのあとに別のクラブも選べる", D()["holes"][0]["club"] == "SW")
     flick(pg, "c", 0, 4); check("クラブ: SWのあとに5Iを選べる（SWを基準にずれない）", D()["holes"][0]["club"] == "5I")
     flick(pg, "d", 0, "C"); check("方向: パー3 の真ん中は「オン」", D()["holes"][0]["dir"] == "on" and pg.inner_text('.fc[data-k="d"]').strip() == "オン")
@@ -1657,12 +1657,22 @@ with sync_playwright() as pw:
         r = pg.locator(sel).first.bounding_box(); pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); pg.wait_for_timeout(80)
     tapc('.fc[data-k="s"][data-i="0"]')
     open1 = pg.query_selector(".fpop") is not None and pg.evaluate("state.draft.holes[0].strokes") != 7
+    par0 = pg.evaluate("state.draft.holes[0].par")
+    check("タップで選ぶ入力: 未入力の打数は、ちょんでパーが入る（選択肢は開いたまま。閉じても未入力に戻らない）", pg.evaluate("state.draft.holes[0].sT===true && state.draft.holes[0].strokes") == par0 and pg.query_selector(".fpop") is not None)
     tapc('.fpop .fpc[data-v="7"]')
     s7 = pg.evaluate("state.draft.holes[0].strokes") == 7 and pg.query_selector(".fpop") is None
     tapc('.fc[data-k="s"][data-i="0"]'); tapc('.fpop .fpc[data-v="2"]')
     s2 = pg.evaluate("state.draft.holes[0].strokes") == 2
     tapc('.fc[data-k="s"][data-i="0"]'); pg.mouse.click(180, 330); pg.wait_for_timeout(80)
     outside = pg.query_selector(".fpop") is None and pg.evaluate("state.draft.holes[0].strokes") == 2
+    pg.evaluate("state.hole=1; render()"); pg.wait_for_timeout(100)
+    tapc('.fc[data-k="d"][data-i="0"]'); pg.mouse.click(180, 30); pg.wait_for_timeout(80)
+    check("タップで選ぶ入力: 未入力の方向は、ちょんで真ん中（オン）が入り、外を押して閉じても残る", pg.evaluate("(h=>h.par>=4?h.tee==='fw':h.dir==='on')(state.draft.holes[1])") and pg.query_selector(".fpop") is None)
+    tapc('.fc[data-k="p"][data-i="0"]'); pg.mouse.click(180, 30); pg.wait_for_timeout(80)
+    check("タップで選ぶ入力: 未入力のパットは、ちょんで2が入る", pg.evaluate("state.draft.holes[1].pT===true && state.draft.holes[1].putts") == 2)
+    C(pg, "[data-act=open-card]"); pg.wait_for_timeout(100)
+    check("記録中のスコアカード: 人ごとの「ここまでの合計」と対パーが出る", pg.query_selector(".lc-tot .lc-tr b") is not None and "(" in pg.inner_text(".lc-tot"))
+    C(pg, ".lc-sheet [data-act=close-sheet]"); pg.evaluate("state.hole=0; render()"); pg.wait_for_timeout(100)
     flick(pg, "s", 0, 4); fl = pg.evaluate("state.draft.holes[0].strokes") == 5 and pg.query_selector(".fpop") is None   # フリックは今まで通り（押して動かして離すと決まる）
     check("タップで選ぶ入力(?tap=1): ちょんで選択肢が残る・選んで押すと入る・外を押すと閉じて変わらない・フリックも今まで通り", open1 and s7 and s2 and outside and fl and not errs)
     pg.context.close()

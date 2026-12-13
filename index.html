@@ -1397,7 +1397,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .bk-row>b small{font-size:11px;color:var(--muted);margin-left:1px}
 .one-band{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0F2A5C,#2563EB);color:#fff}
 .one-band small{display:block;font-size:11px;opacity:.8;font-weight:700}
-.one-band b{font-size:16px}
+.one-band b{font-size:16px}.one-band>div{min-width:0}.one-band .btn{flex:0 0 auto;white-space:nowrap}
 .one-band .btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
 .one-go{display:block;width:100%;margin:10px 0 0}
 /* 推移グラフ: 左に固定の目盛り列、右は横スクロール（15ラウンド分の幅） */
@@ -2382,6 +2382,12 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .rc-sc table.half .m-bogey,.rc-sc table.half .m-double,.rc-sc table.half .m-triple{width:23px!important;height:23px!important;font-size:12px!important}
 .rc-sc table.v1 .m-bogey,.rc-sc table.v1 .m-double,.rc-sc table.v1 .m-triple{width:25px!important;height:25px!important;font-size:14px!important}
 .lc-t .m-bogey,.lc-t .m-double,.lc-t .m-triple{width:23px!important;height:23px!important;font-size:12px!important}
+/* ボギーの△は、数字のまわりがせまく見えるので、△だけ大きくして数字を下に寄せる（2026-12-56） */
+.rc-sc table.v1 .m-bogey{width:32px!important;height:29px!important;font-size:13px!important;padding-top:.3em!important}
+.rc-sc table.half .m-bogey,.lc-t .m-bogey{width:26px!important;height:24px!important;font-size:11px!important;padding-top:.3em!important}
+.lc-tot{margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.lc-tot i{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.lc-tr{display:flex;align-items:baseline;gap:8px;padding:3px 0}.lc-tr span{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-tr b{font:700 22px var(--f-num);width:44px;text-align:right}.lc-tr em{font-style:normal;font:700 15px var(--f-num);color:var(--muted);width:52px;text-align:right}.lc-tr small{font-size:13px;color:var(--muted);width:34px;text-align:right}
 .cdt .m-bogey,.cdt .m-double,.cdt .m-triple{font-size:14px!important}
 .pv .m-bogey,.pv .m-double,.pv .m-triple{font-size:17px!important}
 .rec2.multi .pv .m-bogey,.rec2.multi .pv .m-double,.rec2.multi .pv .m-triple{font-size:15px!important}
@@ -2527,7 +2533,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-55-1000";
+const BUILD = "2026-12-56-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3529,7 +3535,8 @@ function liveCard(){
       <tr class="p"><th>PAR</th>${idx.map(i=>`<td>${d.holes[i].par}</td>`).join("")}<td class="sum">${sum(idx,i=>d.holes[i].par)}</td></tr>
       ${pl.map((p,k)=>{ const kk=k<PNn?k:-1, dn=idx.filter(i=>kk<0?(gb?touchedS(d,0,i):false):doneP(kk,i)); return `<tr><th>${esc(dupLabel(nm,k))}</th>${idx.map(i=>`<td>${dn.includes(i)?mk(p.s[i],d.holes[i].par):""}</td>`).join("")}<td class="sum"><b>${dn.length?sum(dn,i=>p.s[i]):""}</b></td></tr>`; }).join("")}</table>`; }).join("");
   
-  return `<div class="sheet-back" data-act="close-sheet"><div class="sheet lc-sheet" data-stop="1"><p>スコアカード<small>${state.hole+1}Hまで</small></p>${tbl}<button data-act="close-sheet">閉じる</button></div></div>`;
+  return `<div class="sheet-back" data-act="close-sheet"><div class="sheet lc-sheet" data-stop="1"><p>スコアカード<small>${state.hole+1}Hまで</small></p>${tbl}${(()=>{ const rows=pl.slice(0,PNn).map((p,k)=>{ const dn=d.holes.map((_,i)=>i).filter(i=>doneP(k,i)); if(!dn.length) return ""; const sc=sum(dn,i=>p.s[i]), df=sc-sum(dn,i=>d.holes[i].par);
+      return `<div class="lc-tr"><span>${esc(dupLabel(nm,k))}</span><b>${sc}</b><em>(${toPar(df)})</em><small>${dn.length}H</small></div>`; }).join(""); return rows?`<div class="lc-tot"><i>ここまでの合計</i>${rows}</div>`:""; })()}<button data-act="close-sheet">閉じる</button></div></div>`;
 }
 /* 前回このホール（同じ人・同じコース）で使ったティーショットのクラブ */
 function lastClub(d, i){ i=holeNo(d,i)-1;
@@ -4627,7 +4634,7 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
     if(c.type==="cross"){ const k=Math.hypot(dx,dy)<22?"C":Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D"); if(k!==st.idx) mark(k); return; }
     if(c.abs){ if(!st.moved && Math.abs(dx)<10 && Math.abs(dy)<10) return; st.moved=true; // 少し動くまでは、今のクラブのまま
       const i=Math.max(0,Math.min(c.vals.length-1,Math.floor((e.clientX-(st.left+4))/st.step))); if(i!==st.idx) mark(i); return; }
-    if(c.prop){ const W=document.documentElement.clientWidth, rs=c.vals.length-1-c.def, ls=c.def, k=dx>=0?(rs?Math.min(c.cw,(W-10-st.x)/rs):1):(ls?Math.min(c.cw,(st.x-10)/ls):1);
+    if(c.prop){ const W=document.documentElement.clientWidth, rs=c.vals.length-1-c.def, ls=c.def, cap=c.wide?18:c.cw, k=dx>=0?(rs?Math.min(cap,(W-10-st.x)/rs):1):(ls?Math.min(cap,(st.x-10)/ls):1);   // クラブは1つぶん18pxまで（親指の小さな動きで両端の番手に届く）
       const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/Math.max(8,k)))); if(i!==st.idx) mark(i); return; }
     const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/st.step))); if(i!==st.idx) mark(i); });
   let sticky=null;   // タップで選ぶ入力: 開いたまま残っている選択肢
@@ -4635,7 +4642,12 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
   function end(e,commit){
     if(!st||e.pointerId!==st.id) return;
     const c=st.cfg, kind=st.kind, who=st.who, idx=st.idx, moved=!!st.moved; st.el.classList.remove("down");
-    if(commit && TAPSEL && !moved){ sticky={pop,c,kind,who,el:st.el}; st.el.classList.add("down"); pop.style.pointerEvents="auto"; pop=null; st=null; return; }   // ちょん＝開いたまま残す
+    if(commit && TAPSEL && !moved){ sticky={pop,c,kind,who,el:st.el}; st.el.classList.add("down"); pop.style.pointerEvents="auto"; pop=null; st=null;
+      // 未入力のマスは、色のついている値（打数=パー、パット=2、方向=真ん中）をその場で入れる（選択肢は開いたまま。ちがうときだけ選び直す）。前は、そのまま閉じると未入力に戻っていた
+      const X=fctx(), d0=X&&!X.card?X.d:null, h0=d0&&d0.holes[X.hole];
+      const unset = !!h0 && (kind==="s" ? !touchedS(d0,who,X.hole) : kind==="p" ? !touchedP(d0,0,X.hole) : kind==="d" ? !(h0.par>=4?h0.tee:h0.dir) : false);
+      if(unset) apply(c,kind,who,idx);
+      return; }   // ちょん＝開いたまま残す
     if(pop) pop.remove(); pop=null; st=null;
     if(!commit) return;
     apply(c,kind,who,idx);
