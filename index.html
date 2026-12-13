@@ -2534,7 +2534,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-61-1000";
+const BUILD = "2026-12-62-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3917,11 +3917,17 @@ function ocrPrep(file){ return new Promise((ok,ng)=>{ const url=URL.createObject
   img.onload=()=>{ const M=1600, k=Math.min(1,M/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",.85)); };
   img.onerror=()=>{ URL.revokeObjectURL(url); ng(new Error("img")); }; img.src=url; }); }
-const OCR_ERR = { not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
+/* 写真を90°ずつ回す（q=1: 右に90°、3: 左に90°） */
+function ocrTurn(src,q){ return new Promise((ok,ng)=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"), sw=q%2===1; c.width=sw?img.height:img.width; c.height=sw?img.width:img.height;
+    const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(q*Math.PI/2); x.drawImage(img,-img.width/2,-img.height/2); ok(c.toDataURL("image/jpeg",.85)); }; img.onerror=()=>ng(new Error("img")); img.src=src; }); }
+const OCR_ERR = { unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
 async function ocrRun(file){
   state.ocr={busy:true}; render();
-  try{ const img=await ocrPrep(file); state.ocr={busy:true}; render();
-    const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:img})}); const j=await r.json().catch(()=>({}));
+  try{ const img=await ocrPrep(file); let j={};
+    // 確かめられる答えが出なかったときは、写真の向きを変えて読み直す（横向きに撮った写真は読み違えやすい）。左に90°→右に90°の順で、合わせて3回まで
+    for(const q of [0,3,1]){ state.ocr={busy:true, turn:q>0}; render();
+      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:q?await ocrTurn(img,q):img})}); j=await r.json().catch(()=>({}));
+      if(j.ok || !(j.error==="unsure"||j.error==="unreadable")) break; }
     if(!j.ok){ state.ocr={err:OCR_ERR[j.error]||"読み取れませんでした。"}; render(); return; }
     ocrApplyRes(j.result);
   }catch(e){ state.ocr={err:"通信できませんでした。電波のあるところでお試しください。"}; render(); } }
@@ -3932,7 +3938,7 @@ function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
 const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
   const o=state.ocr; if(!o) return ""; let body;
-  if(o.busy) body=`<p>写真を読み取っています<small>10〜20秒かかります</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
+  if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
   else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */

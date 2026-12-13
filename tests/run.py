@@ -1476,6 +1476,9 @@ with sync_playwright() as pw:
         check("写真読み取り（サーバー）: ヤードが5列以上なら、ヤードを捨ててパーだけ", oc.get("many") is True)
         check("写真読み取り（サーバー）: ふつうのカードは、今までどおりヤードも入る", oc.get("normal") is True)
         check("写真読み取り（サーバー）: 何も読めなければエラー", oc.get("none") is True)
+        check("写真読み取り（サーバー）: AIが作った数字（確かめられない）は入れず、「読み取れませんでした」にする", oc.get("madeUp") is True)
+        check("写真読み取り（サーバー）: ヤードは確かめられなくても、パーが合計と合えばパーだけ入る", oc.get("madeUpPars") is True)
+        check("写真読み取り（サーバー）: 2つのAIがほぼ同じなら、合計を読み違えていてもヤードが入る（割れた数字だけ空欄）", oc.get("agree") is True)
         # 確認用のプレビュー（本番以外のアドレス）は、同じデータベースでも別の表を使う → 本番のデータに混ざらない
         import urllib.request, json as _json
         def call(host, body=None):

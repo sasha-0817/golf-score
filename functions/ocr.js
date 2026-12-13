@@ -2,7 +2,8 @@
    GET  /ocr          → {ok, ready}   ready=AI がつながっているか（つながっていないときはアプリがボタンを出さない）
    POST /ocr {image}  → {ok, result, model}   image は data:image/jpeg;base64,...（アプリ側で縮小ずみ）
    同じ写真を2つのAIに同時に読ませ、印刷された合計と合う方を採用する。
-   パーは必ず読む。ヤードは読めたときだけ入れる（列が5つ以上・半分以上読めない・答えが壊れているときは、パーだけ。result.yardsSkipped=true）。
+   入れるのは「確かめられた数字」だけ（trustOnly）: 印刷の合計と合う、または2つのAIの答えがほぼ同じ。ヤードは確かめられた列だけ（なければパーだけ。result.yardsSkipped=true）。
+   パーも確かめられなければ error:"unsure"（アプリは写真の向きを変えて読み直し、それでもだめなら「読み取れませんでした」）。
    Pages プロジェクトに「AI」という名前で Workers AI をつないで使う。無料枠をこえないよう、1日の回数に上限をつけている。 */
 
 const CORS = {
@@ -19,6 +20,7 @@ const MAX_BYTES = 2_500_000;      // 受け取る写真の大きさ
 
 const PROMPT = `This is a photo of a golf course scorecard (Japan; a short course or a regular 18-hole course). Read ONLY the printed course data.
 IGNORE: handwriting, pencil marks, circles, player names, player score columns, handicap columns (HDCP, HCP, Hdcp, ハンディ) and NET/HANDICAP rows.
+The photo may be rotated sideways or upside down: read the table in its own orientation.
 Some cards print the front half (OUT) and the back half (IN) side by side or one above the other: list every hole in order (1, 2, 3, ...).
 Some cards have several yard columns (for example A/B/C, L/R, MG/SG, or colored tees): report every yard column, left to right.
 Return ONLY one JSON object, no explanation:
@@ -31,7 +33,7 @@ IMPORTANT: if any digit of a number is hidden or unclear (covered by ink, a mark
 Do not invent numbers.`;
 
 /* ヤードまで読めなかったとき用: パーだけを読む（どのスコアカードにもあり、数字が少ないので、ほぼ読める） */
-const PAR_PROMPT = `This is a photo of a golf course scorecard. Read ONLY the printed PAR of each hole, in hole order (1, 2, 3, ...). Ignore yardages, handicaps (HDCP), handwriting and player scores.
+const PAR_PROMPT = `This is a photo of a golf course scorecard (it may be rotated sideways). Read ONLY the printed PAR of each hole, in hole order (1, 2, 3, ...). Ignore yardages, handicaps (HDCP), handwriting and player scores.
 Return ONLY one JSON object, no explanation:
 {"pars":[4,5,3,4,4,3,4,5,4],"out":36,"in":null,"total":36}
 - "pars": one number (3, 4 or 5) per hole. Use null for a par you cannot read. Do not include subtotal or total rows.
@@ -52,14 +54,6 @@ export function parsePars(raw) {
   if (total == null && o != null && n2 != null) total = o + n2;
   if (total == null && o != null && holes.length <= 9) total = o;
   return { cols: [], holes, totals: { par: total, yards: [], first: [], second: [] } };
-}
-
-/* ヤードの列が多すぎる（アプリは4つまで）・ヤードの半分以上が読めていないときは、ヤードを捨ててパーだけにする */
-export function dropYards(r) {
-  const cells = r.holes.length * r.cols.length, nul = r.holes.reduce((a, h) => a + h.yards.filter((v) => v == null).length, 0);
-  if (r.cols.length <= 4 && (cells === 0 || nul * 2 <= cells)) return { ...r, yardsSkipped: r.cols.length === 0 };
-  const out = { ...r, cols: [], holes: r.holes.map((h) => ({ hole: h.hole, par: h.par, yards: [] })), totals: { par: r.totals.par, yards: [], first: [], second: [] } };
-  return { ...out, ...checkResult(out), yardsSkipped: true };
 }
 
 /* AI の答えから JSON を取り出して、形を整える（読めなければ null） */
@@ -112,14 +106,32 @@ export function checkResult(r) {
    表の形（列の数・ホール数）が違う答えは、比べられないので使わない */
 export function mergeCells(best, others) {
   const out = { ...best, holes: best.holes.map((h) => ({ ...h, yards: h.yards.slice() })) };
+  let compared = 0;
   for (const o of others) {
     if (o.cols.length !== best.cols.length || o.holes.length !== best.holes.length) continue;
+    compared++;
     out.holes.forEach((h, i) => {
       if (h.par !== o.holes[i].par) h.par = null;
       h.yards = h.yards.map((y, k) => (y === o.holes[i].yards[k] ? y : null));
     });
   }
-  return { ...out, ...checkResult(out) };
+  return { ...out, ...checkResult(out), compared };
+}
+
+/* 確かめられた数字だけを残す（AIは、読めない表でも、もっともらしい数字を作って答えることがある）。
+   確かめ方は2つ: ①印刷の合計（または前半・後半の計）と合う ②もう1つのAIと見比べて、ほとんど（3分の2以上）同じ。
+   ヤードの列は、確かめられた列だけ残す（アプリは4つまで）。パーが確かめられなければ parTrust=false */
+export function trustOnly(r) {
+  const N = r.holes.length, few = (n) => n * 3 <= N, cmp = (r.compared || 0) > 0;
+  const keep = r.cols.map((_, k) => r.checks[k].ok || (cmp && few(r.holes.filter((h) => h.yards[k] == null).length)));
+  const idx = keep.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+  const useIdx = idx.length > 4 ? [] : idx;   // 5つ以上は、どれを使うか決められないので入れない
+  const pick = (a) => useIdx.map((k) => (Array.isArray(a) ? a[k] : null));
+  const out = { ...r, cols: useIdx.map((k) => r.cols[k]), holes: r.holes.map((h) => ({ hole: h.hole, par: h.par, yards: useIdx.map((k) => h.yards[k]) })),
+    totals: { par: r.totals.par, yards: pick(r.totals.yards), first: pick(r.totals.first), second: pick(r.totals.second) } };
+  const c = checkResult(out);
+  const parTrust = c.parOk || (cmp && few(out.holes.filter((h) => h.par == null).length));
+  return { ...out, ...c, compared: r.compared || 0, parTrust, yardsSkipped: useIdx.length === 0 };
 }
 
 async function ask(AI, model, image) {
@@ -141,9 +153,10 @@ async function askPars(AI, model, image) {
 }
 /* パーだけの答えを2つ見比べる: 印刷の合計と合う方を信じる。どちらも合わず、答えが割れたホールは空欄 */
 export function mergePars(list) {
-  const ok = list.find((r) => r.parOk); if (ok) return ok;
+  const ok = list.find((r) => r.parOk); if (ok) return { ...ok, parTrust: true };
   const best = list.reduce((a, b) => (b.score > a.score ? b : a));
-  return mergeCells(best, list.filter((x) => x !== best));
+  const m = mergeCells(best, list.filter((x) => x !== best));
+  return { ...m, parTrust: m.compared > 0 && m.holes.filter((h) => h.par == null).length * 3 <= m.holes.length };
 }
 
 async function underLimit(db) {
@@ -170,18 +183,23 @@ export async function onRequestPost({ request, env }) {
     if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_BYTES) return json({ ok: false, error: "bad_image" }, 400);
     if (!(await underLimit(env.DB))) return json({ ok: false, error: "limit" }, 429);
     const results = (await Promise.allSettled(MODELS.map((m) => ask(env.AI, m, image)))).map((x) => (x.status === "fulfilled" ? x.value : null)).filter(Boolean);
-    let best;
+    let best = null;
     if (results.length) {
-      best = results.reduce((a, b) => (b.score > a.score ? b : a));
-      best = dropYards(mergeCells(best, results.filter((x) => x !== best)));
+      const top = results.reduce((a, b) => (b.score > a.score ? b : a));
+      best = trustOnly(mergeCells(top, results.filter((x) => x !== top)));
     }
-    // ヤードまでは読めなかった（本コースのカードなど、数字が多すぎる）・パーが半分も読めていない → パーだけを読み直す
-    const parNulls = best ? best.holes.filter((h) => h.par == null).length : 0;
-    if (!best || parNulls * 2 > best.holes.length) {
+    // パーが確かめられなかった（本コースのカードなど、数字が多すぎて答えが壊れた・作られた）→ パーだけを読み直す
+    if (!best || !best.parTrust) {
       const ps = (await Promise.allSettled(MODELS.map((m) => askPars(env.AI, m, image)))).map((x) => (x.status === "fulfilled" ? x.value : null)).filter(Boolean);
-      if (ps.length) best = { ...mergePars(ps), yardsSkipped: true };
+      const p = ps.length ? mergePars(ps) : null;
+      // パーだけ読み直した答えが確かめられ、もとの答えとホール数が同じなら、確かめられたヤードは残す
+      if (p && p.parTrust) best = best && !best.yardsSkipped && best.holes.length === p.holes.length
+        ? { ...best, holes: best.holes.map((h, i) => ({ ...h, par: p.holes[i].par })), totals: { ...best.totals, par: p.totals.par }, parTrust: true }
+        : { ...p, yardsSkipped: true };
     }
+    // 確かめられないときは、入れない（でたらめな数字を入れるより、撮り直し・手入力の方がよい）
     if (!best) return json({ ok: false, error: "unreadable" }, 422);
+    if (!best.parTrust) return json({ ok: false, error: "unsure" }, 422);
     return json({ ok: true, model: best.model, result: { cols: best.cols, holes: best.holes, totals: best.totals, checks: best.checks, parSum: best.parSum, parOk: best.parOk, yardsSkipped: !!best.yardsSkipped } });
   } catch (e) {
     return json({ ok: false, error: "server" }, 500);

@@ -14,6 +14,19 @@ out.many = j.ok && j.result.yardsSkipped === true && j.result.cols.length === 0 
 // ふつうのカード（2列）→ 今までどおりヤードも入る
 j = await post(mk(() => JSON.stringify({ yard_columns: ["L", "R"], holes: [3, 3, 3].map((p, i) => ({ hole: i + 1, par: p, yards: [100, 90] })), totals: { par: 9, yards: [300, 270] } }), () => "x"));
 out.normal = j.ok && j.result.yardsSkipped === false && j.result.cols.join() === "L,R" && j.result.holes[0].yards.join() === "100,90";
+// AIが数字を作った（1つのAIだけが答え、合計とも合わない）→ ヤードは入れない。パーだけの読み直しも合計と合わず、見比べる相手もいない → 入れずに unsure
+const G = [3, 4, 4, 4, 4, 3, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4];
+j = await post(mk((m) => (m.includes("llama") ? JSON.stringify({ yard_columns: ["MAIN", "REG", "SILVER", "LADY"], holes: G.map((p, i) => ({ hole: i + 1, par: p, yards: [178 + i, 161 + i, 148, 148] })), totals: { par: 72, yards: [6924, 6396, 5786, 5392] } }) : "broken"),
+  (m) => (m.includes("llama") ? JSON.stringify({ pars: G, total: 72 }) : "broken")));
+out.madeUp = j.ok === false && j.error === "unsure";
+// 同じく数字を作られたが、パーだけの読み直しは合計（72）と合う → パーだけ入る（作られたヤードは入れない）
+j = await post(mk((m) => (m.includes("llama") ? JSON.stringify({ yard_columns: ["MAIN", "REG", "SILVER", "LADY"], holes: G.map((p, i) => ({ hole: i + 1, par: p, yards: [178 + i, 161 + i, 148, 148] })), totals: { par: 72, yards: [6924, 6396, 5786, 5392] } }) : "broken"),
+  (m) => JSON.stringify({ pars: m.includes("llama") ? G : P, out: 36, in: 36, total: 72 })));
+out.madeUpPars = j.ok && j.result.yardsSkipped === true && j.result.cols.length === 0 && j.result.holes.map((h) => h.par).join("") === P.join("");
+// 2つのAIがほぼ同じ答え（合計は読み違えた）→ ヤードも入る。割れた数字だけ空欄
+const Y = [104, 98, 120, 87, 95, 110, 133, 76, 101], ans = (bad) => JSON.stringify({ yard_columns: ["1"], holes: Y.map((y, i) => ({ hole: i + 1, par: 3, yards: [bad && i === 4 ? 96 : y] })), totals: { par: 27, yards: [999] } });
+j = await post(mk((m) => ans(m.includes("llama")), () => "x"));
+out.agree = j.ok && j.result.yardsSkipped === false && j.result.holes[0].yards[0] === 104 && j.result.holes[4].yards[0] === null;
 // 何も読めない → エラー
 j = await post(mk(() => "nope", () => "nope"));
 out.none = j.ok === false && j.error === "unreadable";
