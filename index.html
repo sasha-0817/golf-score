@@ -2534,7 +2534,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-59-1000";
+const BUILD = "2026-12-60-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -4588,6 +4588,7 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
    右端・左端に近いときは、1つぶんの動かす距離を縮めて端まで届くようにする */
 (function flick(){
   let st=null, pop=null;
+  const FSTEP=26;   // 打数・パット・クラブは、となりへ移る指の動きを同じにする（1つぶん26px。画面の端が近いときは、端まで届くように縮む）
   const toneS=(v,par)=>v===1?"hio":TONE(v-par), toneP=v=>v<=1?"birdie":v===2?"par":v===3?"bogey":"double";
   // 入力の相手: くわしく記録の下書き、またはスコアカード入力の下書き（こちらはメダルだけ）
   function fctx(){ if(state.draft) return {d:state.draft, hole:state.hole, card:false}; const cd=state.cdraft; return cd&&!cd.paused ? {d:cd, hole:cdHole(cd), card:true} : null; }
@@ -4595,7 +4596,7 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
     if(kind==="p") return { type:"row", prop:true, vals:[0,1,2,3,4,5,6], def:(!X.card && touchedP(d,0,X.hole)) ? Math.max(0,Math.min(6,h.putts)) : 2, cw:40, min:40, par };
     if(kind==="m"){ const PP=X.card?d.players.length:1+(d.mates||[]).length, vals=[0,...[1,2,3,4].filter(v=>v>4-PP),5];   // 人数が少ないときは下のメダルから外す（3人=鉄なし、2人=鉄・銅なし）
       return { type:"row", prop:true, vals, def:Math.max(0,vals.indexOf(medalOf0())), cw:36, min:36, par }; }   // メダル: 今の値（なし）から右へ行くほど高得点。画面の端までの距離に合わせて指の動きを割り当てる
-    if(kind==="c"){ const cl=myClubs(); let def=cl.indexOf(h.club); if(def<0) def=cl.indexOf(lastClub(d,state.hole)); if(def<0) def=cl.indexOf("7I"); if(def<0) def=Math.floor(cl.length/2);
+    if(kind==="c"){ const cl=myClubs(); let def=cl.indexOf(h.club); if(def<0) def=cl.indexOf(lastClub(d,state.hole)); if(def<0 && par>=4) def=0; if(def<0) def=cl.indexOf("7I"); if(def<0) def=Math.floor(cl.length/2);   // パー4・5のティーショットは、いちばん長いクラブ（1W）から
       return { type:"row", prop:true, wide:true, vals:cl, def, cw:44, min:20, par }; }   // クラブ: 並びは画面の幅いっぱいに固定。今のクラブから、指の動きを端までの距離に割り当てる（真ん中に飛ばない）
     if(kind==="d") return { type:"cross", par };
     if(kind==="o"){ const F2=fields(), ob=evs(h,"ob").length>0, pn=evs(h,"pen").length>0, vals=F2.ob&&F2.pen?[0,1,2]:F2.ob?[0,1]:[0,2]; return { type:"row", vals, def:Math.max(0,vals.indexOf(ob?1:pn?2:0)), cw:52, min:30, par }; }
@@ -4635,7 +4636,7 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
     if(c.type==="cross"){ const k=Math.hypot(dx,dy)<22?"C":Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D"); if(k!==st.idx) mark(k); return; }
     if(c.abs){ if(!st.moved && Math.abs(dx)<10 && Math.abs(dy)<10) return; st.moved=true; // 少し動くまでは、今のクラブのまま
       const i=Math.max(0,Math.min(c.vals.length-1,Math.floor((e.clientX-(st.left+4))/st.step))); if(i!==st.idx) mark(i); return; }
-    if(c.prop){ const W=document.documentElement.clientWidth, rs=c.vals.length-1-c.def, ls=c.def, cap=c.wide?18:c.cw, k=dx>=0?(rs?Math.min(cap,(W-10-st.x)/rs):1):(ls?Math.min(cap,(st.x-10)/ls):1);   // クラブは1つぶん18pxまで（親指の小さな動きで両端の番手に届く）
+    if(c.prop){ const W=document.documentElement.clientWidth, rs=c.vals.length-1-c.def, ls=c.def, cap=(st.kind==="s"||st.kind==="p"||st.kind==="c")?FSTEP:c.cw, k=dx>=0?(rs?Math.min(cap,(W-10-st.x)/rs):1):(ls?Math.min(cap,(st.x-10)/ls):1);   // クラブは1つぶん18pxまで（親指の小さな動きで両端の番手に届く）
       const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/Math.max(8,k)))); if(i!==st.idx) mark(i); return; }
     const i=Math.max(0,Math.min(c.vals.length-1,c.def+Math.round(dx/st.step))); if(i!==st.idx) mark(i); });
   let sticky=null;   // タップで選ぶ入力: 開いたまま残っている選択肢

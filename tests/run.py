@@ -80,7 +80,7 @@ def flick(pg, k, i, tgt):
         if k == "m": tgt = pg.evaluate("v=>[...document.querySelectorAll('.fpop .fpc')].findIndex(e=>e.dataset.v===String(v))", tgt)   # メダルは「点数」で指定する
         n = pg.evaluate("document.querySelectorAll('.fpop .fpc').length"); de = pg.evaluate("[...document.querySelectorAll('.fpop .fpc')].findIndex(e=>e.classList.contains('on'))")
         rs, ls = n - 1 - de, de
-        cap = {"m": 36, "c": 18, "s": 34, "p": 40}[k]
+        cap = {"m": 36, "c": 26, "s": 26, "p": 26}[k]
         st = min(cap, (375 - 10 - x) / rs) if tgt > de and rs else (min(cap, (x - 10) / ls) if ls else cap)
         pg.mouse.move(x + (tgt - de) * max(8, st), y, steps=3)
     else:
@@ -627,7 +627,7 @@ with sync_playwright() as pw:
     C(pg, "[data-act=open-fields]")
     check("OB・1ペナは1つの設定（入力するかしないか）", pg.query_selector("#fld-pen") is None and "OB・1ペナ" in pg.inner_text(".fields-sheet"))
     C(pg, "[data-act=close-sheet]")
-    flick(pg, "c", 0, 8); check("クラブ: 小さな動き（1つぶん18pxまで）で9Iが選べる（並びは動かない）", D()["holes"][0]["club"] == "9I")
+    flick(pg, "c", 0, 8); check("クラブ: 打数と同じ動き（1つぶん26pxまで）で9Iが選べる（並びは動かない）", D()["holes"][0]["club"] == "9I")
     flick(pg, "c", 0, 11); check("クラブ: 右端（SW）も選べる・SWのあとに別のクラブも選べる", D()["holes"][0]["club"] == "SW")
     flick(pg, "c", 0, 4); check("クラブ: SWのあとに5Iを選べる（SWを基準にずれない）", D()["holes"][0]["club"] == "5I")
     flick(pg, "d", 0, "C"); check("方向: パー3 の真ん中は「オン」", D()["holes"][0]["dir"] == "on" and pg.inner_text('.fc[data-k="d"]').strip() == "オン")
@@ -1775,6 +1775,9 @@ with sync_playwright() as pw:
     check("ちょん: バンカーは なし⇄あり と切りかわる", b1 is True and not b2 and pg.query_selector(".fpop") is None)
     tp("o"); o1 = H0(); tp("o"); o2 = H0(); tp("o"); o3 = H0()
     check("ちょん: OB・ペナは なし→OB→ペナ→なし と切りかわる", o1.get("ob") is True and o2.get("pen") is True and not o2.get("ob") and not o3.get("ob") and not o3.get("pen"))
+    pg.evaluate("(()=>{const i=state.draft.holes.findIndex(h=>h.par>=4&&!h.club); if(i>=0){state.hole=i; render();} return i})()"); pg.wait_for_timeout(100)
+    hp = pg.evaluate("state.draft.holes[state.hole].par")
+    tp("c"); check("ちょん: パー4・5のクラブは、いちばん長いクラブ（1W）が入る", hp < 4 or pg.evaluate("state.draft.holes[state.hole].club") == "1W")
     check("ちょん: エラーなし", not errs)
     pg.context.close()
 
