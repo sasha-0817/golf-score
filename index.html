@@ -2385,6 +2385,7 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 /* ボギーの△は、数字のまわりがせまく見えるので、△だけ大きくして数字を下に寄せる（2026-12-56） */
 .rc-sc table.v1 .m-bogey{width:32px!important;height:29px!important;font-size:13px!important;padding-top:.3em!important}
 .rc-sc table.half .m-bogey,.lc-t .m-bogey{width:26px!important;height:24px!important;font-size:11px!important;padding-top:.3em!important}
+.dots button.r-done{background:#5B6663;color:#fff;border-color:transparent}
 .lc-tot{margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.lc-tot i{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
 .lc-tr{display:flex;align-items:baseline;gap:8px;padding:3px 0}.lc-tr span{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lc-tr b{font:700 22px var(--f-num);width:44px;text-align:right}.lc-tr em{font-style:normal;font:700 15px var(--f-num);color:var(--muted);width:52px;text-align:right}.lc-tr small{font-size:13px;color:var(--muted);width:34px;text-align:right}
@@ -2533,7 +2534,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-56-1000";
+const BUILD = "2026-12-57-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3273,7 +3274,7 @@ function viewRecordDraft(d){
     return mine < theirs; })();
   const advice = fields().advice ? holeAdvice(d, state.hole) : "";
   const totLabel = done.length ? `${tot.score}<small>(${toPar(tot.diff)})</small>` : "—";
-  const dotCls = x => { if(!sOf(x)) return ""; return "r-"+TONEH(x); };
+  const dotCls = x => sOf(x) ? "r-done" : "";   // 入力ずみは濃い灰色だけ（スコアの色はやめた。色が多くてごちゃごちゃして見えたため。2026-12-57）
   const slide = state.slide ? (state.slide==="l"?"slide-l":"slide-r") : ""; state.slide = null;
   queueMicrotask(()=>{ state.tap = null; });
   const F = fields();

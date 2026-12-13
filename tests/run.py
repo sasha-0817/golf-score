@@ -1117,6 +1117,7 @@ with sync_playwright() as pw:
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [bk_round(0, "たろう", nos=[1, 2, 6, 7])], "sc.courses": bk_course, "sc.v2": 1})
     C(pg, "nav.tabs [data-tab=history]"); C(pg, "[data-act=toggle-round]"); C(pg, "[data-act=edit-round]"); pg.wait_for_timeout(200)
     labels = pg.evaluate("[...document.querySelectorAll('.dots button')].map(e=>e.textContent.trim()).join(',')")
+    check("ホール番号の列: 入力ずみは濃い灰色の1色（スコアの色は付けない）", pg.evaluate("(()=>{const b=[...document.querySelectorAll('.dots button')]; return b.length>0 && b.every(e=>e.classList.contains('r-done') && ![...e.classList].some(c=>/^r-(hio|eagle|birdie|par|bogey|double|triple)$/.test(c))) && new Set(b.map(e=>getComputedStyle(e).backgroundColor)).size===1})()"))
     C(pg, "[data-act=next]"); C(pg, "[data-act=next]"); C(pg, "[data-act=next]"); C(pg, "[data-act=finish]"); pg.wait_for_timeout(500)
     check("途中で終わったラウンドの編集: ホール番号（1・2・6・7）が残る", labels == "1H,2H,6H,7H" and pg.evaluate("JSON.stringify(state.rounds[0].nos)") == "[1,2,6,7]" and not errs)
     pg.context.close()
