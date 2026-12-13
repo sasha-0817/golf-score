@@ -1898,6 +1898,9 @@ header.top .sync[hidden]{display:none}
 .stat-tabs button[aria-selected="true"]{background:color-mix(in srgb,#0E9F62 9%,var(--paper));color:var(--fg);border-color:#0E9F62;box-shadow:inset 0 0 0 1px #0E9F62}
 .stat-tabs button[aria-selected="true"] em{color:#0E9F62;opacity:1}
 /* 履歴の一番上のバックアップの1行 */
+.ocr-tipimg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 2px}.ocr-tipimg>div{border:1.5px solid var(--line);border-radius:14px;padding:8px 6px 9px;text-align:center;background:var(--paper)}.ocr-tipimg svg{display:block;width:100%;height:auto;max-height:84px}.ocr-tipimg b{display:block;margin-top:5px;font-size:13px}.ocr-tipimg b.ok{color:#0E9F62}.ocr-tipimg b.ng{color:#D93A3F}
+.ocr-sheet button[data-act="ocr-go"]{background:#0E9F62;border-color:#0E9F62;color:#fff}
+.ocr-tips{margin:6px 0 8px;padding-left:22px;font-size:14px;line-height:1.6;text-align:left;font-weight:400}.ocr-tips li{margin:3px 0}
 .need-legend{display:flex;gap:8px;align-items:flex-start;margin:10px 0 8px;font-size:13px;line-height:1.5;color:var(--muted)}.need-legend i{flex:0 0 16px;height:16px;margin-top:2px;border-radius:5px;border:1.5px solid #E5484D;background:#FCE8E8}
 .empty-plain{text-align:center;color:var(--muted);font-size:15px;padding:56px 12px}
 .bk-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:0 2px}
@@ -2537,7 +2540,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-63-1000";
+const BUILD = "2026-12-64-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3941,7 +3944,13 @@ function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
 const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
   const o=state.ocr; if(!o) return ""; let body;
-  if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
+  if(o.tip){ const card=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fff" stroke="#9AA5A1"/><rect x="${x+w*.08}" y="${y+h*.14}" width="${w*.38}" height="${h*.72}" fill="#F3C5CD"/><rect x="${x+w*.54}" y="${y+h*.14}" width="${w*.38}" height="${h*.72}" fill="#F3C5CD"/>`;
+    body=`<p>きれいに読み取るコツ</p><div class="ocr-tipimg">
+      <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="6" y="12" width="108" height="56" rx="8" fill="#0C1512"/><rect x="14" y="17" width="92" height="46" rx="2" fill="#DDE3E0"/>${card(18,20,84,40)}</svg><b class="ok">○ 表を画面いっぱいに</b></div>
+      <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="38" y="2" width="44" height="76" rx="7" fill="#0C1512"/><rect x="42" y="9" width="36" height="62" rx="2" fill="#DDE3E0"/>${card(46,14,28,14)}</svg><b class="ng">× 表が小さい</b></div></div>
+      <ol class="ocr-tips"><li>パーとヤードの<b>表だけ</b>を、画面いっぱいに。</li><li>横に長い表は、<b>スマホを横向き</b>に。</li><li>真上から、影や反射が入らないように。</li></ol>
+      <button class="primary" data-act="ocr-go">写真を撮る・選ぶ</button><button data-act="ocr-close">閉じる</button>`; }
+  else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
   else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
@@ -3988,7 +3997,7 @@ function viewCourses(){
         <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
       <div class="field np-field"><label>ヤードのパターン<small>（グリーンやティーが複数あるとき）</small></label><div class="npseg" role="group" aria-label="ヤードのパターン数">${[1,2,3,4].map(n=>`<button data-act="set-np" data-n="${n}" aria-pressed="${(e.np||1)===n}">${n===1?"なし":n+"つ"}</button>`).join("")}</div></div>
       ${(e.np||1)>1?`<div class="row gnames">${Array.from({length:e.np},(_,k)=>`<div class="field"><label for="c-g${k}">${k+1}つ目の名前</label><input id="c-g${k}" maxlength="6" value="${esc(e.gn[k])}"></div>`).join("")}</div>`:""}
-      ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、読み取りに自信がない数字です。スコアカードと見比べて、合っていればそのまま保存できます。</p>`:""}
+      ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、うまく読めなかったところです。スコアカードを見て確かめてください。合っていればそのまま保存できます。</p>`:""}
       <div class="par-grid">${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}H</div>
         <div class="pars">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
         <input type="number" inputmode="numeric" class="${needY(h,0)?"need":""}" id="yd-${i}" data-yd="${i}" value="${h.yards||""}" placeholder="${(e.np||1)>1?esc(e.gn[0])+" ヤード":"ヤード"}" aria-label="${i+1}番ホールのヤード">
@@ -4499,7 +4508,8 @@ document.addEventListener("click", async ev => {
     case "open-holes": state.holesSheet=true; render(); break;
     case "close-holes": state.holesSheet=false; render(); break;
     case "set-holes": setHoles(+b.dataset.n); break;
-    case "ocr-pick": { const f=$("#ocr-file"); if(f) f.click(); break; }
+    case "ocr-pick": state.ocr={tip:true}; render(); break;
+    case "ocr-go": { const f=$("#ocr-file"); if(f) f.click(); break; }
     case "ocr-close": state.ocr=null; render(); break;
     case "set-np": { const e=state.courseEdit; if(e){ e.np=+b.dataset.n; e.two=e.np>1; render(); } break; }
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys && x.ys[ni]){ x.gi=ni; x.yards=x.ys[ni]; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }

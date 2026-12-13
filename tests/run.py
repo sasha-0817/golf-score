@@ -1437,6 +1437,8 @@ with sync_playwright() as pw:
         check("写真読み取り: サーバーにAIがつながっていれば ready", pg.evaluate("fetch('/ocr').then(r=>r.json())")["ready"] is True)
         C(pg, "nav.tabs [data-tab=courses]"); C(pg, "[data-act=new-course]"); pg.wait_for_timeout(900)
         check("写真読み取り: コース登録に「写真から読み取る」ボタンが出る", pg.query_selector("[data-act=ocr-pick]") is not None)
+        C(pg, "[data-act=ocr-pick]"); pg.wait_for_timeout(200)
+        check("写真読み取り: ボタンを押すと、まず撮り方のコツ（表を画面いっぱいに・スマホを横向き）と「写真を撮る・選ぶ」が出る", pg.query_selector(".ocr-tipimg") is not None and "スマホを横向き" in pg.inner_text(".ocr-sheet") and pg.query_selector("[data-act=ocr-go]") is not None and pg.evaluate("(()=>{const s=document.querySelector('.ocr-sheet'); return s.scrollHeight<=s.clientHeight+1 && s.getBoundingClientRect().top>=0})()"))
         pg.set_input_files("#ocr-file", {"name": "card.png", "mimeType": "image/png", "buffer": png}); pg.wait_for_function("state.courseEdit && state.courseEdit.ocrNote", timeout=8000); pg.wait_for_timeout(300)
         check("写真読み取り: 確認画面は出さず、そのままコース編集に入る（9ホール・パターン2つ(L,R)・ヤード）", pg.query_selector(".ocr-sheet") is None and pg.query_selector(".ocr-t") is None and pg.evaluate("(()=>{const e=state.courseEdit; return e.holes.length===9 && e.np===2 && e.gn[0]==='L' && e.gn[1]==='R' && e.holes[0].yards===97 && e.holes[0].yards2===95})()"))
         check("写真読み取り: 2つのAIで答えが割れた数字（3番のL）は、前半の計と合計の両方から同じ117が出るので、赤い枠なしで入る", pg.input_value("#yd-2") == "117" and not pg.evaluate("document.querySelector('#yd-2').classList.contains('need')") and not pg.evaluate("document.querySelector('#yd-0').classList.contains('need')"))
