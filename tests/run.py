@@ -1762,6 +1762,22 @@ with sync_playwright() as pw:
     check("記録画面: はじいてもエラーなし", not errs)
     pg.context.close()
 
+    # ちょんと押すだけ（ふだんの形）: 指を離したら選択肢は閉じて、値が入る
+    pg, errs = open_page(b, {"sc.fields": ALL, "sc.player": "\"たろう\"", "sc.tapSel": None})
+    start_preset(pg, "firtree")
+    def tp(k):
+        r = pg.locator(f'.fc[data-k="{k}"][data-i="0"]').first.bounding_box(); pg.mouse.click(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); pg.wait_for_timeout(100)
+    H0 = lambda: pg.evaluate("JSON.parse(JSON.stringify(state.draft.holes[0]))")
+    tp("s"); h = H0(); check("ちょん: 打数はパーが入り、選択肢は閉じる", h["strokes"] == h["par"] and h.get("sT") and pg.query_selector(".fpop") is None)
+    tp("p"); check("ちょん: パットは2が入り、選択肢は閉じる", H0()["putts"] == 2 and H0().get("pT") and pg.query_selector(".fpop") is None)
+    tp("d"); h = H0(); check("ちょん: 方向は真ん中（オン）が入り、選択肢は閉じる", (h.get("tee") == "fw" if h["par"] >= 4 else h.get("dir") == "on") and pg.query_selector(".fpop") is None)
+    tp("b"); b1 = H0().get("bunker"); tp("b"); b2 = H0().get("bunker")
+    check("ちょん: バンカーは なし⇄あり と切りかわる", b1 is True and not b2 and pg.query_selector(".fpop") is None)
+    tp("o"); o1 = H0(); tp("o"); o2 = H0(); tp("o"); o3 = H0()
+    check("ちょん: OB・ペナは なし→OB→ペナ→なし と切りかわる", o1.get("ob") is True and o2.get("pen") is True and not o2.get("ob") and not o3.get("ob") and not o3.get("pen"))
+    check("ちょん: エラーなし", not errs)
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))
