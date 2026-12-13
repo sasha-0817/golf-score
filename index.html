@@ -2543,7 +2543,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-65-1000";
+const BUILD = "2026-12-66-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3963,10 +3963,11 @@ function ocrSheet(){
     const phone=(x,y,w,h,land,inner)=>{ const b=3, r=land?h*.14:w*.2, sx=x+b, sy=y+b, sw=w-b*2, sh=h-b*2, st=land?Math.max(11,sw*.15):Math.max(11,sh*.2), vw=land?sw-st:sw, vh=land?sh:sh-st, id="tipc"+(++cid), cx=land?sx+vw+st/2:sx+sw/2, cy=land?sy+sh/2:sy+vh+st/2, rr=st*.3;
       return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#1B2622"/><clipPath id="${id}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${r-b}"/></clipPath><g clip-path="url(#${id})"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#D9C9AE"/><clipPath id="${id}v"><rect x="${sx}" y="${sy}" width="${vw}" height="${vh}"/></clipPath><g clip-path="url(#${id}v)">${inner}</g><rect x="${land?sx+vw:sx}" y="${land?sy:sy+vh}" width="${land?st:sw}" height="${land?sh:st}" fill="#0C1512"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${rr*1.45}" fill="none" stroke="#fff" stroke-width="${rr*.22}"/></g>`; };
     const badge=(ok)=>`<i class="${ok?"ok":"ng"}"><svg viewBox="0 0 16 16" aria-hidden="true">${ok?`<path d="M4 8.4l2.7 2.7L12 5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M5 5l6 6M11 5l-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`}</svg></i>`;
-    const glare=`<path d="M8 58L8 26L44 58Z" fill="#1B2622" opacity=".34"/><ellipse cx="47" cy="29" rx="17" ry="11" fill="#FFDF80" opacity=".8"/><ellipse cx="47" cy="29" rx="8.5" ry="5" fill="#fff"/><path d="M47 15l1.5 9.5L58 29l-9.5 1.5L47 43l-1.5-12.500L36 29l9.5-1.5z" fill="#fff" opacity=".9"/>`;
+    // 影と反射: 左に手やスマホの濃い影、右の色つきの列の上に白く飛んだ光（表が見えなくなる）と光の十字
+    const glare=`<defs><radialGradient id="tipgl"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M8 60V16H26C30 30 27 46 34 60Z" fill="#1B2622" opacity=".42"/><circle cx="45" cy="34" r="15" fill="url(#tipgl)"/><path d="M45 17l2 13 13 4-13 4-2 13-2-13-13-4 13-4z" fill="#FFE27A" stroke="#F2B705" stroke-width=".7" stroke-linejoin="round"/><circle cx="45" cy="34" r="3.2" fill="#fff"/>`;
     body=`<p>きれいに読み取るコツ</p><div class="ocr-tipimg">
       <div class="ok">${badge(true)}<svg viewBox="0 0 180 84" aria-hidden="true">${phone(24,5,132,74,true,card(31,13,99,58))}</svg><b>スマホを横向きにして、表を画面いっぱいに</b></div>
-      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(26,2,36,66,false,card(34,18,20,11))}</svg><b>小さい</b></div>
+      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(22,1,44,68,false,card(27,19,34,19))}</svg><b>小さい</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,card(13,19,48,32)+glare)}</svg><b>影・反射</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,`<g transform="rotate(-15 37 35)">${card(15,22,44,26)}</g>`)}</svg><b>ななめ</b></div></div>
       <button class="primary" data-act="ocr-go">写真を撮る・選ぶ</button><button data-act="ocr-close">閉じる</button>`; }
