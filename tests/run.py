@@ -42,6 +42,7 @@ def open_page(b, ls=None, dark=False, offline=False, repl=None, query=""):
               .replace("const state = {", "const state = window.state = {")
               .replace("function render(){", "window.render=render; function render(){")
               .replace("function courseSplit(", "window.courseSplit=courseSplit; function courseSplit(")
+              .replace("function planImport(", "window.planImport=planImport; window.applyImport=applyImport; window.pdel=(v)=>{ if(v) pendingDel=v; return pendingDel; }; function planImport(")
               .replace("function skinsCalc(", "window.skinsCalc=skinsCalc; function skinsCalc(")
               .replace("function courseGreens(", "window.courseGreens=courseGreens; function courseGreens(")
               .replace("function pickableCourses(", "window.pickableCourses=pickableCourses; window.showPresets=()=>SHOW_PRESETS; function pickableCourses(")
@@ -1146,6 +1147,10 @@ with sync_playwright() as pw:
     bad = os.path.join(os.path.dirname(fpath), "bad.json"); open(bad, "w").write('{"hello":1}')
     pg.set_input_files("#bk-file", bad); pg.wait_for_timeout(300)
     check("ファイルから読み込む: 関係ないファイルは「読み込めませんでした」で、何も変わらない", "読み込めませんでした" in pg.inner_text(".data-sheet") and pg.evaluate("state.rounds.length") == 2 and not errs)
+    # ASTRAの指摘（2026-12-69）: HTMLを壊す文字のIDは取り込まない／戻した記録を送り待ちの「削除」で消さない
+    bad = bk_round(5, "たろう"); bad["id"] = 'x"><img src=x onerror=alert(1)>'
+    check("ファイルから読み込む: HTMLを壊す文字の入ったIDの記録は取り込まない", pg.evaluate("(r)=>planImport([r],[]).add.length", bad) == 0 and pg.evaluate("(r)=>planImport([r],[]).add.length", bk_round(6, "たろう")) == 1)
+    check("ファイルから戻した記録は、送り待ちの削除から外れる（サーバーからまた消えない）", pg.evaluate("(r)=>{ pdel([r.id,'zzz']); applyImport({add:[r],upd:[],courses:[]},true); return JSON.stringify(pdel()); }", bk_round(7, "たろう")) == '["zzz"]')
     pg.context.close()
     # 手で書きかえた（形のおかしい）ファイルを読みこんでも、画面に NaN・undefined が出ない（読みこむときに数字を整える）
     pg, errs = open_page(b, {"sc.rounds": [bk_round(1, "たろう")], "sc.courses": bk_course, "sc.player": "\"たろう\"", "sc.v2": 1})

@@ -2543,7 +2543,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-68-1000";
+const BUILD = "2026-12-69-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2675,7 +2675,8 @@ async function flushPending(){
     for(let again=true; again; ){ again=false;   // 送っている間に増えた分も送る
       for(const c of pendingCourses.slice()){ try{ await api("saveCourse",{course:c}); }catch(e){ if(!e.bad) throw e; }
         pendingCourses=pendingCourses.filter(x=>x!==c); LS.set("sc.pendingCourses",pendingCourses); sent++; again=true; }
-      for(const r of pending.slice()){ try{ await api("saveRound",{round:encRound(r)}); }catch(e){ if(!e.bad) throw e; }
+      for(const r of pending.slice()){ const at=r.updatedAt; try{ await api("saveRound",{round:encRound(r)}); }catch(e){ if(!e.bad) throw e; }
+        if(r.updatedAt!==at){ again=true; continue; }   // 送っている間にメモなどを直していたら、残して次の回で送る
         pending=pending.filter(x=>x!==r); LS.set("sc.pending",pending); sent++; again=true; }   // 送っている間に同じラウンドを直していたら、新しい方は残る（別のオブジェクト）
       for(const id of pendingDel.slice()){ try{ await api("deleteRound",{id}); }catch(e){ if(!e.bad) throw e; }
         pendingDel=pendingDel.filter(x=>x!==id); LS.set("sc.pendingDel",pendingDel); sent++; again=true; }
@@ -2732,8 +2733,8 @@ function backupLine(){ const n=pendN(), lb=LS.get("sc.lastBackup",0);
   return lb ? `最後にバックアップした日時: ${fmtDT(lb)}` : "記録は自動でバックアップされます。"; }
 
 /* ----- 記録のファイル保存・読み込み、バックアップから戻す ----- */
-const okRound = r => r && typeof r.id==="string" && r.id && r.id.length<=80 && typeof r.player==="string" && typeof r.date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Array.isArray(r.holes) && r.holes.length>0 && r.holes.length<=18 && r.holes.every(h=>h && Number.isFinite(h.par) && Number.isFinite(h.strokes));
-const okCourse = c => c && typeof c.id==="string" && c.id && c.id.length<=80 && typeof c.name==="string" && Array.isArray(c.holes) && c.holes.length>0 && c.holes.length<=18 && c.holes.every(h=>h && Number.isFinite(h.par));
+const okRound = r => r && typeof r.id==="string" && /^[^<>"\'&`\\\s]{1,80}$/.test(r.id) && typeof r.player==="string" && typeof r.date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Array.isArray(r.holes) && r.holes.length>0 && r.holes.length<=18 && r.holes.every(h=>h && Number.isFinite(h.par) && Number.isFinite(h.strokes));
+const okCourse = c => c && typeof c.id==="string" && /^[^<>"\'&`\\\s]{1,80}$/.test(c.id) && typeof c.name==="string" && Array.isArray(c.holes) && c.holes.length>0 && c.holes.length<=18 && c.holes.every(h=>h && Number.isFinite(h.par));
 /* ファイル・バックアップから入れる記録の形を整える（手で書きかえたファイルや、書きかえられたバックアップで、画面に NaN などが出ないように） */
 function tidyRound(r){
   const int=(v,lo,hi,d)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d, str=(v,n)=>typeof v==="string"?v.slice(0,n):null, flag=v=>v===true||(Number.isFinite(v)&&v>0)?v:false;
@@ -2770,6 +2771,7 @@ function planImport(rounds, courses){
 }
 function applyImport(plan, toServer){
   [...plan.add, ...plan.upd].forEach(r=>upsert(state.rounds, r)); plan.courses.forEach(c=>upsert(state.courses, c)); cache();
+  { const back=new Set([...plan.add,...plan.upd].map(r=>r.id)); if(pendingDel.some(id=>back.has(id))){ pendingDel=pendingDel.filter(id=>!back.has(id)); LS.set("sc.pendingDel",pendingDel); } }   // 戻した記録を、送り待ちの「削除」で消さない
   if(toServer && hasBackend){ [...plan.add, ...plan.upd].forEach(r=>{ pending=pending.filter(p=>p.id!==r.id).concat([r]); }); LS.set("sc.pending",pending);
     plan.courses.forEach(c=>{ pendingCourses=pendingCourses.filter(x=>x.id!==c.id).concat([c]); }); LS.set("sc.pendingCourses",pendingCourses); backup(); }
 }
@@ -2905,7 +2907,7 @@ function computeStats(rs){
     avgDiff: tots.length? (sameLen ? sum(tots,t=>t.diff)/tots.length : sum(perHole,x=>x)/perHole.length) : null,   // ホール数が混ざるときは「1ホールあたりの対パー」（重みなし）
     best: tots.length? (sameLen ? Math.min(...tots.map(t=>t.diff)) : Math.min(...perHole)) : null,
     lastDiff: tots.length? (sameLen ? tots[tots.length-1].diff : perHole[perHole.length-1]) : null,
-    avgPuttsRound: (()=>{ const pr=rs.filter(puttsOn); return pr.length? sum(pr.map(roundTotals),t=>t.putts)/pr.length : null; })(),
+    avgPuttsRound: (()=>{ const pr=full.filter(puttsOn); return pr.length? sum(pr.map(roundTotals),t=>t.putts)/pr.length : null; })(),
     puttsPerHole: pn? sum(ph,h=>h.putts)/pn : null, puttHoles: pn,
     puttsPerGir: gir.length? sum(gir,h=>h.putts)/gir.length : null,
     puttsPerMiss: missGir.length? sum(missGir,h=>h.putts)/missGir.length : null,
@@ -3904,15 +3906,15 @@ function viewHistory(){
     </table></div>`).join("");
     const conf = state.confirm==="del:"+r.id;
     return `${mh}<div class="rcard">
-      <button data-act="toggle-round" data-id="${r.id}" aria-expanded="${open}">
+      <button data-act="toggle-round" data-id="${esc(r.id)}" aria-expanded="${open}">
         <div class="day"><b>${+m}/${+d}</b><small>${wd}</small></div>
         <div class="mid"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div><div class="strip">${r.holes.map(h=>`<i class="q-${TONEH(h)}"></i>`).join("")}</div></div>
         <div class="sc-tot"><b><span class="st-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>
       </button>
-      ${open?`<div class="detail"><div class="paper hist-paper"><div class="rc-sc">${paperHalves(r)}</div></div>${puttsOn(r)||hasTr?`<div class="hist-extra">${puttsOn(r)?`<span>パット <b>${t.putts}</b></span>`:""}${hasTr?`<span>${[hasOb?"OB":"",hasPen?"1P":"",hasB?"バンカー":""].filter(Boolean).join("・")}</span>`:""}</div>`:""}${roundMates(r)}${state.demo?"":`<div class="memo-box">${r.memo?`<p class="memo-t">${esc(r.memo)}</p>`:""}<button class="memo-btn" data-act="memo-open" data-id="${r.id}">${r.memo?"メモを直す":"＋ メモを書く"}</button></div>
+      ${open?`<div class="detail"><div class="paper hist-paper"><div class="rc-sc">${paperHalves(r)}</div></div>${puttsOn(r)||hasTr?`<div class="hist-extra">${puttsOn(r)?`<span>パット <b>${t.putts}</b></span>`:""}${hasTr?`<span>${[hasOb?"OB":"",hasPen?"1P":"",hasB?"バンカー":""].filter(Boolean).join("・")}</span>`:""}</div>`:""}${roundMates(r)}${state.demo?"":`<div class="memo-box">${r.memo?`<p class="memo-t">${esc(r.memo)}</p>`:""}<button class="memo-btn" data-act="memo-open" data-id="${esc(r.id)}">${r.memo?"メモを直す":"＋ メモを書く"}</button></div>
         `}
-        <button class="btn small one-go" data-act="one-round" data-id="${r.id}">このラウンドの分析を見る ›</button>
-        ${state.demo?"":`<div class="actions">${conf?`<span class="muted" style="font-size:13px;align-self:center">このラウンドを削除しますか？</span><button class="btn small" data-act="cancel-confirm">やめる</button><button class="btn small danger" data-act="del-round" data-id="${r.id}">削除する</button>`:`<button class="btn small prac-b ${r.practice?"on":""}" data-act="prac-toggle" data-id="${r.id}" role="switch" aria-checked="${!!r.practice}">練習ラウンド<i class="sl-sw sm ${r.practice?"on":""}" aria-hidden="true"></i></button><button class="btn small" data-act="edit-round" data-id="${r.id}">編集</button><button class="btn small" data-act="ask-del-round" data-id="${r.id}">削除</button>`}</div>`}
+        <button class="btn small one-go" data-act="one-round" data-id="${esc(r.id)}">このラウンドの分析を見る ›</button>
+        ${state.demo?"":`<div class="actions">${conf?`<span class="muted" style="font-size:13px;align-self:center">このラウンドを削除しますか？</span><button class="btn small" data-act="cancel-confirm">やめる</button><button class="btn small danger" data-act="del-round" data-id="${esc(r.id)}">削除する</button>`:`<button class="btn small prac-b ${r.practice?"on":""}" data-act="prac-toggle" data-id="${esc(r.id)}" role="switch" aria-checked="${!!r.practice}">練習ラウンド<i class="sl-sw sm ${r.practice?"on":""}" aria-hidden="true"></i></button><button class="btn small" data-act="edit-round" data-id="${esc(r.id)}">編集</button><button class="btn small" data-act="ask-del-round" data-id="${esc(r.id)}">削除</button>`}</div>`}
       </div>`:""}
     </div>`;
   }).join("");
