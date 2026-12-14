@@ -19,6 +19,7 @@ const _f=window.fetch;
 window.fetch=async (u,o)=>{ u=String(u);
   if(u.includes("script.google.com")){
     if(window.__offline) throw new TypeError("offline");
+    if(window.__bad && o&&o.method==="POST") return new Response(JSON.stringify({ok:false,error:"bad"}),{status:400});
     if(o&&o.method==="POST"){ if(window.__delay) await new Promise(r=>setTimeout(r,window.__delay)); const b=JSON.parse(o.body), db=__db;
       if(b.action==="saveCourse") db.courses=db.courses.filter(c=>c.id!==b.course.id).concat([JSON.parse(JSON.stringify(b.course))]);
       if(b.action==="deleteCourse") db.courses=db.courses.filter(c=>c.id!==b.id);
@@ -42,7 +43,7 @@ def open_page(b, ls=None, dark=False, offline=False, repl=None, query=""):
               .replace("const state = {", "const state = window.state = {")
               .replace("function render(){", "window.render=render; function render(){")
               .replace("function courseSplit(", "window.courseSplit=courseSplit; function courseSplit(")
-              .replace("function planImport(", "window.planImport=planImport; window.applyImport=applyImport; window.pdel=(v)=>{ if(v) pendingDel=v; return pendingDel; }; function planImport(")
+              .replace("function planImport(", "window.planImport=planImport; window.applyImport=applyImport; window.pdel=(v)=>{ if(v) pendingDel=v; return pendingDel; }; window.stableCalc=stableCalc; window.remapEx=remapEx; window.store=store; window.bkFailedGet=()=>bkFailed; window.backupLine=backupLine; window.roundGroup=roundGroup; window.puttsOn=(...a)=>puttsOn(...a); window.cardFinish=cardFinish; function planImport(")
               .replace("function skinsCalc(", "window.skinsCalc=skinsCalc; function skinsCalc(")
               .replace("function courseGreens(", "window.courseGreens=courseGreens; function courseGreens(")
               .replace("function pickableCourses(", "window.pickableCourses=pickableCourses; window.showPresets=()=>SHOW_PRESETS; function pickableCourses(")
@@ -1395,6 +1396,55 @@ with sync_playwright() as pw:
     # 端末に保存できなかったとき（保存領域がいっぱいなど）は、だまって消えずに知らせる
     pg.evaluate("Storage.prototype.setItem=function(){ throw new Error('QuotaExceededError'); }; window.__r=LS.set('sc.rounds',[])"); pg.wait_for_timeout(200)
     check("端末に保存できなかったときは、トーストで知らせる（設定などの小さな保存では出さない）", pg.evaluate("window.__r") is False and "保存できませんでした" in pg.inner_text("#toast") and not pg.evaluate("document.querySelector('#toast').hidden") and not errs)
+    pg.context.close()
+
+    # 19. ASTRAの指摘（2026-12-70）の回帰テスト
+    # (a) ゲームの計算: 入力していないホール（null）は飛ばして数える（10番から回っても、1〜9番を数えない・止まらない）
+    pg, errs = open_page(b, {"sc.v2": 1, "sc.player": "\"たろう\""})
+    check("ステーブルフォード: 10番だけ入れたとき 2点（20点にならない）、飛ばしたホールで止まらない", pg.evaluate("JSON.stringify(stableCalc([[null,null,3]],[4,4,3],3).pts)") == "[2]")
+    check("スキンズ・マッチ: 先のホールが未入力でも、あとのホールを数える",
+          pg.evaluate("JSON.stringify(skinsCalc([[null,4],[null,5]],2,true).won)") == "[1,0]" and pg.evaluate("matchCalc([[null,3],[null,4]],2,2).st(0)") == "1勝")
+    check("ラスベガス・合計スコア・ベストボール: 未入力のホールを飛ばして数える",
+          pg.evaluate("JSON.stringify(vegasCalc([[null,3],[null,4],[null,5],[null,6]],2).pts)") == "[22,0]" and pg.evaluate("teamSumCalc([[null,3],[null,4],[null,5],[null,6]],2).tot.join()") == "7,11"
+          and pg.evaluate("teamCalc([[null,3],[null,4],[null,5],[null,6]],2).won.join()") == "1,0")
+    check("途中終了: メダル・ニアピン・ワンオン・スネークのホール番号を、保存するホールの順に詰め直す（保存しないホールの分は外す）",
+          pg.evaluate("JSON.stringify(remapEx({medals:{9:[1,0],10:[0,2],0:[3,3]},pins:{9:0,2:1},marks:{10:[1],4:[0]}},[9,10,11]))") == '{"medals":{"0":[1,0],"1":[0,2]},"pins":{"0":0},"marks":{"1":[1]}}')
+    check("パットを記録したラウンド（pOn）は、全ホール0パットでも「パットあり」。昔のラウンドは今まで通り", pg.evaluate("puttsOn({pOn:true,holes:[{putts:0}]})") is True and pg.evaluate("puttsOn({holes:[{putts:0}]})") is False and pg.evaluate("puttsOn({holes:[{putts:2}]})") is True)
+    check("同伴者の判定: gid があれば gid で結ぶ（同じ日・同じコース・近い時刻の別ラウンドは混ざらない）。gid のない昔のものは今まで通り",
+          pg.evaluate("""(()=>{ const m=(id,g,p)=>({id,gid:g,player:p,date:'2026-10-10',courseId:'c1',createdAt:1000,holes:[{par:3,strokes:3,putts:0}]}); state.rounds=[m('A','g1','たろう'),m('B','g1','はなこ'),m('C','g2','じろう'),m('D',undefined,'さぶ')];
+            const x=roundGroup(state.rounds[0]).map(r=>r.id).join(); state.rounds=[m('A',undefined,'たろう'),m('B',undefined,'はなこ')]; return x+'|'+roundGroup(state.rounds[0]).map(r=>r.id).join(); })()""") == "B|B" and not errs)
+    pg.context.close()
+    # (b) パットだけ入れても、打数は「入力ずみ」にならない
+    pg, errs = open_page(b, {"sc.fields": ALL, "sc.player": "\"たろう\"", "sc.v2": 1})
+    start_preset(pg, "firtree")
+    flick(pg, "p", 0, 2); pg.wait_for_timeout(100)
+    check("パットだけ入れても、打数は未入力のまま（保存で止まる）。パットは入る", pg.evaluate("state.draft.holes[0].sT===false && state.draft.holes[0].pT===true && state.draft.holes[0].putts===2") and not errs)
+    # 10番スタート相当: 5番だけ入れて同伴者とステーブルフォード → 1〜4番のパーの初期値は数えない
+    pg.evaluate("""(()=>{ const d=state.draft; d.game='stable'; d.mates=[{name:'はなこ', s:d.holes.map(h=>h.par), p:d.holes.map(()=>2), t:[], pt:[]}]; d.holes[4].sT=true; d.mates[0].t[4]=true; state.hole=4; render(); })()""")
+    pts = pg.evaluate("[...document.querySelectorAll('.pt b, .gtag')].map(e=>e.textContent.trim()).join()")
+    check("詳しい入力: 5番だけ入れたとき、ゲームの点は5番の分だけ（未入力のホールのパーを数えない）", pts == "2,2" and not errs)
+    pg.context.close()
+    # (c) 保存に失敗したとき（端末の容量不足）は、下書きを消さず、保存完了にしない。もう一度押せば1つだけ保存される
+    pg, errs = open_page(b, {"sc.fields": NONE, "sc.player": "\"たろう\"", "sc.v2": 1})
+    start_preset(pg, "firtree"); walk(pg, 8); pg.wait_for_timeout(200)
+    pg.evaluate("(()=>{ const o=Storage.prototype.setItem; window.__quota=true; Storage.prototype.setItem=function(k,v){ if(window.__quota && k==='sc.rounds') throw new Error('QuotaExceededError'); return Reflect.apply(o,localStorage,[k,v]); }; })()")
+    C(pg, "[data-act=finish]"); pg.wait_for_timeout(500)
+    check("保存に失敗したときは、下書きを消さず、結果画面にも進まない（もう一度押せる）", pg.evaluate("!!state.draft && !state.result && !state.saving && state.tab==='record'"))
+    pg.evaluate("window.__quota=false"); C(pg, "[data-act=finish]"); pg.wait_for_timeout(600)
+    check("容量が空いてからもう一度押すと保存でき、ラウンドは1つだけ", pg.evaluate("state.rounds.length===1 && !state.draft && !!state.result"))
+    pg.context.close()
+    # (d) サーバーが 400 を返す記録は「送れなかった記録」として覚え、バックアップ成功扱いにしない
+    pg, errs = open_page(b, {"sc.v2": 1, "sc.player": "\"たろう\""})
+    pg.evaluate("window.__bad=true; store.saveRound({id:'x1',player:'たろう',date:'2026-10-10',courseId:'c1',courseName:'C',createdAt:1,holes:Array.from({length:9},()=>({par:3,strokes:3,putts:2,dir:null,bunker:false,ob:false,pen:false,tee:null,club:null}))})"); pg.wait_for_timeout(500)
+    check("サーバーが400を返したら、送れなかった記録として残し（無限に再送しない）、最後のバックアップ日時は進めない",
+          pg.evaluate("JSON.stringify(bkFailedGet())") == '["r:x1"]' and pg.evaluate("pending.length") == 0 and not pg.evaluate("localStorage.getItem('sc.lastBackup')") and "送れなかった" in pg.evaluate("backupLine()") and pg.evaluate("state.rounds.length") == 1)
+    pg.evaluate("window.__bad=false; store.saveRound(state.rounds[0])"); pg.wait_for_timeout(500)
+    check("直して送れたら「送れなかった記録」から外れ、サーバーに入る", pg.evaluate("bkFailedGet().length") == 0 and pg.evaluate("__db.rounds.length") == 1)
+    pg.context.close()
+    # (e) 古い版から上がった端末: 端末にしかない記録は、サーバーの読み込みで消えない（サーバーにも送る）
+    pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [bk_round(0, "たろう")], "sc.courses": bk_course})
+    pg.evaluate("connect()"); pg.wait_for_timeout(900)
+    check("旧版からの移行: 端末にしかない記録は消えず、サーバーにも送られる", pg.evaluate("state.rounds.length") == 1 and pg.evaluate("__db.rounds.length") == 1 and not errs)
     pg.context.close()
 
     # 20. Web版（Cloudflare Pages + D1）: ローカルの代わりのサーバー（tests/cf-server.mjs）で本物の functions/api.js を動かす
