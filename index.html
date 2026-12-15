@@ -2543,7 +2543,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-70-1000";
+const BUILD = "2026-12-71-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3030,7 +3030,7 @@ function groupCard(g){
       <tr class="v1head"><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<span class="v1n">${esc(dupLabel(nm,k))}</span><b>${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
       ${rows.join("")}
       <tr class="v1t"><td class="v1h">計</td><td class="v1p">${sum(r0.holes,h=>h.par)}</td>${order.map(k=>`<td><b>${tots[k].score}</b></td>`).join("")}</tr></table>`;
-  const gameBox = `${state.resultGame==="skins"?(()=>{ const sk=skinsCalc(g.map(r=>r.holes.map(h=>h.strokes)), N, !!state.resultCarry), mx=Math.max(...sk.won);
+  const gameBox = `${state.resultGame==="skins"?(()=>{ const sk=skinsCalc(g.map(r=>r.holes.map(h=>h.strokes)), N, !!state.resultCarry, (state.resultEx&&state.resultEx.start)||0), mx=Math.max(...sk.won);
       return `<div class="rc-skins"><div class="rs-h"><span>SKINS</span>スキンズ${sk.carry?`<em>持ち越し${sk.carry}枚は決着なし</em>`:""}</div>${order.map(k=>`<div class="rs-row ${mx>0&&sk.won[k]===mx?"top":""}"><span class="rs-n">${esc(dupLabel(nm,k))}</span><span class="rs-c">${Array.from({length:sk.won[k]>6?5:sk.won[k]},()=>coinSVG(24)).join("")}${sk.won[k]>6?`<i class="rs-more">…</i>`:""}</span><b><i class="rs-num">${sk.won[k]}</i></b></div>`).join("")}</div>`; })():""}
     ${state.resultGame && state.resultGame!=="skins" ? gameResult(state.resultGame, g.map(r=>r.holes.map(h=>h.strokes)), r0.holes.map(h=>h.par), N, g.map((x,k)=>esc(dupLabel(nm,k))), order, state.resultEx||{}) : ""}`;
   return `<div class="result-card paper grp-card"><div class="rc-band"><b>${esc(r0.courseName)}</b><span class="rc-date">${y}.${m}.${d}</span></div><div class="rc-in">
@@ -3304,8 +3304,8 @@ function viewRecordDraft(d){
   const TJ = (dd,s) => s===1?"HIO":dd<=-3?"ALBA":dd===-2?"EAGLE":dd===-1?"BIRDIE":dd===0?"PAR":dd===1?"BOGEY":dd===2?"DOUBLE":dd===3?"TRIPLE":"+"+dd;   // 打数の下の小さな英語（スコアカードの記号と日本語がかぶらないように）
   const doneK=d.holes.map((_,k)=>pNames.every((__,i)=>touchedS(d,i,k)));   // 全員が打数を入れたホールだけを、ゲームのポイントに数える（入れていないホールは、パーの初期値があっても数えない）
   const pRows=[d.holes.map(x=>x.strokes), ...(d.mates||[]).map(m=>m.s)].map(row=>row.map((v,k)=>doneK[k]?v:null)), nG=d.holes.length;
-  const sk = d.game==="skins" ? skinsCalc(pRows, nG, !!d.carry) : null;   // 今のホールまで数える（入力したらすぐポイントが動く）
-  const gt = d.game && d.game!=="skins" ? gameTags(d.game, pRows, d.holes.map(x=>x.par), nG, N, {medals:d.medals, pins:d.pins, marks:d.marks, hole:state.hole}) : null;
+  const dStart=startOf(d.ord,pRows), sk = d.game==="skins" ? skinsCalc(pRows, nG, !!d.carry, dStart) : null;   // 今のホールまで数える（入力したらすぐポイントが動く）
+  const gt = d.game && d.game!=="skins" ? gameTags(d.game, pRows, d.holes.map(x=>x.par), nG, N, {medals:d.medals, pins:d.pins, marks:d.marks, hole:state.hole, start:dStart}) : null;
   const ptag = i => sk ? `<span class="skc ${sk.won[i]?"":"z"}">${coinSVG(12)}${sk.won[i]}</span>` : gt ? gt[i] : "";
   const parsAll=d.holes.map(x=>x.par);
   const ptVal = i => isOlympic(d.game) ? olympicCalc(d.medals,PN).pts[i] : d.game==="nearpin" ? pinCalc(d.pins,PN,parsAll).won[i] : isMarkGame(d.game) ? marksCalc(d.marks,PN,parsAll,d.game==="oneon").n[i] : d.game==="skins" ? sk.won[i] : d.game==="nassau" ? nassauCalc(pRows,nG,N).pts[i] : d.game==="stable" ? stableCalc(pRows,parsAll,nG).pts[i] : null;
@@ -3325,7 +3325,7 @@ function viewRecordDraft(d){
   // ワンオン（パー3で1打で乗せた人）・スネーク（3パットした人）: 当てはまる人を何人でも押す
   const qcell = who => { const on=(((d.marks||{})[state.hole])||[]).includes(who); if(d.game==="oneon" && h.par!==3) return `<span class="na">パー3のみ</span>`;
     return `<button class="fc fn ${on?"set":""}" data-act="mark-q" data-i="${who}" aria-pressed="${on}" aria-label="${esc(pNames[who])}が${d.game==="oneon"?"ワンオン":"3パット"}">${d.game==="oneon"?ONFLAG(on):TICK(on)}</button>`; };
-  const snakeHolder = d.game==="snake" ? marksCalc(d.marks,PN,parsAll,false).holder : -1;
+  const snakeHolder = d.game==="snake" ? marksCalc(d.marks,PN,parsAll,false,dStart).holder : -1;
   const ghost = d.game==="ghost" ? ghostBest(d.player,d.courseId,N,d.id) : null;
   const gStr = k => ghost && ghost.holes[k] ? ghost.holes[k].strokes : null;
   let ghostDiff=0; if(ghost) for(let k=0;k<N;k++){ if(touchedS(d,0,k) && gStr(k)!=null) ghostDiff += d.holes[k].strokes-gStr(k); }   // ゴルフのスコアと同じ向き: ゴーストより少ない打数なら −（勝ち）、多ければ ＋（負け）
@@ -3357,7 +3357,7 @@ function viewRecordDraft(d){
     <div class="hole-card hc2 ${slide} ${celebrate?"flash":""}">${confetti}
       <div class="hc-l"><span class="lbl">HOLE</span><div class="hno">${holeNo(d,state.hole)}${d.nos?"":`<small>/${N}</small>`}</div></div>
       <div class="hc-m"><div class="par"><span>PAR</span>${h.par}</div>${d.gn && h.ys && h.ys.filter(Boolean).length>1 ? `<div class="gsw" role="group" aria-label="グリーン">${d.gn.map((n,i)=>`<button data-act="set-g" data-g="${i}" aria-pressed="${(h.gi||0)===i}">${esc(n)}</button>`).join("")}</div><div class="yd">${h.yards} YDS</div>` : h.yards?`<div class="yd">${h.yards} YDS</div>`:""}
-        <div class="badges">${meS?`<span class="badge ${hio?"hio":"b-"+TONE(diff)} ${/^s[vt]/.test(state.tap||"")?"pop":""}"><i></i>${hio?"HOLE IN ONE":TERM(diff)}</span>`:`<span class="badge b-none"><i></i>未入力</span>`}${meS&&!hio&&fields().putts&&touchedP(d,0,state.hole)&&h.putts===0&&h.strokes>=2?`<span class="badge b-chip">CHIP IN</span>`:""}${bestPace&&fields().pace?`<span class="pace2">BEST PACE</span>`:""}${d.game==="skins"&&d.carry?(()=>{ const sk=skinsCalc([d.holes.map(x=>x.strokes), ...(d.mates||[]).map(m=>m.s)], state.hole, true); return `<span class="pot" title="このホールのコイン">${coinSVG(13)}×${sk.pot}</span>`; })():""}</div></div>
+        <div class="badges">${meS?`<span class="badge ${hio?"hio":"b-"+TONE(diff)} ${/^s[vt]/.test(state.tap||"")?"pop":""}"><i></i>${hio?"HOLE IN ONE":TERM(diff)}</span>`:`<span class="badge b-none"><i></i>未入力</span>`}${meS&&!hio&&fields().putts&&touchedP(d,0,state.hole)&&h.putts===0&&h.strokes>=2?`<span class="badge b-chip">CHIP IN</span>`:""}${bestPace&&fields().pace?`<span class="pace2">BEST PACE</span>`:""}${d.game==="skins"&&d.carry?(()=>{ const rr=[d.holes.map(x=>x.strokes), ...(d.mates||[]).map(m=>m.s)], nn=d.holes.length, st0=startOf(d.ord,rr), pc=(state.hole-st0+nn)%nn, sk=skinsCalc(rr.map(r=>r.map((v,k)=>((k-st0+nn)%nn)<pc?v:null)), nn, true, st0); return `<span class="pot" title="このホールのコイン">${coinSVG(13)}×${sk.pot}</span>`; })():""}</div></div>
       <div class="live"><div><span>TOTAL</span><b>${totLabel}</b></div></div>
       ${advice?`<div class="advice">${advice}</div>`:""}
     </div>
@@ -3394,8 +3394,8 @@ function cardKey(v){
   const pl=cd.players[sel.i], h=sel.h; cd.gh=h; cd.gAsk=null; const wasS=pl.s[h];
   if(v==="del"){ if(sel.k==="s"){ pl.s[h]=null; pl.p[h]=null; } else pl.p[h]=null; saveCDraft(); render(); return; }
   if(sel.k==="s"){
-    if(v==="10"){ if(pl.s[h]>=10){ pl.s[h]=Math.min(15,pl.s[h]+1); saveCDraft(); render(); return; } pl.s[h]=10; } // 10以上はもう一度押すと増える
-    else { const n=+v; if(n<1) return; pl.s[h]=n; }
+    if(v==="10"){ if(pl.s[h]>=10){ pl.s[h]=Math.min(15,pl.s[h]+1); saveCDraft(); render(); return; } pl.s[h]=10; noteOrd(cd,h); } // 10以上はもう一度押すと増える
+    else { const n=+v; if(n<1) return; pl.s[h]=n; noteOrd(cd,h); }
     if(pl.p[h]!=null && pl.p[h]>pl.s[h]-1) pl.p[h]=pl.s[h]-1;
   } else {
     const n=+v; if(v==="10") return;
@@ -3435,9 +3435,10 @@ function cardMissing(cd){
 }
 /* 途中で終わったとき: スコアは入ったホールだけに詰め直すので、メダル・ニアピン・ワンオン・スネークのホール番号も同じ順に詰め直す（入らなかったホールの分は外す） */
 function remapEx(ex, idx){ if(!idx || idx.every((v,k)=>v===k)) return ex;
+  const st=ex.start!=null && idx.indexOf(ex.start)>=0 ? idx.indexOf(ex.start) : (ex.start!=null ? Math.max(0,idx.findIndex(v=>v>=ex.start)) : undefined);
   const pos=Object.fromEntries(idx.map((v,k)=>[v,k])), out={medals:{},pins:{},marks:{}};
   ["medals","pins","marks"].forEach(f=>Object.entries(ex[f]||{}).forEach(([h,v])=>{ if(pos[h]!==undefined) out[f][pos[h]]=v; }));
-  return {...ex, ...out}; }
+  return {...ex, ...out, ...(st!==undefined?{start:st}:{})}; }
 async function cardFinish(b, early){
   const cd=state.cdraft; if(!cd) return;
   const idxC = early ? cd.holes.map((_,i)=>i).filter(i=>cd.players.every(p=>p.s[i]!=null)) : cd.holes.map((_,i)=>i);   // ここまでを保存: 全員の打数が入っているホールだけ
@@ -3456,7 +3457,7 @@ async function cardFinish(b, early){
   try{ await Promise.all(rs.map(r=>store.saveRound(r))); state.saving=false; }
   catch(e){ state.saving=false; render(); writeErr(e); return; }
   state.cdraft=null; saveCDraft(); state.confirm=null; state.tab="history"; LS.set("sc.tab","history");
-  state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?peoriaHidden(idxC.length):null}, idxC); render();
+  state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({start:startOf(cd.ord,cd.players.map(p=>p.s)), medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?peoriaHidden(idxC.length):null}, idxC); render();
 }
 function cdHole(cd){ if(Number.isInteger(cd.gh) && cd.gh>=0 && cd.gh<cd.holes.length) return cd.gh;   // 最後に数字を入れた（か、押した）ホール。4人目を入れて選択が次のホールへ進んでも、ゲームの行は今のホールのまま
   if(cd.sel) return cd.sel.h; let i=0; while(i<cd.holes.length && cd.players.every(p=>p.s[i]!=null)) i++; return Math.min(i,cd.holes.length-1); }   // 見ているホール（選択中のマス、なければ次に入れるホール）
@@ -3473,7 +3474,7 @@ function viewCard(cd){
     const sc=hs.reduce((a,h)=>a+pl.s[h],0), par=hs.reduce((a,h)=>a+cd.holes[h].par,0), pt=hs.filter(h=>pl.p[h]!=null).reduce((a,h)=>a+pl.p[h],0);
     return {s:sc, d:toPar(sc-par), p:hs.some(h=>pl.p[h]!=null)?pt:""}; };
   const all=cd.holes.map((x,i)=>i);
-  const skc = cd.game==="skins" ? skinsCalc(cd.players.map(p=>p.s), N, !!cd.carry) : null;
+  const skc = cd.game==="skins" ? skinsCalc(cd.players.map(p=>p.s), N, !!cd.carry, startOf(cd.ord,cd.players.map(p=>p.s))) : null;
   const FH=38, GH=32, IH=42;   // 計の行・ゲームの行・入力の行の高さ（下から積む位置の計算に使う）
   const foot=(lab,idx,cls="",bot=0)=>`<tr class="${cls}"><td colspan="2" class="ft" style="bottom:${bot}px">${lab}<small>${idx.reduce((a,h)=>a+cd.holes[h].par,0)}</small></td>${cd.players.map((p,i)=>{ const t=subt(i,idx);
     return `<td class="c-s ${tcl(i)}" style="bottom:${bot}px">${t.s}<small>${t.d}</small></td>${cdP(i)?`<td class="c-p ${tcl(i)}" style="bottom:${bot}px">${t.p??""}</td>`:""}`; }).join("")}${gFoot(idx,bot)}${padTd.replace(/<td /g,`<td style="bottom:${bot}px" `)}</tr>`;
@@ -4149,9 +4150,12 @@ const GAME_ILL = {
 };
 /* ボタン用の小さいアイコン: ゲームのイラストをそのまま縮める（スキンズだけコイン） */
 /* スキンズ: 各ホールにコイン1枚。一番少ない打数が1人だけならその人が（持ち越し分も合わせて）獲得、同点なら次のホールへ持ち越し */
-function skinsCalc(rows, n, carryOn=true){
+/* 回る順番: 最初に打数を入れたホールがスタート（5番から回ることもある）。入力した順に ord へ入れ、そこから番号順に1周すると数える */
+function noteOrd(o,i){ if(!o) return; o.ord=Array.isArray(o.ord)?o.ord:[]; if(!o.ord.includes(i)) o.ord.push(i); }
+function startOf(ord, rows){ const f=(Array.isArray(ord)?ord:[]).find(i=>rows.some(r=>r[i]!=null)); return f==null?0:f; }
+function skinsCalc(rows, n, carryOn=true, start=0){
   const won=rows.map(()=>0), log=[]; let carry=0;
-  for(let i=0;i<n;i++){ const v=rows.map(r=>r[i]); if(v.some(x=>x==null)) continue;   // 入力していないホールは数えない（10番から回っても、1〜9番を飛ばして数える）
+  for(let k=0;k<n;k++){ const i=(start+k)%n; const v=rows.map(r=>r[i]); if(v.some(x=>x==null)) continue;   // 入力していないホールは数えない（10番から回っても、1〜9番を飛ばして数える）
     const pot=1+carry, mn=Math.min(...v), w=v.map((x,k)=>x===mn?k:-1).filter(k=>k>=0);
     if(w.length===1){ won[w[0]]+=pot; carry=0; log.push({w:w[0],pot}); } else { carry=carryOn?pot:0; log.push({w:-1,pot}); } }
   return {won, carry, log, pot:1+carry};
@@ -4230,7 +4234,7 @@ function peoriaCalc(rows, pars, hidden){ const N=pars.length, par=pars.reduce((a
 /* 記録中に名前の下へ出す小さな表示（スキンズは別で、コインの数） */
 function gameTags(game, rows, pars, n, N, ex={}){
   if(game==="nearpin"){ const x=pinCalc(ex.pins, rows.length, pars); return x.won.map(n=>`<span class="gtag ${n?"":"z"}">${n}</span>`); }
-  if(isMarkGame(game)){ const x=marksCalc(ex.marks, rows.length, pars, game==="oneon"); return game==="snake" ? x.n.map((n,i)=>x.holder===i?`<span class="gtag snk">${SNAKE(true,26)}</span>`:"") : x.n.map(n=>`<span class="gtag ${n?"":"z"}">${n}</span>`); }
+  if(isMarkGame(game)){ const x=marksCalc(ex.marks, rows.length, pars, game==="oneon", ex.start||0); return game==="snake" ? x.n.map((n,i)=>x.holder===i?`<span class="gtag snk">${SNAKE(true,26)}</span>`:"") : x.n.map(n=>`<span class="gtag ${n?"":"z"}">${n}</span>`); }
   if(game==="olympicteam" && rows.length===4){ const x=olympicCalc(ex.medals, 4), t=[x.pts[0]+x.pts[1], x.pts[2]+x.pts[3]], cur=(ex.medals||{})[ex.hole]||[]; return [0,1,2,3].map(i=>`<span class="gtag t${i>>1}">${cur[i]?medalSVG(cur[i],12):""}${"AB"[i>>1]} ${t[i>>1]}pt</span>`); }
   if(game==="olympic"){ const x=olympicCalc(ex.medals, rows.length), cur=(ex.medals||{})[ex.hole]||[]; return x.pts.map((p,i)=>`<span class="gtag ${p?"":"z"}">${cur[i]?medalSVG(cur[i],12):""}${p}</span>`); }
   if(game==="match" && rows.length===2){ const m=matchCalc(rows,n,N); return [0,1].map(k=>{ const t=m.st(k); return `<span class="gtag ${t.endsWith("勝")?"up":t.endsWith("負")?"dn":""}">${t}</span>`; }); }
@@ -4263,9 +4267,9 @@ function gameResult(game, rows, pars, N, names, order, ex={}){
     return box(`<div class="pe-hid"><span>隠しホール</span>${ex.hidden.map((h,i)=>`<i style="animation-delay:${(i*0.18).toFixed(2)}s">${h+1}</i>`).join("")}</div>`
       + [0,1].map(k=>line(`チーム${"AB"[k]}`, t[k].toFixed(1), w===k, `<small class="rs-sub">${names[k*2]} ${x[k*2].net.toFixed(1)}・${names[k*2+1]} ${x[k*2+1].net.toFixed(1)}</small>`)).join("")
       + `<div class="rs-sum">${w<0?"引き分け":`ネットの合計で チーム${"AB"[w]} の勝ち`}</div>`); }
-  if(game==="oneon"){ const x=marksCalc(ex.marks, rows.length, pars, true), mx=Math.max(...x.n), top=x.n.filter(v=>v===mx).length;
+  if(game==="oneon"){ const x=marksCalc(ex.marks, rows.length, pars, true, ex.start||0), mx=Math.max(...x.n), top=x.n.filter(v=>v===mx).length;
     return box([...order].sort((a,b)=>x.n[b]-x.n[a]).map(k=>line(names[k], `${x.n[k]}点`, mx>0&&x.n[k]===mx)).join("") + `<div class="rs-sum">${mx<=0?"ワンオンなし（引き分け）":top>1?"引き分け":`${names[x.n.indexOf(mx)]} の勝ち`}</div>`); }
-  if(game==="snake"){ const x=marksCalc(ex.marks, rows.length, pars, false);
+  if(game==="snake"){ const x=marksCalc(ex.marks, rows.length, pars, false, ex.start||0);
     return box((x.holder<0 ? `<div class="rs-lose none">3パットなし（引き分け）</div>` : `<div class="rs-lose">${SNAKE(true,40)}<div><b>${names[x.holder]} の負け</b><small>最後にヘビを持っていた人</small></div></div>`) + `<div class="rs-cap">3パットの回数</div>` + order.map(k=>line(names[k], `${x.n[k]}回`, false, "")).join("")); }
   if(game==="nearpin"){ const x=pinCalc(ex.pins, rows.length, pars), mx=Math.max(...x.won);
     return box([...order].sort((a,b)=>x.won[b]-x.won[a]).map(k=>line(names[k], `${x.won[k]}枚`, mx>0&&x.won[k]===mx, Array.from({length:x.won[k]>8?7:x.won[k]},()=>coinSVG(15)).join("")+(x.won[k]>8?`<i class="rs-more">…</i>`:""))).join("")); }
@@ -4305,8 +4309,8 @@ function gameSheet(){
 /* ワンオン・スネーク: marks={ホール番号:[人の番号…（押した順）]}。ワンオンはパー3だけ数える。スネークは、いちばん後ろのホールで最後に押された人がヘビを持つ */
 const isMarkGame = g => g==="oneon" || g==="snake";
 const toggleMark = (a,i,one) => { a=Array.isArray(a)?a.slice():[]; return a.includes(i) ? a.filter(x=>x!==i) : one ? [i] : a.concat([i]); };   // one=true（スネーク）は1ホールに1人だけ。ほかの人を押すと移る
-function marksCalc(marks, P, pars, par3Only){ const n=Array(P).fill(0); let holder=-1, last=-1;
-  Object.entries(marks||{}).forEach(([h,a])=>{ if(par3Only && pars && pars[+h]!==3) return; a=(Array.isArray(a)?a:[]).filter(i=>i>=0&&i<P); a.forEach(i=>n[i]++); if(a.length && +h>=last){ last=+h; holder=a[a.length-1]; } });
+function marksCalc(marks, P, pars, par3Only, start=0){ const n=Array(P).fill(0); let holder=-1, last=-1; const H=pars?pars.length:0, pos=h=>H?((+h-start)%H+H)%H:+h;
+  Object.entries(marks||{}).forEach(([h,a])=>{ if(par3Only && pars && pars[+h]!==3) return; a=(Array.isArray(a)?a:[]).filter(i=>i>=0&&i<P); a.forEach(i=>n[i]++); if(a.length && pos(h)>=last){ last=pos(h); holder=a[a.length-1]; } });
   return {n, holder}; }
 const TICK = on => `<svg class="tick ${on?"on":""}" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8" fill="none" stroke="${on?"#7A5200":"#B9C2BD"}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ONFLAG = on => `<svg class="pinflag ${on?"on":""}" viewBox="0 0 30 30" width="27" height="27" aria-hidden="true"><ellipse cx="15" cy="21" rx="13" ry="6" fill="#5DB56B"/><path d="M20 20V5" stroke="#1F3A68" stroke-width="1.800" stroke-linecap="round"/><path d="M20 5l-8 3 8 3z" fill="#E5484D"/><circle cx="10.500" cy="20.500" r="3.200" fill="#fff" stroke="#1F3A68" stroke-width="1"/></svg>`;
@@ -4488,7 +4492,7 @@ document.addEventListener("click", async ev => {
       const mr=(d.editing && Array.isArray(d.mateIds)) ? d.mateIds.map((id,k)=>{ const o=state.rounds.find(x=>x.id===id); return o ? {...o, holes:o.holes.map((h,i)=>({...h, strokes:d.mates[k].s[i]}))} : null; }).filter(Boolean) : (!d.editing && Array.isArray(d.mates)) ? d.mates.map((m,k)=>({ id:((d.mateIds2=d.mateIds2||[])[k]||(d.mateIds2[k]=uid())), card:true, ...(d.practice?{practice:true}:{}), player:m.name, courseId:d.courseId, courseName:d.courseName, date:d.date, createdAt:r.createdAt+k+1, ...(d.gid?{gid:d.gid}:{}), ...(partial?{nos:idxF.map(i=>i+1)}:{}),
         holes:idxF.map(i=>({par:d.holes[i].par, strokes:m.s[i], putts:0, dir:null, bunker:false, ob:false, pen:false, tee:null, club:null})) })) : [];
       try{ await Promise.all([r,...mr].map(x=>store.saveRound(x))); state.saving=false;
-        state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?peoriaHidden(idxF.length):null}, idxF); render(); }
+        state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({start:startOf(d.ord,[d.holes.map(x=>x.strokes),...(d.mates||[]).map(m=>m.s)]), medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?peoriaHidden(idxF.length):null}, idxF); render(); }
       catch(e){ state.saving=false; render(); writeErr(e); }
       break;
     }
@@ -4729,7 +4733,7 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
     const d=state.draft; if(!d) return; const h=d.holes[state.hole];
     if(kind==="s"||kind==="p"){ const v=c.vals[idx];
       const hs=state.hole, mt=who?d.mates[who-1]:null; if(mt){ mt.p=mt.p||d.holes.map(()=>2); mt.t=mt.t||[]; mt.pt=mt.pt||[]; }
-      if(kind==="s"){ if(who===0){ h.strokes=v; h.sT=true; if(h.putts>h.strokes-1) h.putts=Math.max(0,h.strokes-1); h.entered=true; state.tap="sv"+v; } else { mt.s[hs]=v; mt.t[hs]=true; if(mt.p[hs]>v-1) mt.p[hs]=Math.max(0,v-1); } }
+      if(kind==="s"){ if(who===0){ h.strokes=v; h.sT=true; noteOrd(d,hs); if(h.putts>h.strokes-1) h.putts=Math.max(0,h.strokes-1); h.entered=true; state.tap="sv"+v; } else { mt.s[hs]=v; mt.t[hs]=true; noteOrd(d,hs); if(mt.p[hs]>v-1) mt.p[hs]=Math.max(0,v-1); } }
       else { if(who===0){ h.putts=v; h.pT=true; if(h.strokes<h.putts+1){ h.strokes=Math.min(15,h.putts+1); } h.entered=true;   // パットだけ入れても、打数は「入力ずみ」にしない（本人が打数を入れるまで未入力のまま）
          state.tap="pv"+v; } else { mt.p[hs]=v; mt.pt[hs]=true; if(mt.s[hs]<v+1) mt.s[hs]=Math.min(15,v+1); mt.t[hs]=true; } } }
     else if(kind==="m"){ const v=c.vals[idx], PP=1+(d.mates||[]).length; d.medals=d.medals||{}; const arr=(d.medals[state.hole]||Array(PP).fill(0)).slice();

@@ -45,6 +45,7 @@ def open_page(b, ls=None, dark=False, offline=False, repl=None, query=""):
               .replace("function courseSplit(", "window.courseSplit=courseSplit; function courseSplit(")
               .replace("function planImport(", "window.planImport=planImport; window.applyImport=applyImport; window.pdel=(v)=>{ if(v) pendingDel=v; return pendingDel; }; window.stableCalc=stableCalc; window.remapEx=remapEx; window.store=store; window.bkFailedGet=()=>bkFailed; window.backupLine=backupLine; window.roundGroup=roundGroup; window.puttsOn=(...a)=>puttsOn(...a); window.cardFinish=cardFinish; function planImport(")
               .replace("function skinsCalc(", "window.skinsCalc=skinsCalc; function skinsCalc(")
+              .replace("function noteOrd(", "window.noteOrd=noteOrd; window.startOf=startOf; window.marksCalc=(...a)=>marksCalc(...a); function noteOrd(")
               .replace("function courseGreens(", "window.courseGreens=courseGreens; function courseGreens(")
               .replace("function pickableCourses(", "window.pickableCourses=pickableCourses; window.showPresets=()=>SHOW_PRESETS; function pickableCourses(")
               .replace("function greenMap(", "window.dirHeat=dirHeat; window.greenMap=greenMap; function greenMap(")
@@ -1445,6 +1446,21 @@ with sync_playwright() as pw:
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [bk_round(0, "たろう")], "sc.courses": bk_course})
     pg.evaluate("connect()"); pg.wait_for_timeout(900)
     check("旧版からの移行: 端末にしかない記録は消えず、サーバーにも送られる", pg.evaluate("state.rounds.length") == 1 and pg.evaluate("__db.rounds.length") == 1 and not errs)
+    pg.context.close()
+
+    # 19z. 回る順番: 最初に打数を入れたホールがスタート（5番から回るとき、持ち越し・スネークをその順で数える）
+    pg, errs = open_page(b, {"sc.v2": 1, "sc.player": "\"たろう\""})
+    check("入力した順番を覚え、最初のホールがスタートになる（あとから前のホールを入れても変わらない）",
+          pg.evaluate("(()=>{ const o={}; noteOrd(o,4); noteOrd(o,6); noteOrd(o,5); noteOrd(o,4); return o.ord.join()+'|'+startOf(o.ord,[[1,1,1,1,3,3,3,3],[1,1,1,1,3,3,3,3]])+'|'+startOf(undefined,[[3]]); })()") == "4,6,5|4|0")
+    check("最初のホールの打数を消すと、次に入力したホールがスタートになる",
+          pg.evaluate("startOf([0,4],[[null,null,null,null,3],[null,null,null,null,3]])") == 4)
+    # 4番(0始まり)から回る: 4番が同点→持ち越し→5番で決まる／持ち越しは「番号の順」ではなく回った順
+    # 9番が同点・1番はたろうが勝つ。5番スタートなら「9番の同点 → 1番に持ち越し」でたろうが2枚。番号の順だと1番が先で、たろう1枚＋9番の持ち越し
+    check("スキンズの持ち越し: 5番から回ると、9番の同点が1番に持ち越される（番号の順なら1枚と持ち越し1枚）",
+          pg.evaluate("(()=>{ const r=[[3,null,null,null,null,null,null,null,4],[4,null,null,null,null,null,null,null,4]]; const a=skinsCalc(r,9,true,4), b=skinsCalc(r,9,true,0); return a.won.join()+'|'+a.carry+'|'+b.won.join()+'|'+b.carry; })()") == "2,0|0|1,0|1")
+    check("スネーク: 5番から回るとき、最後の持ち主は「1番」ではなく「18番に近い方」（番号の小さい1番は、回った順では最後）",
+          pg.evaluate("marksCalc({0:[0],8:[1]},2,Array(9).fill(3),false,4).holder") == 0 and pg.evaluate("marksCalc({0:[0],8:[1]},2,Array(9).fill(3),false,0).holder") == 1)
+    check("remapEx: 開始ホールも詰め直す（途中終了）", pg.evaluate("remapEx({start:10,medals:{},pins:{},marks:{}},[9,10,11]).start") == 1)
     pg.context.close()
 
     # 20. Web版（Cloudflare Pages + D1）: ローカルの代わりのサーバー（tests/cf-server.mjs）で本物の functions/api.js を動かす
