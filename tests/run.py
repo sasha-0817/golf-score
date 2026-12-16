@@ -1633,6 +1633,12 @@ with sync_playwright() as pw:
     C(pg, '.mt-chip[data-n="まさる"]'); C(pg, '.mt-chip[data-n="さくら"]')
     h1 = pg.evaluate("document.querySelector('.mates-sheet').getBoundingClientRect().height")
     check("一緒に回る人: 3人入れてもシートの高さが変わらず、最近の人は消えない（入れ済みは薄く・タップで外せる）", abs(h0 - h1) < 1 and pg.evaluate("document.querySelectorAll('.mt-chip').length") == n0 and pg.evaluate("document.querySelectorAll('.mt-chip.on').length") == 3 and pg.evaluate(MV) == "ふゆこ,まさる,さくら" and not errs)
+    # 2026-12-74: キーボードが出ても（iPhone SE で約300px）、シートの上が画面の外に出ない
+    for vh, kb in [(667, 300), (568, 260)]:
+        pg.set_viewport_size({"width": 375, "height": vh}); pg.evaluate("kb=>document.documentElement.style.setProperty('--kb',kb+'px')", kb); pg.wait_for_timeout(150)
+        rr = pg.evaluate("(()=>{const e=document.querySelector('.mates-sheet').getBoundingClientRect(); return [e.top, e.bottom]})()")
+        check("一緒に回る人: キーボード%dpx・高さ%dpxでも、シートの上が画面の外に出ない" % (kb, vh), rr[0] >= 0 and rr[1] <= vh - kb + 1)
+    pg.evaluate("document.documentElement.style.setProperty('--kb','0px')"); pg.set_viewport_size({"width": 375, "height": 667}); pg.wait_for_timeout(150)
     C(pg, '.mt-chip[data-n="さくら"]')
     check("一緒に回る人: 入れ済みの人をもう一度押すと外れる", pg.evaluate(MV) == "ふゆこ,まさる," and pg.query_selector('.mt-chip.on[data-n="さくら"]') is None)
     check("一緒に回る人: 「（押すと入ります）」の説明なし・入力欄の太さが名前のボタンとそろう", "押すと" not in pg.inner_text(".mates-sheet") and pg.evaluate("getComputedStyle(document.querySelector('#r-mate0')).fontWeight") == "700")

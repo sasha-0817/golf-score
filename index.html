@@ -2432,6 +2432,10 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .sheet .mt-chip i svg{width:16px;height:16px}
 .sheet .mt-chip i svg path{stroke:var(--turf)}
 .mt-cap{font-size:14px}
+/* 2026-12-74 キーボードが出ても、一緒に回る人のシートが画面に収まる（最近の人の枠だけ縮む） */
+.sheet.mates-sheet{max-height:100%;min-height:0;overflow-y:auto}
+.mates-sheet>*{flex-shrink:0}
+.mates-sheet>.mt-chips.box{flex:1 1 auto;min-height:0;max-height:142px}
 </style>
 
 </head>
@@ -2564,7 +2568,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-73-1000";
+const BUILD = "2026-12-74-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
