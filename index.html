@@ -2543,7 +2543,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-71-1000";
+const BUILD = "2026-12-72-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -4326,7 +4326,7 @@ function rulesPop(k){
   const coins=n=>`<span class="sr-coins">${Array.from({length:n},()=>coinSVG(22)).join("")}</span>`;
   let list="", opt="", ex="";
   if(k==="skins"){ const carry=state.skinCarry;
-    list=`<li>各ホールで<b>一番少ない打数の人</b>がコイン${coinSVG(20)}をもらえます</li><li><b>同点</b>のときは下の設定で決まります</li><li>最後に<b>コインが一番多い人の勝ち</b></li>`;
+    list=`<li>各ホールで<b>一番少ない打数の人</b>がコイン${coinSVG(20)}をもらえます</li><li><b>同点</b>のときは下の設定で決まります（数える順は、最初に入力したホールから）</li><li>最後に<b>コインが一番多い人の勝ち</b></li>`;
     opt=`<div class="rp-opt"><div class="rp-opt-h">同点のとき</div><div class="rp-seg" role="group" aria-label="同点のとき"><button data-act="set-carry" data-v="0" aria-pressed="${!carry}">誰ももらえない</button><button data-act="set-carry" data-v="1" aria-pressed="${carry}">次へ持ち越し</button></div></div>`;
     ex = carry ? row("1H",3,3,"同点 → 持ち越し")+row("2H",4,3,`はなこ が2枚${coins(2)}`)+row("3H",2,4,`たろう が1枚${coins(1)}`)+`<div class="sr-sum">はなこ ${coinSVG(14)}2　たろう ${coinSVG(14)}1　→ <b>はなこの勝ち</b></div>`
                : row("1H",3,3,"同点 → なし")+row("2H",4,3,`はなこ が1枚${coins(1)}`)+row("3H",2,4,`たろう が1枚${coins(1)}`)+`<div class="sr-sum">はなこ ${coinSVG(14)}1　たろう ${coinSVG(14)}1　→ <b>引き分け</b></div>`; }
@@ -4359,7 +4359,7 @@ function rulesPop(k){
     list=`<li><b>パー3のホール</b>で、<b>1打でグリーンに乗せた人</b>に1点（何人でももらえます）</li><li>乗った人の「ワンオン」ボタンを押します（パー3だけ出ます）</li><li><b>点が一番多い人の勝ち</b></li>`;
     ex=`<div class="sr-row2"><span>1H</span><span>たろう・はなこ が乗った</span><b class="sr-pt">各1点</b></div><div class="sr-row2"><span>2H</span><span>誰も乗らなかった</span><b class="sr-none">なし</b></div><div class="sr-row2"><span>3H</span><span>たろう が乗った</span><b class="sr-pt">1点</b></div><div class="sr-sum">たろう 2点・はなこ 1点 → <b>たろうの勝ち</b></div>`; }
   if(k==="snake"){
-    list=`<li><b>3パット以上</b>した人が、ヘビを持ちます</li><li>次にだれかが3パットすると、<b>ヘビはその人に移ります</b></li><li><b>最後にヘビを持っていた人の負け</b></li>`;
+    list=`<li><b>3パット以上</b>した人が、ヘビを持ちます</li><li>次にだれかが3パットすると、<b>ヘビはその人に移ります</b></li><li><b>最後にヘビを持っていた人の負け</b>（数える順は、最初に入力したホールから）</li>`;
     ex=`<div class="sr-row2"><span>2H</span><span>はなこ が3パット → 持つ</span><b>${SNAKE(true,26)}</b></div><div class="sr-row2"><span>5H</span><span>たろう が4パット → 移る</span><b>${SNAKE(true,26)}</b></div><div class="sr-row2"><span>9H</span><span>最後まで たろう → 負け</span><b>${SNAKE(true,26)}</b></div><div class="sr-sum">同じホールで2人が3パットしたら、<b>あとにパットした人</b>が持ちます</div>`; }
   if(k==="peoriateam"){
     list=`<li>1・2人目がチームA、3・4人目がチームB（名前を入れる順で組み分け）</li><li>新ペリアと同じく、保存したあと<b>くじで隠しホール</b>を選び、1人ずつネットを出します</li><li><b>2人のネットの合計が少ないチームの勝ち</b></li>`;
