@@ -2411,6 +2411,27 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .menu-sheet a.m-link{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--rec-line);background:var(--rec-bg);color:var(--rec-fg);font-weight:700;font-size:15px;text-decoration:none}
 .menu-sheet a.m-link small{font-weight:400;font-size:13px;color:var(--rec-muted)}
 .menu-sheet .m-ver{text-align:center;font-size:12px;color:var(--rec-muted);margin:2px 0 0}
+
+/* 2026-12-73 中断のシート・一緒に回る人のシートの整理 */
+.sheet button.two{height:auto;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 12px;text-align:center}
+.sheet button.two b{font-size:16px;font-weight:800}
+.sheet button.two small{font-size:13px;font-weight:500;color:var(--rec-muted);line-height:1.35}
+.sheet button.two.go{background:var(--turf);border-color:var(--turf);color:var(--turf-ink)}
+.sheet button.two.danger.quiet{height:auto;min-height:56px;margin-top:6px}
+.sheet button.two.danger.quiet b{color:var(--rec-under)}
+.mt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mt-head p{margin:0;font-size:16px;font-weight:800}
+.sheet .mt-lastbtn{height:40px;border:0;background:transparent;color:var(--turf);font-weight:800;font-size:15px;padding:0 4px;white-space:nowrap}
+.sheet .mt-lastbtn.on{opacity:.45}
+.mates-sheet .mate-in input{font-size:16px;font-weight:700;color:var(--fg)}
+.mates-sheet .mate-in input::placeholder{font-weight:500}
+.mt-chips.box{max-height:142px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:flex-start;overscroll-behavior:contain;padding:2px 0}
+.sheet .mt-chip{font-size:16px;font-weight:700}
+.sheet .mt-chip.on{opacity:.5}
+.sheet .mt-chip i{display:inline-flex;width:16px;height:16px}
+.sheet .mt-chip i svg{width:16px;height:16px}
+.sheet .mt-chip i svg path{stroke:var(--turf)}
+.mt-cap{font-size:14px}
 </style>
 
 </head>
@@ -2543,7 +2564,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-72-1000";
+const BUILD = "2026-12-73-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -2872,7 +2893,7 @@ function lrm(counts){ const t=counts.reduce((a,b)=>a+b,0); if(!t) return counts.
   raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{ if(rest>0){ fl[i]++; rest--; } });
   counts.forEach((c,i)=>{ if(c>0 && fl[i]===0){ fl[i]=1; const m=fl.indexOf(Math.max(...fl)); fl[m]--; } }); return fl; }
 const toPar = n => n===0 ? "±0" : (n>0? "+"+n : String(n));
-const earlyBtn = (act, n, N, editing) => (!editing && n>0 && n<N) ? `<button class="early-b" data-act="${act}">ここまで（${n}ホール）を保存して終わる</button>` : "";
+const earlyBtn = (act, n, N, editing) => (!editing && n>0 && n<N) ? `<button class="two" data-act="${act}"><b>ここまでで終わる</b><small>${n}ホール分が、履歴に残ります</small></button>` : "";
 /* 途中で終わったラウンド（ここまでを保存）は、回ったホールだけを holes に入れ、ホール番号を nos に残す（例: 6番から回ったら [1,2,6,7,8,9]） */
 const holeNo = (r,i) => r && r.nos ? r.nos[i] : i+1;
 const holeAt = (r,i) => r.nos ? r.holes[r.nos.indexOf(i+1)] : r.holes[i];
@@ -3089,13 +3110,19 @@ function matesSheet(){
   const ppl=v?matePeople():[], has=n=>m.some(x=>x.trim()===n), smp=ppl.some(x=>x.sample)?`<div class="mt-note">※ お試し用の名前が入っています</div>`:"";
   const chip=(x,cnt)=>`<button class="mt-chip" data-act="mate-add" data-n="${esc(x.name)}">${esc(x.name)}${cnt?`<small>${x.n}</small>`:""}</button>`;
   let top="", bottom="";
-  if(v==="m5"||v==="m25"){ const last=lastMates(), same=last.length && m.map(x=>x.trim()).filter(Boolean).join("\n")===last.join("\n");
+  if(v==="m5"){ const last=lastMates(), same=last.length && m.map(x=>x.trim()).filter(Boolean).join("\n")===last.join("\n");
     if(last.length) top=`<button class="mt-last ${same?"on":""}" data-act="mate-last" aria-pressed="${!!same}"><b>前回と同じ</b><span>${esc(last.join("・"))}</span>${same?`<i>${CHECK}</i>`:""}</button>`; }
-  if(v==="m2"||v==="m25"){ const l=ppl.filter(x=>!has(x.name)).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,6);
+  let lastBtn="";
+  if(v==="m25"){   // ふつうの形: 「前回と同じ人」は見出しの右の文字ボタン。最近の人は固定の高さの枠の中（入れた人も消さず、薄くして✓）
+    const last=lastMates(), same=last.length && m.map(x=>x.trim()).filter(Boolean).join("\n")===last.join("\n");
+    if(last.length) lastBtn=`<button class="mt-lastbtn ${same?"on":""}" data-act="mate-last" aria-label="前回と同じ人（${esc(last.join("・"))}）">前回と同じ人</button>`;
+    const l=[...ppl].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,12);
+    if(l.length) bottom=`<div class="mt-cap">最近いっしょに回った人</div><div class="mt-chips box" id="mt-box">${l.map(x=>{ const on=has(x.name); return `<button class="mt-chip ${on?"on":""}" data-act="mate-tog" data-n="${esc(x.name)}" aria-pressed="${on}">${on?`<i>${CHECK}</i>`:""}${esc(x.name)}</button>`; }).join("")}</div>${smp}`; }
+  if(v==="m2"){ const l=ppl.filter(x=>!has(x.name)).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,6);
     if(l.length) bottom=`<div class="mt-cap">最近いっしょに回った人（押すと入ります）</div><div class="mt-chips">${l.map(x=>chip(x,false)).join("")}</div>${smp}`; }
   if(v==="m5"){ const l=ppl.filter(x=>!has(x.name)).sort(byFreq).slice(0,3);
     if(l.length) bottom=`<div class="mt-cap">よく一緒に回る人（押すと入ります）</div><div class="mt-chips">${l.map(x=>chip(x,true)).join("")}</div>${smp}`; }
-  return `<div class="sheet-back" data-act="mates-done"><div class="sheet mates-sheet" data-stop="1"><p>一緒に回る人${tag}</p>${top}<div class="mates">${[0,1,2].map(i=>`<span class="mate-in"><input id="r-mate${i}" ${v==="old"?`list="plist"`:""} maxlength="8" value="${esc(m[i])}" placeholder="${i+2}人目" aria-label="${i+2}人目の名前" autocomplete="off"><button data-act="mate-clear" data-i="${i}" aria-label="${i+2}人目を消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>${v==="m3"?`<div class="mt-sug" data-i="${i}"></div>`:""}`).join("")}</div>${bottom}<button class="ds-go" data-act="mates-done">完了</button>${v==="old"?`<datalist id="plist">${players().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:""}</div></div>`;
+  return `<div class="sheet-back" data-act="mates-done"><div class="sheet mates-sheet" data-stop="1"><div class="mt-head"><p>一緒に回る人${tag}</p>${lastBtn}</div>${top}<div class="mates">${[0,1,2].map(i=>`<span class="mate-in"><input id="r-mate${i}" ${v==="old"?`list="plist"`:""} maxlength="8" value="${esc(m[i])}" placeholder="${i+2}人目" aria-label="${i+2}人目の名前" autocomplete="off"><button data-act="mate-clear" data-i="${i}" aria-label="${i+2}人目を消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></span>${v==="m3"?`<div class="mt-sug" data-i="${i}"></div>`:""}`).join("")}</div>${bottom}<button class="ds-go" data-act="mates-done">完了</button>${v==="old"?`<datalist id="plist">${players().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:""}</div></div>`;
 }
 /* お試し M4: 人を選ぶ画面（検索＋チェックで3人まで） */
 function matesPick(m, tag){
@@ -3369,7 +3396,7 @@ function viewRecordDraft(d){
       <button class="back" data-act="prev" ${state.hole===0?"disabled":""} aria-label="前のホール">${ICON.back}</button>
       ${state.hole<N-1?`<button class="go" data-act="next">${state.hole+2}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`}
     </div>
-    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p>${earlyBtn("finish-early", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}<button data-act="pause">中断してホームへ（あとで続きから）</button><button data-act="cancel-confirm">入力に戻る</button><button class="danger quiet" data-act="discard">${d.editing?"編集をやめる（変更は保存されません）":"記録を破棄する"}</button></div></div>`:""}
+    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("finish-early", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}<button class="two" data-act="pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="discard"><b>${d.editing?"編集をやめる":"記録を消す"}</b><small>${d.editing?"変更は保存されません":"このラウンドは、どこにも残りません"}</small></button></div></div>`:""}
     ${state.sheet==="fields"?fieldsSheet():""}
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
     ${LS.get("sc.flickTip",false)?"":flickTip()}
@@ -3540,7 +3567,7 @@ function viewCard(cd){
       ${done?`<button class="cd-save ${state.saving?"busy":""}" data-act="cd-finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:`ラウンドを保存${cd.players.length>1?`（${cd.players.length}人分）`:""}`}</button>`:""}`}
     </div>
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
-    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p>${earlyBtn("cd-finish-early", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, false)}<button data-act="cd-pause">中断してホームへ（あとで続きから）</button><button data-act="cancel-confirm">入力に戻る</button><button class="danger quiet" data-act="cd-discard">記録を破棄する</button></div></div>`:""}
+    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("cd-finish-early", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, false)}<button class="two" data-act="cd-pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="cd-discard"><b>記録を消す</b><small>このラウンドは、どこにも残りません</small></button></div></div>`:""}
   </div>`;
 }
 function cardFit(){   // 9ホールは、画面が低くても上下に動かさずに収める（行の高さを縮める。収まらないほど低いときだけ中で動く）
@@ -3601,6 +3628,7 @@ after.record = () => {
   }; });
   { const q=$("#mp-q"), ls=$(".mp-list"); if(q && ls){ const f=()=>{ state.mq=q.value; const k=kanaKey(q.value); ls.querySelectorAll(".mp-row").forEach(e=>{ e.hidden = !!k && !kanaKey(e.dataset.n).includes(k); }); ls.querySelectorAll(".mp-sec").forEach(e=>{ e.hidden=!!k; }); };
       q.oninput=f; f(); if(state.mpScroll) ls.scrollTop=state.mpScroll; } }
+  { const bx=$("#mt-box"); if(bx && state.mtScroll) bx.scrollTop=state.mtScroll; }
   cardAfter();
   fitCourseName(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitCourseName);
   const rc=$("#r-course"), gw=$("#r-gwrap");
@@ -4326,7 +4354,7 @@ function rulesPop(k){
   const coins=n=>`<span class="sr-coins">${Array.from({length:n},()=>coinSVG(22)).join("")}</span>`;
   let list="", opt="", ex="";
   if(k==="skins"){ const carry=state.skinCarry;
-    list=`<li>各ホールで<b>一番少ない打数の人</b>がコイン${coinSVG(20)}をもらえます</li><li><b>同点</b>のときは下の設定で決まります（数える順は、最初に入力したホールから）</li><li>最後に<b>コインが一番多い人の勝ち</b></li>`;
+    list=`<li>各ホールで<b>一番少ない打数の人</b>がコイン${coinSVG(20)}をもらえます</li><li><b>同点</b>のときは下の設定で決まります</li><li>最後に<b>コインが一番多い人の勝ち</b></li>`;
     opt=`<div class="rp-opt"><div class="rp-opt-h">同点のとき</div><div class="rp-seg" role="group" aria-label="同点のとき"><button data-act="set-carry" data-v="0" aria-pressed="${!carry}">誰ももらえない</button><button data-act="set-carry" data-v="1" aria-pressed="${carry}">次へ持ち越し</button></div></div>`;
     ex = carry ? row("1H",3,3,"同点 → 持ち越し")+row("2H",4,3,`はなこ が2枚${coins(2)}`)+row("3H",2,4,`たろう が1枚${coins(1)}`)+`<div class="sr-sum">はなこ ${coinSVG(14)}2　たろう ${coinSVG(14)}1　→ <b>はなこの勝ち</b></div>`
                : row("1H",3,3,"同点 → なし")+row("2H",4,3,`はなこ が1枚${coins(1)}`)+row("3H",2,4,`たろう が1枚${coins(1)}`)+`<div class="sr-sum">はなこ ${coinSVG(14)}1　たろう ${coinSVG(14)}1　→ <b>引き分け</b></div>`; }
@@ -4359,7 +4387,7 @@ function rulesPop(k){
     list=`<li><b>パー3のホール</b>で、<b>1打でグリーンに乗せた人</b>に1点（何人でももらえます）</li><li>乗った人の「ワンオン」ボタンを押します（パー3だけ出ます）</li><li><b>点が一番多い人の勝ち</b></li>`;
     ex=`<div class="sr-row2"><span>1H</span><span>たろう・はなこ が乗った</span><b class="sr-pt">各1点</b></div><div class="sr-row2"><span>2H</span><span>誰も乗らなかった</span><b class="sr-none">なし</b></div><div class="sr-row2"><span>3H</span><span>たろう が乗った</span><b class="sr-pt">1点</b></div><div class="sr-sum">たろう 2点・はなこ 1点 → <b>たろうの勝ち</b></div>`; }
   if(k==="snake"){
-    list=`<li><b>3パット以上</b>した人が、ヘビを持ちます</li><li>次にだれかが3パットすると、<b>ヘビはその人に移ります</b></li><li><b>最後にヘビを持っていた人の負け</b>（数える順は、最初に入力したホールから）</li>`;
+    list=`<li><b>3パット以上</b>した人が、ヘビを持ちます</li><li>次にだれかが3パットすると、<b>ヘビはその人に移ります</b></li><li><b>最後にヘビを持っていた人の負け</b></li>`;
     ex=`<div class="sr-row2"><span>2H</span><span>はなこ が3パット → 持つ</span><b>${SNAKE(true,26)}</b></div><div class="sr-row2"><span>5H</span><span>たろう が4パット → 移る</span><b>${SNAKE(true,26)}</b></div><div class="sr-row2"><span>9H</span><span>最後まで たろう → 負け</span><b>${SNAKE(true,26)}</b></div><div class="sr-sum">同じホールで2人が3パットしたら、<b>あとにパットした人</b>が持ちます</div>`; }
   if(k==="peoriateam"){
     list=`<li>1・2人目がチームA、3・4人目がチームB（名前を入れる順で組み分け）</li><li>新ペリアと同じく、保存したあと<b>くじで隠しホール</b>を選び、1人ずつネットを出します</li><li><b>2人のネットの合計が少ないチームの勝ち</b></li>`;
@@ -4504,7 +4532,7 @@ document.addEventListener("click", async ev => {
     case "cal-today": state.sd=today(); state.calOpen=false; render(); break;
     case "cal-close": state.calOpen=false; render(); break;
     case "open-mates": state.mates=matesList(); state.matesOpen=true; render(); break;
-    case "mates-done": { state.matesOpen=false; state.mq=""; state.mpScroll=0; LS.set("sc.mates", matesList()); render(); break; }
+    case "mates-done": { state.matesOpen=false; state.mq=""; state.mpScroll=0; state.mtScroll=0; LS.set("sc.mates", matesList()); render(); break; }
     case "pick-game": { const k=b.dataset.v, cnt=1+(state.mates||[]).filter(x=>String(x||"").trim()).length;
       if(!gameFits(k,cnt)){ toast(`${GAMES[k].name}は${GAMES[k].n.replace("のみ","")}で遊ぶゲームです`); break; }
       if(k==="ghost" && !ghostFor(state.pick,(state.sp||LS.get("sc.player","")).trim())){ toast("このコースの過去の記録がないので、ゴーストはまだ選べません"); break; }
@@ -4541,7 +4569,7 @@ document.addEventListener("click", async ev => {
     case "open-fields": state.sheet="fields"; render(); break;
     case "close-sheet": { const h0=state.draft&&state.draft.holes[state.hole]; if(h0) h0.clubAuto=false; state.sheet=null; state.clubFor=null; saveDraft(); render(); break; }
     case "mate-add": case "mate-set": case "mate-tog": case "mate-new": case "mate-last": {
-      let v=matesList(); const act=b.dataset.act, n=String(act==="mate-new"?(($("#mp-new")||{}).value||""):(b.dataset.n||"")).trim(), ls=$(".mp-list"); state.mpScroll=ls?ls.scrollTop:0;
+      let v=matesList(); const act=b.dataset.act, n=String(act==="mate-new"?(($("#mp-new")||{}).value||""):(b.dataset.n||"")).trim(), ls=$(".mp-list"); state.mpScroll=ls?ls.scrollTop:0; { const bx=$("#mt-box"); state.mtScroll=bx?bx.scrollTop:0; }
       if(act==="mate-last"){ const l=lastMates(); v=[0,1,2].map(i=>l[i]||""); }
       else if(!n){ break; }
       else if(act==="mate-set"){ v[+b.dataset.i]=n; }
