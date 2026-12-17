@@ -1356,6 +1356,22 @@ with sync_playwright() as pw:
         cells = pg.evaluate("[...document.querySelectorAll('tr.skr.gr td.c-s')].slice(0,3).map(e=>e.querySelector('svg,img')?'S':e.textContent.trim())")
         check(f"スコアカード入力（{lab}）: ホール番号を押すとパネルが開き、人のボタンを押すと入る", (("ワンオン" if g == "oneon" else "3パット") in row) and pg.evaluate("JSON.stringify(state.cdraft.marks)") == want and cells == (["1", "1", "0"] if g == "oneon" else ["S", "", ""]) and ("スネーク" in pg.inner_text("tr.skr.gr") if g == "snake" else True) and not errs)
         pg.context.close()
+    pg, errs = open_page(b, {**GM, "sc.game": json.dumps("snake"), "sc.inputMode": json.dumps("card"), "sc.fields":{"putts":True}}, offline=True)
+    C(pg, "[data-act=start]")
+    for v in "4345": C(pg, f'[data-act=cd-key][data-v="{v}"]')
+    check("スネーク: 3パットは本人を自動選択し、全員の入力後に名前で確認できる", pg.locator(".sn-pick button").count()==3 and pg.evaluate("state.cdraft.marks[0].join()==='0'") and "たろう" in pg.inner_text('.sn-pick [aria-pressed=true]') and pg.inner_text(".gp-ok")=="決定")
+    C(pg,'[data-act=cd-mark][data-i="1"]'); C(pg,".gp-ok")
+    def update_putt(h,v):
+        C(pg,f'[data-act=cd-cell][data-h="{h}"][data-k="p"][data-i="0"]')
+        C(pg,f'[data-act=cd-key][data-v="{v}"]')
+    update_putt(0,2); update_putt(0,3)
+    check("スネーク: 自分のパット数を直しても手動で選んだ人は変わらない",pg.evaluate("state.cdraft.marks[0].join()==='1' && !state.cdraft.snAuto[0]"))
+    C(pg,'[data-act=cd-cell][data-h="1"][data-k="s"][data-i="0"]')
+    for v in "54": C(pg,f'[data-act=cd-key][data-v="{v}"]')
+    check("スネーク: 4パットも自動選択",pg.evaluate("state.cdraft.marks[1].join()==='0'"))
+    update_putt(1,2)
+    check("スネーク: パットを2に直すと自動分だけ解除",pg.evaluate("!state.cdraft.marks[1] && state.cdraft.marks[0].join()==='1'") and not errs)
+    pg.context.close()
     # スコアカード入力: ゲームの行がどのホールかを表の中で示し（ホール番号に色）、ホール番号を押すと前のホールのゲームを直せる。印は表の中にも小さく出る
     pg, errs = open_page(b, {**GM, "sc.game": "\"snake\"", "sc.inputMode": "\"card\"", "sc.fields": {"putts": False}}, offline=True); C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
     for v in "333444": C(pg, f'[data-act=cd-key][data-v="{v}"]')
@@ -1960,6 +1976,29 @@ with sync_playwright() as pw:
     # 結果カード: COURSE BEST の札が出ても、コース名と日付は1行のまま（カードの高さが変わらない）
     lc = [{"id": "c1", "name": "ファーツリーカントリークラブ", "holes": [{"par": 3, "yards": 100}] * 9, "createdAt": 1}]
     def lrd(i, st, d): return {"id": "b%d" % i, "player": "たろう", "courseId": "c1", "courseName": lc[0]["name"], "date": d, "createdAt": i, "holes": [{"par": 3, "strokes": st, "putts": 2}] * 9}
+    pg, errs = open_page(b, {"sc.player":json.dumps("たろう"),"sc.rounds":[lrd(1,4,"2026-11-01")],"sc.v2":1}, offline=True)
+    def award(r):
+        pg.evaluate("r=>{state.result=r;render()}", r)
+        return pg.locator(".result-card .rc-award").all_text_contents()
+    ar=lrd(2,3,"2026-12-02")
+    check("記念メダル: 個人カード下にノーボギーを1つだけ表示", len(award(ar))==1 and "ノーボギー" in award(ar)[0] and pg.locator(".rc-grid + .rc-award").count()==1)
+    check("記念メダル: 練習と途中終了では表示しない", not award(dict(ar,practice=True)) and not award(dict(ar,nos=[1,2],holes=ar["holes"][:2])))
+    ar["holes"][0]=dict(ar["holes"][0],strokes=4)
+    check("記念メダル: 9Hでの初めての30切り", "30切り" in "".join(award(ar)))
+    ar["holes"][1]=dict(ar["holes"][1],strokes=1,putts=0)
+    check("記念メダル: ホールインワンのホール番号が正しい", "2番ホール" in "".join(award(ar)) and not errs)
+    ar=lrd(2,4,"2026-12-02")
+    ar["holes"][2]=dict(ar["holes"][2],strokes=2,putts=1)
+    check("記念メダル: 初バーディー", "初バーディー" in "".join(award(ar)))
+    ar=lrd(2,4,"2026-12-02")
+    ar["holes"][0]=dict(ar["holes"][0],putts=1)
+    check("記念メダル: 同じコースの最少パット", "最少パット更新" in "".join(award(ar)))
+    check("記念メダル: 同数のときは最少パット賞を出さない", not award(lrd(2,4,"2026-12-02")))
+    ar["holes"]=[dict(h,putts=3) for h in ar["holes"]]
+    check("記念メダル: 全ホールでパーオン", "パーオン率100%" in "".join(award(ar)))
+    pg.evaluate("rs=>{state.rounds=rs}",[lrd(i,4,"2026-11-02") for i in range(1,10)])
+    check("記念メダル: 通算10ラウンド", "通算10ラウンド" in "".join(award(lrd(10,4,"2026-12-02"))) and not errs)
+    pg.context.close()
     hh = {}
     short = lrd(3, 3, "2026-11-19")
     short.update(nos=[1, 2], holes=short["holes"][:2])

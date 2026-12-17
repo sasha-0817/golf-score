@@ -216,7 +216,7 @@ select.ph{color:var(--muted)}
 <script>/* 確認用（preview）は、ホーム画面に追加したときの名前を「preview」にして、本番と見分ける */
 if(/^preview\./.test(location.hostname)){ document.title="preview"; var _m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(_m) _m.setAttribute("content","preview"); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -230,12 +230,12 @@ if(/^preview\./.test(location.hostname)){ document.title="preview"; var _m=docum
   --rec-bg:#EEF2F0; --rec-surface:#FFFFFF; --rec-raise:#EEF3F0; --rec-line:#DDE5E1; --rec-fg:#0B1310; --rec-muted:#6E7C75;
   --rec-sel:#0B1310; --rec-sel-ink:#FFFFFF; --rec-turf:#0E9F62; --rec-turf-hi:#2FD58C; --rec-under:#E5484D; --rec-over:#3E63DD; --rec-warn:#F08C1A; --rec-fade:rgba(238,242,240,0);
   --glow:rgba(14,159,98,.18); --shadow:0 1px 2px rgba(11,19,16,.04),0 8px 24px rgba(11,19,16,.06);
-  --f-body:"Zen Kaku Gothic New",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
-  --f-num:"Barlow Condensed","Zen Kaku Gothic New",system-ui,sans-serif;
+  --f-body:"Noto Sans JP",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:var(--f-body);
 }
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-synthesis:none;font-size:15px;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(96px + env(safe-area-inset-bottom,0px))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:14px 4px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -1312,7 +1312,7 @@ input,select,textarea{font-size:max(16px,1em)}
 .rp .rp-opt{margin:10px 0 0}
 .rp .rp-words{margin:10px 0 0}
 
-/* ルールの文字（2026-10-21「文字がダサい」）: 和文はプロポーショナル（palt）で詰め、本文は少し薄い色・太字は蛍光ペン風の下線、数字と英字は Barlow */
+/* ルールの文字（2026-10-21「文字がダサい」）: 和文はプロポーショナル（palt）で詰め、本文は少し薄い色・太字は蛍光ペン風の下線、数字と英字も Noto Sans JP */
 .rp{font-feature-settings:"palt";letter-spacing:.02em}
 .rp-tt small{font:600 12px var(--f-num)!important;letter-spacing:.24em!important;opacity:.75}
 .rp-tt b{font-size:23px!important;font-weight:900;letter-spacing:.06em}
@@ -2475,14 +2475,12 @@ body[data-tab=stats] #main .on-switch button{padding:6px 12px;min-height:36px;fo
 .cdt th.nm.long,.frow .mn span.long{font-size:14px!important}
 .cdt td.sel button{background:#edf8f2;box-shadow:inset 0 0 0 2px #127749;border-radius:4px}
 .cdt tbody td,.cdt thead th{border-color:#e2e8e4}
-.cdt .m-bogey{width:24px;height:24px}
 .rec2 .badge.b-bogey{color:#4d2600;background:#ffc47d}
 .rec2 .badge.b-par{color:#102f49;background:#a5d4ff}
 .rec2 .badge.b-double{background:#ae303a}
 #main .rec2 .hc2 .par span{font-size:13px}
 #main .hc2 .yd{font-size:14px}
 .cdt .mk3,.cd-keys button{font-variant-numeric:tabular-nums}
-.cdt .m-bogey{font-size:12px!important;padding-top:4px!important}
 .pv .mk3.m-bogey{font-size:14px!important;padding-top:5px!important}
 .rec2.multi .pv .mk3.m-bogey{font-size:12px!important;padding-top:4px!important}
 .rec2 .hc2 .live b{font-size:clamp(23px,7.6vw,32px)}
@@ -2502,7 +2500,7 @@ body[data-tab=stats] #main .sec span{font-weight:700}
 body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;width:3px;background:#17885c;align-self:center}
 .placeName{font-size:14px;line-height:1.4;color:#385c4c;display:flex;gap:8px;align-items:center;margin-bottom:8px;font-weight:700}
 .placeName span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.placeName i{font:650 12px system-ui;padding:1px 7px;border-radius:6px;background:#edf4f0}
+.placeName i{font:700 13px var(--f-body);padding:1px 7px;border-radius:6px;background:#edf4f0}
 .medalBest{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:100px;background:#fff3ce;color:#785109;font-weight:700;font-size:13px;padding:3px 7px}
 .medalBest svg{width:16px;height:16px}
 .rec2 .hc2 .badge:is(.b-birdie,.hio){background:#ffdf92;color:#453006}
@@ -2517,7 +2515,47 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 /* 幅の狭いカードでは記号をセル内に収める。 */
 .rc-sc table.half .mk3,.lc-t .mk3{max-width:calc(100% - 2px);height:auto!important;aspect-ratio:1;vertical-align:middle}
 .rc-sc table.half .mk3:is(.m-hio,.m-eagle),.lc-t .mk3:is(.m-hio,.m-eagle){max-width:calc(100% - 6px)}
-.cdt .mk3.m-triple{font-size:12px!important}
+/* 4人入力の名前・パット・合計が重ならないよう、表内の数字をそろえる */
+.cdt .mk3{font-size:16px;vertical-align:middle}
+.cdt .mk3.m-bogey{background:#ffe2ae!important;color:#864408;clip-path:polygon(50% 0,100% 100%,0 100%);width:32px;height:27.713px;padding-top:7px!important;font-size:15px!important}
+.cdt .mk3:is(.m-double,.m-triple){border:0!important;background:#f9e1df!important;border-radius:5px!important;color:#a33c3c!important;font-size:15px!important}
+.cdt .mk3.m-birdie{width:24px;height:24px;font-size:15px}
+.cdt .mk3.m-eagle{font-size:14px}
+.cd-scroll.fit .cdt .mk3.m-bogey{width:26px;height:22.517px;padding-top:5px!important;font-size:13px!important}
+@media(max-height:700px){.cdt .mk3.m-bogey{width:27px;height:23.383px;padding-top:5px!important;font-size:13px!important}}
+.cdt td.c-p .cp{font-size:16px}
+.cdt tfoot td.c-s,.cdt tfoot td.c-p{font-size:20px}
+.cdt tfoot td.ft,.cdt tfoot td.ft small{font-size:13px}
+.cdt thead tr.sub th,.cdt thead tr:first-child th:not(.nm){font-size:12px;letter-spacing:-.04em;padding-inline:0}
+.cdt col.par{width:31px}.cdt.wp col.p{width:39px}
+.cdt td.hn button.hbtn,.cdt td.hn{font-size:20px;line-height:1}
+.cdt td.pr{font-size:17px;line-height:1}
+.cdt tbody td button{line-height:1}
+.cdt tfoot td.c-s,.cdt tfoot td.c-p{line-height:1.05}
+.cd-scroll .cdt tfoot td.c-s small{margin:0;font-size:13px;line-height:1.2}
+.rcard .sc-tot small{width:3.6em;white-space:nowrap}
+.rs-c .coin{min-width:0;flex-shrink:1}
+@media(max-height:620px){
+ .cd{gap:4px;padding-top:4px}
+ .cd-keys{row-gap:4px}
+ .cd .cdt thead tr.sub th{height:21px}
+ .cd .cdt tfoot td{height:36px}
+}
+.paper .rc-score b{font-size:clamp(46px,16vw,68px);line-height:1}
+.paper .rc-score span{font-size:clamp(17px,5.6vw,24px)}
+.paper .rc-grid span:not(.jp){letter-spacing:.02em}
+.paper .rc-grid span.jp{letter-spacing:0}
+@media(max-width:360px){
+ .paper .rc-grid{column-gap:4px}
+ .paper .rc-grid span:not(.jp){font-size:10px;letter-spacing:0}
+ .paper .rc-in{padding-inline:12px}
+ .cdt.wp col.p{width:36px}
+ .cd>.cd-scroll,.cd>.cd-game,.gp-over>.cd-game{margin-inline:-6px}
+ .paper .rc-sc table.v1 td.v1c .v1n{font-size:13px;letter-spacing:-.04em}
+}
+.paper .rc-sc table.v1 td.v1c b.three{font-size:clamp(20px,6vw,26px)}
+.cdt .mk3.m-triple{letter-spacing:-.04em}
+
 @media(max-width:390px){
   .cd .cdt th.nm.four{font-size:14px!important}
 }
@@ -2526,6 +2564,28 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
   .paper .rc-sc table.half col.lab,.paper .rc-sc table.half col.sum{width:30px}
   .rc-sc table.half .mk3.m-triple,.lc-t .mk3.m-triple{font-size:10px!important}
   .rc-sc table.half .mk3.m-bogey,.lc-t .mk3.m-bogey{font-size:10px!important}
+}
+
+/* 個人の結果カードと保存画像に同じ記念メダルを載せる */
+.rc-award{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0;padding:10px 0;border-block:1px solid #d7c291;color:#775009;font:700 16px/1.4 var(--f-body)}
+.rc-award svg{flex:none;width:33px;height:33px;fill:#b48524}
+.rc-award small{display:block;font:500 13px/1.5 var(--f-body)}
+.sn-pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:4px 0}
+.sn-pick button{min-width:0;padding:8px 2px;min-height:50px;border:1px solid var(--rec-line);border-radius:10px;background:var(--rec-raise);color:var(--rec-fg);font:700 15px/1.35 var(--f-body);overflow-wrap:anywhere;cursor:pointer}
+.sn-pick button[aria-pressed=true]{color:#fff;background:#116545;border-color:#116545}
+.sn-help{margin:0 2px;color:var(--rec-muted);font:500 13px/1.45 var(--f-body)}
+.sn-panel .gp-h span{white-space:normal}
+.sn-panel{max-height:85dvh;overflow:auto}
+@media(max-width:355px){.sn-pick button{font-size:13px}.sn-pick{gap:4px}}
+/* 4列の入力欄は小さい画面でも見出しを1行にする */
+@media(max-width:355px){
+ .rowb .bc>span{font-size:13px;letter-spacing:-.045em;white-space:nowrap}
+ .rowb{gap:4px}
+ .cd .rec-top{gap:5px}
+ .cd .cd-pt{padding-inline:8px}
+ .cd .cd-rule{margin-right:0}
+ .cd .rec-who b{font-size:14px!important}
+ .sn-help{letter-spacing:-.02em}
 }
 </style>
 
@@ -2679,7 +2739,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-88-1000";
+const BUILD = "2026-12-90-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3252,6 +3312,32 @@ function bestCandidates(r){
   if(r.practice || r.nos) return [];
   return state.rounds.filter(x=>x.player===r.player && x.courseId===r.courseId && x.id!==r.id && !x.practice && !x.nos);
 }
+// 表示時に本人の過去の完走記録から判定する。保存データには何も追加しない。
+function roundAward(r,t){
+  const complete=x=>!x.practice && !x.nos && x.holes.length && x.holes.every(h=>h.strokes>0);
+  if(!complete(r)) return "";
+  const N=r.holes.length;
+  const before=state.rounds.filter(x=>x.id!==r.id && x.player===r.player && byDate(x,r)<0 && complete(x));
+  const same=before.filter(x=>x.courseId===r.courseId && x.holes.length===N);
+  const medal=(title,desc)=>`<div class="rc-award"><svg aria-hidden="true" viewBox="0 0 36 40"><path d="M5 0h9l5 10-6 6zm17 0h9l-8 16-5-6z"/><circle cx="18" cy="24" r="14"/><circle cx="18" cy="24" r="11.5" stroke="#fff4c5" fill="none"/><path fill="#fff4c5" d="M18 15l2.5 5.5 6 .8-4.4 4.3 1 6-5.1-3-5.1 3 1-6-4.4-4.3 6-.8z"/></svg><div>${title}<small>${desc}</small></div></div>`;
+  const ace=r.holes.findIndex(h=>h.strokes===1);
+  if(ace>=0) return medal("ホールインワン！",`${ace+1}番ホールを1打でカップイン`);
+  const count=before.length+1;
+  if([10,50,100].includes(count)) return medal(`通算${count}ラウンド達成！`,"完走したラウンドの合計");
+  if(r.holes.every(h=>h.strokes<=h.par)) return medal("ノーボギー達成！",`全${N}ホールをパー以内で完走`);
+  if(N===9 && t.score<30 && !before.some(x=>x.holes.length===9 && roundTotals(x).score<30))
+    return medal("初めての30切り！",`9ホールを${t.score}打で完走`);
+  const birdie=x=>x.holes.findIndex(h=>h.strokes===h.par-1 && h.strokes>1);
+  const first=birdie(r);
+  if(first>=0 && !before.some(x=>birdie(x)>=0)) return medal("初バーディー！",`${first+1}番ホールで達成`);
+  if(puttsOn(r) && r.holes.every(h=>Number.isInteger(h.putts))){
+    if(r.holes.every(h=>h.strokes-h.putts<=h.par-2)) return medal("パーオン率100%！",`全${N}ホールでパーオン`);
+    const prev=same.filter(puttsOn);
+    if(prev.length && prev.every(x=>roundTotals(x).putts>t.putts))
+      return medal("最少パット更新！",`このコースの${N}ホールで${t.putts}パット`);
+  }
+  return "";
+}
 function resultOverlay(r){
   const t=roundTotals(r); const s=computeStats([r]);
   const others = bestCandidates(r);
@@ -3274,6 +3360,7 @@ function resultOverlay(r){
         <div><span class="jp">3パット</span><b>${puttsOn(r)?s.putt[3]:"—"}</b></div>
         <div><span>OB</span><b>${s.obN||(fields().ob&&!r.card)?s.obN:"—"}</b></div>
       </div>
+      ${roundAward(r,t)}
       ${state.resultGhost?(()=>{ const g=state.resultGhost, me=t.score, df=me-g.best; return `<div class="rc-skins rc-game"><div class="rs-h"><span>GHOST</span>ゴースト<em>${df<0?"ベスト更新":df===0?"ベストと同じ":"ベストに届かず"}</em></div><div class="rs-row"><span class="rs-n">ゴースト</span><span class="rs-c"></span><b>${g.best}</b></div><div class="rs-row top"><span class="rs-n">今回</span><span class="rs-c"></span><b>${me}</b></div><div class="rs-sum">${df<0?`ゴーストに ${-df}打 勝ち`:df===0?"ゴーストと同じスコア":`ゴーストに ${df}打 負け`}</div></div>`; })():""}
       <div class="rc-brand"><span class="rc-logo"><img src="mark.png" alt=""><span><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></span></span></div><div class="rc-url">golfsc.hedgehog-appworks.com</div>
     </div></div>`}
@@ -3299,7 +3386,7 @@ function groupCard(g){
     idx.forEach(h=>rows.push(`<tr><td class="v1h ${hid(h)}">${holeNo(r0,h)}</td><td class="v1p">${r0.holes[h].par}</td>${order.map(k=>`<td>${mark(g[k].holes[h])}</td>`).join("")}</tr>`));
     if(N>9) rows.push(`<tr class="v1s"><td class="v1h">${lab}</td><td class="v1p">${sum(idx,h=>r0.holes[h].par)}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`); }
   const table=`<table class="v1"><colgroup><col class="ch"><col class="cp">${order.map(()=>"<col>").join("")}</colgroup>
-      <tr class="v1head"><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<span class="v1n">${esc(dupLabel(nm,k))}</span><b>${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
+      <tr class="v1head"><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<span class="v1n">${esc(dupLabel(nm,k))}</span><b class="${tots[k].score>=100?"three":""}">${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
       ${rows.join("")}
       <tr class="v1t"><td class="v1h">計</td><td class="v1p">${sum(r0.holes,h=>h.par)}</td>${order.map(k=>`<td><b>${tots[k].score}</b></td>`).join("")}</tr></table>`;
   const gameBox = `${state.resultGame==="skins"?(()=>{ const sk=skinsCalc(g.map(r=>r.holes.map(h=>h.strokes)), N, !!state.resultCarry, (state.resultEx&&state.resultEx.start)||0), mx=Math.max(...sk.won);
@@ -3322,7 +3409,13 @@ const after = {};
 
 /* キーボードが出たとき、下から出るシートをその上に持ち上げる（iPhone の visualViewport。--kb = キーボードの高さ） */
 (()=>{ const vv=window.visualViewport; if(!vv) return;
-  const f=()=>{ const kb=Math.max(0, Math.round(window.innerHeight-(vv.height+vv.offsetTop))); document.documentElement.style.setProperty("--kb", kb+"px"); };
+  let lastKb;
+  const f=()=>{
+    const kb=Math.max(0, Math.round(window.innerHeight-(vv.height+vv.offsetTop)));
+    if(kb===lastKb) return;
+    lastKb=kb;
+    document.documentElement.style.setProperty("--kb", kb+"px");
+  };
   vv.addEventListener("resize",f); vv.addEventListener("scroll",f); f(); })();
 /* 一緒に回る人の名前（3人分）。入力欄は「一緒に回る」を押したときのシートの中にあるので、画面の入力欄ではなく state / 端末の値から読む */
 /* 名前の欄は、押したとき文字の右端にカーソルを置く（右寄せの名前の左側にカーソルが入ると、すぐ消せないため） */
@@ -3689,10 +3782,32 @@ function cdNext(cd){
 }
 /* スコアカード入力のゲーム（メダル・ニアピン・スネーク）: 表の中には書かず、数字キーの場所に「重ねて」出る入力の帯（viewCard の gpOver）で入れる。
    開くとき: ①そのホールの全員の打数が入った直後（自動）②表のホール番号を押したとき（見直し・前のホールの直し）。人の列は上の表と同じ幅でそろう */
+// 自分のパット数に連動するのは自動選択だけ。手動の選択や解除は尊重する。
+function syncSnake(cd,h,prev){
+  if(cd.game!=="snake") return;
+  const putts=cd.players[0].p[h];
+  if(putts>=3 && !(prev>=3) && !cd.marks?.[h]?.length){
+    (cd.marks ||= {})[h]=[0];
+    (cd.snAuto ||= {})[h]=true;
+  }else if(!(putts>=3) && cd.snAuto?.[h]){
+    if(cd.marks?.[h]?.[0]===0) delete cd.marks[h];
+    delete cd.snAuto[h];
+  }
+}
+function snakePanel(cd,h,holder){
+  const names=cd.players.map(p=>p.name), chosen=cd.marks?.[h]?.[0];
+  const buttons=names.map((_,i)=>{
+    const name=esc(dupLabel(names,i)), on=i===chosen;
+    return `<button data-act="cd-mark" data-i="${i}" aria-pressed="${on}" aria-label="${name}${i===holder?"、ヘビを持っています":""}">${name}</button>`;
+  }).join("");
+  return `<div class="gp-over sn-panel" data-stop="1"><div class="gp-h"><span class="gp-hn">${h+1}H　最後に3パット以上した人は？</span></div>
+    <div class="sn-help">${cd.snAuto?.[h]?"自分を自動選択しました。変更は名前をタップ。":"複数いるときは、最後の1人を選びます。"}</div>
+    <div class="sn-pick">${buttons}</div><button class="gp-ok" data-act="cd-gp-ok">${chosen==null?"なしで次へ":"決定"}</button></div>`;
+}
 function cardKey(v){
   const cd=state.cdraft, sel=cd&&cd.sel; if(!sel) return;
-  const pl=cd.players[sel.i], h=sel.h; cd.gh=h; cd.gAsk=null; const wasS=pl.s[h];
-  if(v==="del"){ if(sel.k==="s"){ pl.s[h]=null; pl.p[h]=null; } else pl.p[h]=null; saveCDraft(); render(); return; }
+  const pl=cd.players[sel.i], h=sel.h; cd.gh=h; cd.gAsk=null; const wasS=pl.s[h], wasP=pl.p[h];
+  if(v==="del"){ if(sel.k==="s"){ pl.s[h]=null; pl.p[h]=null; } else pl.p[h]=null; if(sel.i===0) syncSnake(cd,h,wasP); saveCDraft(); render(); return; }
   if(sel.k==="s"){
     if(v==="10"){ if(pl.s[h]>=10){ pl.s[h]=Math.min(15,pl.s[h]+1); saveCDraft(); render(); return; } pl.s[h]=10; noteOrd(cd,h); } // 10以上はもう一度押すと増える
     else { const n=+v; if(n<1) return; pl.s[h]=n; noteOrd(cd,h); }
@@ -3702,6 +3817,7 @@ function cardKey(v){
     if(pl.s[h]!=null && n>pl.s[h]-1){ toast("パットは打数より少なくしてください"); return; }
     pl.p[h]=n;
   }
+  if(sel.i===0) syncSnake(cd,h,wasP);
   const was=cd.players.every((p,k)=>k===sel.i ? wasS!=null : p.s[h]!=null);   // この入力の前から、全員そろっていたか
   cdNext(cd);
   if(sel.k==="s" && !was && cd.players.every(p=>p.s[h]!=null) && gameAsks(cd,h)) cd.gAsk=h;   // G3: 全員の打数がそろったら、ゲームのことを聞く
@@ -3712,7 +3828,7 @@ function gameAsks(cd,h){   // このホールで、ゲームの入力を聞く�
   if((g==="nearpin"||g==="oneon") && cd.holes[h].par!==3) return false;
   if(isOlympic(g)) return !(((cd.medals||{})[h])||[]).some(x=>x>0);
   if(g==="nearpin") return (cd.pins||{})[h]==null;
-  return !(((cd.marks||{})[h])||[]).length;
+  return !!cd.snAuto?.[h] || !(((cd.marks||{})[h])||[]).length;
 }
 // 中断中も同伴者を含む元の記録を保護する。ほかのタブで開始した編集も確認する。
 function editingIds(){
@@ -3834,7 +3950,7 @@ function viewCard(cd){
         padSub=rp(nPadR).map(()=>pw===2?`<th class="c-s pad"></th><th class="pad"></th>`:`<th class="c-s pad"></th>`).join(""), padTd=rp(nPadR).map(()=>`<td class="c-s pad"></td>${pw===2?`<td class="c-p pad"></td>`:""}`).join(""),
         padSp=nPad?`<td class="pad" colspan="${nPad*pw}"></td>`:"";
   const nDone = N;   // 入っていないホールは、ゲームの計算が飛ばす（10番から回っても数える）
-  const gtc = cd.game && cd.game!=="skins" && cd.game!=="ghost" && !isPeoria(cd.game) ? gameTags(cd.game, cd.players.map(p=>p.s), cd.holes.map(x=>x.par), nDone, N, {medals:cd.medals, pins:cd.pins, marks:cd.marks, hole:-1}) : null;
+  const gtc = cd.game && cd.game!=="skins" && cd.game!=="ghost" && !isPeoria(cd.game) ? gameTags(cd.game, cd.players.map(p=>p.s), cd.holes.map(x=>x.par), nDone, N, {medals:cd.medals, pins:cd.pins, marks:cd.marks, hole:-1, start:startOf(cd.ord,cd.players.map(p=>p.s))}) : null;
   const isTeamG = teamG;
   const tv = i => String(gtc&&gtc[i]||"").replace(/<[^>]+>/g,"").replace(/^[AB]\s*/,"").replace(/[勝打]|pt$/g,"");   // チーム戦は A/B の文字や単位を出さない
   const gameRow = gtc ? `<tr class="skr gr"><td colspan="2" class="ft">${cd.game==="snake"?"スネーク":"ポイント"}</td>${isTeamG ? [0,2].map(i=>`<td class="c-s tm tm${i?"B":"A"}" colspan="${cwOf(i)+cwOf(i+1)}">${esc(tv(i))}</td>`).join("") : gtc.map((t,i)=>`<td class="c-s" colspan="${cwOf(i)}">${t}</td>`).join("")}${padSp}</tr>` : "";
@@ -3849,14 +3965,15 @@ function viewCard(cd){
   const padSpB = b => nPad?`<td class="pad" style="bottom:${b}px" colspan="${nPad*pw}"></td>`:"";
   const inputRow = "";   // ゲームの入力は、数字キーの上に重ねる帯（gpOver）で。表と計の下は点数だけ
   const gpOver = gAsk===null ? "" : (()=>{ const g=cd.game, h=gAsk, par=cd.holes[h].par;
+    if(g==="snake") return snakePanel(cd,h,gtc.findIndex(Boolean));
     const cells=cd.players.map((p,i)=>{ let c;
       if(isOlympic(g)){ const v=(((cd.medals||{})[h])||[])[i]||0; c=`<div class="fc fm ${v?"set":""}" role="button" tabindex="0" data-k="m" data-i="${i}" aria-label="${esc(p.name)}の${h+1}Hのメダル。押したまま左右に動かして離すと変わります">${v?medalSVG(v,28):"<span>—</span>"}</div>`; }
-      else if(g==="snake" || (g==="oneon" && par===3)){ const on=(((cd.marks||{})[h])||[]).includes(i); c=`<button class="fc fn ${on?"set":""}" data-act="cd-mark" data-i="${i}" aria-pressed="${on}" aria-label="${esc(p.name)}が${g==="oneon"?"ワンオン":"3パット"}">${g==="oneon"?ONFLAG(on):TICK(on)}</button>`; }
+      else if(g==="oneon" && par===3){ const on=(((cd.marks||{})[h])||[]).includes(i); c=`<button class="fc fn ${on?"set":""}" data-act="cd-mark" data-i="${i}" aria-pressed="${on}" aria-label="${esc(p.name)}がワンオン">${ONFLAG(on)}</button>`; }
       else if(par!==3) c=`<span class="na">—</span>`;
       else { const on=(cd.pins||{})[h]===i; c=`<button class="fc fn ${on?"set":""}" data-act="cd-pin" data-i="${i}" aria-pressed="${on}" aria-label="${esc(p.name)}がニアピン">${PINFLAG(on)}</button>`; }
       return `<td class="c-s gin-c" colspan="${cwOf(i)}">${c}</td>`; }).join("");
     const n = isOlympic(g) ? (((cd.medals||{})[h])||[]).filter(x=>x>0).length : g==="nearpin" ? ((cd.pins||{})[h]!=null?1:0) : (((cd.marks||{})[h])||[]).length;
-    const title = isOlympic(g)?"メダル":g==="oneon"?"ワンオン":g==="snake"?"3パットした人":"ニアピン";
+    const title = isOlympic(g)?"メダル":g==="oneon"?"ワンオン":"ニアピン";
     return `<div class="gp-over" data-stop="1"><div class="gp-h"><span>${h+1}H ${title}</span></div><div class="cd-game"><table class="cdt cdg ${pOn?"wp":""}">${colg}<tfoot><tr class="gin"><td colspan="2" class="ft gp-hn">${h+1}H</td>${cells}${padSpB(0)}</tr></tfoot></table></div><button class="gp-ok" data-act="cd-gp-ok">${n?"決定":"なしで次へ"}</button></div>`; })();
   const done=cd.players.every(p=>p.s.every(x=>x!=null)); // 打数が全部入ったら保存ボタンを出す（パットの抜けは押したときに案内）
   const key=(v,lab,dis)=>`<button data-act="cd-key" data-v="${v}" ${dis?"disabled":""} aria-label="${lab}">${lab}</button>`;
@@ -4567,8 +4684,8 @@ async function shotCard(card){
   const cv = await html2canvas(card,{scale:3, backgroundColor:null, useCORS:true,
     onclone: doc => { const st=doc.createElement("style"); st.textContent="*,*::before,*::after{animation:none!important;transition:none!important;opacity:1}.paper.best .rc-score b{background:none!important;color:#B8860B!important;-webkit-text-fill-color:#B8860B!important}.result-card.paper.best .rc-stars i svg{animation-name:none!important;transform:none!important;opacity:1!important;filter:none!important}"
         +".result-card{border-radius:0!important;box-shadow:none!important}"
-        // html2canvas は Barlow Condensed の数字を約1.7px下・少し左に描くので、記号の中の数字だけ逆向きに寄せて真ん中に見せる
-        +".rc-sc .mk3,.rc-rank i,.rc-rk{box-sizing:border-box!important;padding:0 0 3px 1.5px!important}.rc-sc table .mk3.m-bogey{padding-top:.3em!important}"; doc.head.appendChild(st);
+        // 画像保存時も記号の中央に数字を合わせる
+        +".rc-sc .mk3,.rc-rank i,.rc-rk{box-sizing:border-box!important;padding:0 0 2px!important}.rc-sc table .mk3.m-bogey{padding-top:.3em!important}"; doc.head.appendChild(st);
       doc.querySelectorAll(".result-card,.result-card *").forEach(el=>{ el.style.animation="none"; }); // キラキラは同じ位置のまま止めて写す
       // html2canvas は SVG に「写した瞬間の見た目」（動きの途中の大きさ・うすさ・光）を直接書きこむので、星は直接もとの形に戻す（光の filter は四角く切れて写るので外す）
       doc.querySelectorAll(".rc-stars svg").forEach(el=>{ el.style.transform="none"; el.style.opacity="1"; el.style.filter="none"; });
@@ -4627,14 +4744,14 @@ function ghostBest(player,courseId,N,exId){ const rs=state.rounds.filter(r=>r.pl
 const GAME_ILL = {
   ghost: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><g fill="#1F3A68"><g opacity=".26"><circle cx="38" cy="11.500" r="6.500"/><path d="M25 35c0-9 5.500-14.500 13-14.500S51 26 51 35z"/></g><circle cx="21" cy="14" r="7.500"/><path d="M6.500 41c0-10.500 6.500-17 14.500-17s14.500 6.500 14.500 17z"/></g></svg></span>`,
   skins: ()=>`<span class="gm-ill">${coinSVG(34,"c1")}${coinSVG(34,"c2")}${coinSVG(34,"c3")}</span>`,
-  match: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><circle cx="17" cy="14" r="7" fill="#1F3A68"/><path d="M5 38c0-8 5.4-13 12-13s12 5 12 13z" fill="#1F3A68"/><circle cx="39" cy="14" r="7" fill="#F2B01E"/><path d="M27 38c0-8 5.4-13 12-13s12 5 12 13z" fill="#F2B01E"/><text x="28" y="22" text-anchor="middle" font-size="9" font-weight="900" fill="#E5484D" font-family="Barlow Condensed,sans-serif">VS</text></svg></span>`,
+  match: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><circle cx="17" cy="14" r="7" fill="#1F3A68"/><path d="M5 38c0-8 5.4-13 12-13s12 5 12 13z" fill="#1F3A68"/><circle cx="39" cy="14" r="7" fill="#F2B01E"/><path d="M27 38c0-8 5.4-13 12-13s12 5 12 13z" fill="#F2B01E"/><text x="28" y="22" text-anchor="middle" font-size="9" font-weight="900" fill="#E5484D" font-family="Noto Sans JP,sans-serif">VS</text></svg></span>`,
   nassau: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44">${[[4,"前"],[20,"後"],[36,"計"]].map(([x,t],i)=>`<rect x="${x}" y="${i===2?6:12}" width="16" height="${i===2?30:24}" rx="4" fill="${i===2?"#F2B01E":"#1F3A68"}"/><text x="${x+8}" y="${i===2?26:29}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">${t}</text>`).join("")}</svg></span>`,
   vegas: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><rect x="8" y="6" width="22" height="32" rx="4" fill="#1F3A68" transform="rotate(-10 19 22)"/><rect x="26" y="6" width="22" height="32" rx="4" fill="#F2B01E" transform="rotate(8 37 22)"/><text x="19" y="27" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" transform="rotate(-10 19 22)">A</text><text x="37" y="27" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" transform="rotate(8 37 22)">B</text></svg></span>`,
   stable: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><rect x="8" y="28" width="9" height="10" rx="2" fill="#F2B01E"/><rect x="20" y="20" width="9" height="18" rx="2" fill="#F2B01E"/><rect x="32" y="12" width="9" height="26" rx="2" fill="#F2B01E"/><path d="M6 22 L22 12 L30 15 L46 5" fill="none" stroke="#1F3A68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 4 L47 4 L46 11" fill="none" stroke="#1F3A68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`,
   peoria: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44">${[[10,22,"#1F3A68"],[28,14,"#F2B01E"],[46,22,"#1F3A68"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="8.5" fill="${c}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">?</text>`).join("")}<path d="M6 38h44" stroke="#1F3A68" stroke-width="3" stroke-linecap="round"/></svg></span>`,
   olympic: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44">${medalSVG(3,19,{x:1,y:21})}${medalSVG(2,19,{x:36,y:21})}${medalSVG(4,28,{x:14,y:0})}</svg></span>`,
   nearpin: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><ellipse cx="28" cy="35" rx="24" ry="7" fill="#7FCB8A"/><ellipse cx="28" cy="35" rx="15" ry="4.4" fill="#5DB56B"/><path d="M28 34V5" stroke="#1F3A68" stroke-width="2" stroke-linecap="round"/><path d="M28 5l14 5-14 5z" fill="#E5484D"/><ellipse cx="28" cy="35" rx="2.6" ry="1.2" fill="#1F3A68"/><circle cx="37" cy="34" r="3.2" fill="#fff" stroke="#9AA7B4" stroke-width=".8"/></svg></span>`,
-  oneon: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><ellipse cx="28" cy="33" rx="25" ry="9" fill="#7FCB8A"/><ellipse cx="28" cy="33" rx="16" ry="5.6" fill="#5DB56B"/><path d="M38 31V8" stroke="#1F3A68" stroke-width="2" stroke-linecap="round"/><path d="M38 8l-12 4.500 12 4.500z" fill="#E5484D"/><circle cx="20" cy="31" r="4" fill="#fff" stroke="#1F3A68" stroke-width="1.200"/><circle cx="13" cy="12" r="8" fill="#F2B01E"/><text x="13" y="16.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Barlow Condensed,sans-serif">1</text></svg></span>`,
+  oneon: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><ellipse cx="28" cy="33" rx="25" ry="9" fill="#7FCB8A"/><ellipse cx="28" cy="33" rx="16" ry="5.6" fill="#5DB56B"/><path d="M38 31V8" stroke="#1F3A68" stroke-width="2" stroke-linecap="round"/><path d="M38 8l-12 4.500 12 4.500z" fill="#E5484D"/><circle cx="20" cy="31" r="4" fill="#fff" stroke="#1F3A68" stroke-width="1.200"/><circle cx="13" cy="12" r="8" fill="#F2B01E"/><text x="13" y="16.500" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Noto Sans JP,sans-serif">1</text></svg></span>`,
   snake: ()=>`<span class="gm-ill"><img class="snk-img" src="snake.png?v=1" width="46" height="44" alt=""></span>`,   // オーナーが選んだコブラの絵（snake.png。Gemini で作った画像から切り出した）
   peoriateam: ()=>GAME_ILL.peoria(),
   olympicteam: ()=>GAME_ILL.olympic(),
@@ -4703,7 +4820,7 @@ const MEDAL_LOOK={ // 縁・中・刻む数字の色（円形。色で見分け�
   1:{r0:"#E6ECF3",r1:"#27313E",d0:"#B4BFCD",d1:"#4E5A6C",n:"#10161E",k:6,a:0.85} };
 function medalSVG(v, sz=16, pos=null, crop=false){ const m=MEDALS[v]; if(!m) return "";   // crop=true: リボンの上を切って低くする（メダルは同じ大きさ。スコアカードの小さなマス用）
   const L=MEDAL_LOOK[v];
-  const g = v===5 ? `<defs><linearGradient id="gmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FDFF"/><stop offset="1" stop-color="#B8EAFB"/></linearGradient><linearGradient id="gmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E6FA"/><stop offset="1" stop-color="#3FB1DE"/></linearGradient><linearGradient id="gmC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FD0F0"/><stop offset="1" stop-color="#1E8DC0"/></linearGradient></defs><g transform="translate(0 5)"><path d="M13 2h10l3 8H10z" fill="url(#gmA)"/><path d="M9 2h4l-3 8H2z" fill="#9BE3F8"/><path d="M23 2h4l7 8h-8z" fill="#5CC3E8"/><path d="M2 10h8l8 20z" fill="#3AA5D2"/><path d="M10 10h16l-8 20z" fill="url(#gmB)"/><path d="M26 10h8L18 30z" fill="url(#gmC)"/><path d="M9 2h18l7 8-16 20L2 10z" fill="none" stroke="${m.d}" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 10h32M10 10l8 20 8-20M13 2l-3 8M23 2l3 8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/><path d="M11 4.500l2.500-.6" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/><circle cx="8.200" cy="7.200" r="1" fill="#fff"/><text x="18" y="21.400" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="13.5" fill="#0B4F6C" stroke="#fff" stroke-width="1.200" paint-order="stroke">5</text></g>`
+  const g = v===5 ? `<defs><linearGradient id="gmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FDFF"/><stop offset="1" stop-color="#B8EAFB"/></linearGradient><linearGradient id="gmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E6FA"/><stop offset="1" stop-color="#3FB1DE"/></linearGradient><linearGradient id="gmC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FD0F0"/><stop offset="1" stop-color="#1E8DC0"/></linearGradient></defs><g transform="translate(0 5)"><path d="M13 2h10l3 8H10z" fill="url(#gmA)"/><path d="M9 2h4l-3 8H2z" fill="#9BE3F8"/><path d="M23 2h4l7 8h-8z" fill="#5CC3E8"/><path d="M2 10h8l8 20z" fill="#3AA5D2"/><path d="M10 10h16l-8 20z" fill="url(#gmB)"/><path d="M26 10h8L18 30z" fill="url(#gmC)"/><path d="M9 2h18l7 8-16 20L2 10z" fill="none" stroke="${m.d}" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 10h32M10 10l8 20 8-20M13 2l-3 8M23 2l3 8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/><path d="M11 4.500l2.500-.6" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/><circle cx="8.200" cy="7.200" r="1" fill="#fff"/><text x="18" y="21.400" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13.5" fill="#0B4F6C" stroke="#fff" stroke-width="1.200" paint-order="stroke">5</text></g>`
     : `<defs><linearGradient id="mr${v}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${L.r0}"/><stop offset=".55" stop-color="${L.d1}"/><stop offset="1" stop-color="${L.r1}"/></linearGradient>
       <radialGradient id="md${v}" cx="34%" cy="26%" r="90%"><stop offset="0" stop-color="${L.d0}"/><stop offset="1" stop-color="${L.d1}"/></radialGradient></defs>
       <path d="M21 0h8.5L22.2 18h-8.5z" fill="#1F3A68"/><path d="M15 0H6.5l7.3 18h8.5z" fill="#3B6FC4"/><path d="M15 0h2.2l7.2 18h-2.2z" fill="#fff" fill-opacity=".25"/>
@@ -4711,8 +4828,8 @@ function medalSVG(v, sz=16, pos=null, crop=false){ const m=MEDALS[v]; if(!m) ret
       <circle cx="18" cy="28" r="11.6" fill="url(#mr${v})" stroke="${L.r1}" stroke-width="1"/>
       <circle cx="18" cy="28" r="9.2" fill="url(#md${v})" stroke="${L.r1}" stroke-width=".9"/>
       <circle cx="18" cy="28" r="7.8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".7"/>
-      <text x="18" y="33" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="13.5" fill="#fff" fill-opacity=".7" transform="translate(.4 .5)">${v}</text>
-      <text x="18" y="33" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="13.5" fill="${L.n}">${v}</text>
+      <text x="18" y="33" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13.5" fill="#fff" fill-opacity=".7" transform="translate(.4 .5)">${v}</text>
+      <text x="18" y="33" text-anchor="middle" font-family="Noto Sans JP,sans-serif" font-weight="700" font-size="13.5" fill="${L.n}">${v}</text>
       <path d="M9.6 24a9.6 9.6 0 0 1 6.6-4.4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round"/>`;
   const vb = crop ? (v===5?"0 6 36 30":"0 11 36 30") : "0 0 36 41", vh = crop ? 30 : 41;   // 円の縁（線の太さ）が下にはみ出して欠けていたので、下に余白を足した
   return pos ? `<svg x="${pos.x}" y="${pos.y}" width="${sz}" height="${(sz*vh/36).toFixed(1)}" viewBox="${vb}">${g}</svg>` : `<svg class="medal" viewBox="${vb}" width="${sz}" height="${(sz*vh/36).toFixed(1)}" aria-hidden="true">${g}</svg>`; }
@@ -4968,7 +5085,7 @@ document.addEventListener("click", async ev => {
     case "hole": mark_entered(); state.slide = +b.dataset.i>state.hole?"l":"r"; state.hole=+b.dataset.i; saveDraft(); render(); break;
      case "open-card": state.sheet="card"; render(); break;
     case "mark-q": { const hh=state.hole, i=+b.dataset.i; d.marks=d.marks||{}; d.marks[hh]=toggleMark(d.marks[hh], i, d.game==="snake"); if(!d.marks[hh].length) delete d.marks[hh]; saveDraft(); render(); break; }
-    case "cd-mark": { const cd=state.cdraft; if(!cd) break; const hh=cdHole(cd), i=+b.dataset.i; cd.marks=cd.marks||{}; cd.marks[hh]=toggleMark(cd.marks[hh], i, cd.game==="snake"); if(!cd.marks[hh].length) delete cd.marks[hh]; saveCDraft(); render(); break; }
+    case "cd-mark": { const cd=state.cdraft; if(!cd) break; const hh=cdHole(cd), i=+b.dataset.i; if(cd.snAuto) delete cd.snAuto[hh]; cd.marks=cd.marks||{}; cd.marks[hh]=toggleMark(cd.marks[hh], i, cd.game==="snake"); if(!cd.marks[hh].length) delete cd.marks[hh]; saveCDraft(); render(); break; }
     case "pin-q": { const hh=state.hole, i=+b.dataset.i; d.pins=d.pins||{}; if(d.pins[hh]===i) delete d.pins[hh]; else d.pins[hh]=i; saveDraft(); render(); break; }
     case "prev": mark_entered(); state.slide="r"; state.hole--; saveDraft(); render(); break;
     case "next": mark_entered(); state.slide="l"; state.hole++; saveDraft(); render(); window.scrollTo({top:0}); break;
