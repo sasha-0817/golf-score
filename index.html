@@ -216,7 +216,7 @@ select.ph{color:var(--muted)}
 <script>/* 確認用（preview）は、ホーム画面に追加したときの名前を「preview」にして、本番と見分ける */
 if(/^preview\./.test(location.hostname)){ document.title="preview"; var _m=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(_m) _m.setAttribute("content","preview"); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -230,8 +230,8 @@ if(/^preview\./.test(location.hostname)){ document.title="preview"; var _m=docum
   --rec-bg:#EEF2F0; --rec-surface:#FFFFFF; --rec-raise:#EEF3F0; --rec-line:#DDE5E1; --rec-fg:#0B1310; --rec-muted:#6E7C75;
   --rec-sel:#0B1310; --rec-sel-ink:#FFFFFF; --rec-turf:#0E9F62; --rec-turf-hi:#2FD58C; --rec-under:#E5484D; --rec-over:#3E63DD; --rec-warn:#F08C1A; --rec-fade:rgba(238,242,240,0);
   --glow:rgba(14,159,98,.18); --shadow:0 1px 2px rgba(11,19,16,.04),0 8px 24px rgba(11,19,16,.06);
-  --f-body:"Zen Kaku Gothic New",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
-  --f-num:"Barlow Condensed","Zen Kaku Gothic New",system-ui,sans-serif;
+  --f-body:"Noto Sans JP",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:"Barlow Condensed","Noto Sans JP",system-ui,sans-serif;
 }
 
 *{box-sizing:border-box}
@@ -459,7 +459,7 @@ input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);bo
 
 
 /* v6 */
-.mk3{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;font-weight:700}
+.mk3{font-family:var(--f-num);line-height:1;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;font-weight:700}
 .m-birdie{border:2px solid var(--q-birdie);border-radius:50%;color:var(--q-birdie)}
 .m-eagle{border:2px solid var(--q-eagle);border-radius:50%;color:var(--q-eagle);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--q-eagle)}
 .m-par{color:var(--fg)}
@@ -1852,7 +1852,6 @@ body[data-tab=stats] #main .heat .ht span{font-size:16px}
 .gauge .gv{height:96px;font-size:28px}.gauge .gv small{font-size:14px}
 body[data-tab=stats] #main .gauge .gl{font-size:16px}
 body[data-tab=stats] #main .gauge .gs{font-size:14px}
-:root{--dh0:hsl(356 80% 95%);--dh1:hsl(356 68% 77%);--dh2:hsl(356 56% 57%);--dht:#fff}   /* 方向のマスの赤（色相356°固定。薄い側もオレンジに寄らない） */
 .heat{max-width:250px;gap:6px}
 .heat .ht{min-height:64px;border-radius:11px}
 .heat .ht span{font-size:14px}
@@ -2436,6 +2435,98 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .sheet.mates-sheet{max-height:100%;min-height:0;overflow-y:auto}
 .mates-sheet>*{flex-shrink:0}
 .mates-sheet>.mt-chips.box{flex:1 1 auto;min-height:0;max-height:142px}
+.sheet.ocr-sheet{overflow-y:auto;max-height:90dvh}
+.ocr-modes{display:flex;gap:4px}
+.ocr-sheet .ocr-modes button{flex:1;font-size:14px;min-height:40px;padding:4px;white-space:nowrap}
+.ocr-modes button[aria-pressed=true]{background:#e5f4eb;color:#085936;border-color:#129461}
+/* 12-83 分析の最新スコア・入力・履歴。ティーショットの方向図の色は維持 */
+.recent .rd small,.recent .rd b i{font-size:13px}
+.recent .rr:first-child{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.recent .rr:first-child:not(:last-child){padding-bottom:11px}
+.recent .rr:first-child .rd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.recent .rd small span{display:block;color:#087352;margin-top:4px}
+.recent .rr:first-child b{font-size:41px!important;letter-spacing:-.04em}
+.recent .rr:first-child b i{letter-spacing:0;font-size:16px;margin-left:6px}
+.recent .rr:first-child .rh{margin-left:70px}
+.recent .delta{margin-left:auto;font-size:13px;padding:6px 8px;border-radius:18px;color:#42594f;background:#eff3f1;font-weight:700}
+.recent .delta.good{background:#e5f5eb;color:#086743}
+.mk-legend{font-size:12px;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.mk-legend span{gap:2px}
+.on-switch{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:13px;color:var(--muted)}
+body[data-tab=stats] #main .on-switch button{padding:6px 12px;min-height:36px;font-size:13px;border:1px solid var(--line);color:#254b3d;background:white;border-radius:10px;font-weight:700;cursor:pointer}
+.on-legend.dashed span:last-child i{background:repeating-linear-gradient(to right,#168256 0 5px,transparent 5px 8px)!important}
+@media(max-width:370px){
+ .recent .rr:first-child .rd{gap:6px}
+ .recent .delta{padding:4px 5px}
+ .recent .rr:first-child b{font-size:36px!important}
+ .cd .cdt th.nm:not(.long){font-size:14px!important}
+}
+.rec2 .hc2{background:#115b42;box-shadow:none}
+.hc2:before,.hc2:after,.hc2 .confetti{display:none!important}
+.frow .fc:is([data-k=s],[data-k=p]):not(.un){color:#102c21;background:#f3f7f5;border:1.5px solid #bdd0c6;box-shadow:none}
+.frow .fc[data-k=s]:not(.un){background:#eaf5ee;border-color:#86b39c}
+.frow .fc.un{background:#fff;border-color:#abbcb4}
+.rcard button[aria-expanded=false] .strip i{height:4px;opacity:.68}
+.rcard button[aria-expanded=false] .strip i.q-par{background:#99b0a7}
+.rcard .strip{min-height:8px;align-items:center}
+.rcard .sc-tot small{font-size:14px}
+.frow .mn span,.rec-who b,.cdt th.nm,.cname{font-family:var(--f-body)!important;font-weight:700}
+.cdt th.nm:not(.long),.frow .mn span:not(.long){font-size:16px!important}
+.cdt th.nm.long,.frow .mn span.long{font-size:14px!important}
+.cdt td.sel button{background:#edf8f2;box-shadow:inset 0 0 0 2px #127749;border-radius:4px}
+.cdt tbody td,.cdt thead th{border-color:#e2e8e4}
+.cdt .m-bogey{width:24px;height:24px}
+.rec2 .badge.b-bogey{color:#4d2600;background:#ffc47d}
+.rec2 .badge.b-par{color:#102f49;background:#a5d4ff}
+.rec2 .badge.b-double{background:#ae303a}
+#main .rec2 .hc2 .par span{font-size:13px}
+#main .hc2 .yd{font-size:14px}
+.cdt .mk3,.cd-keys button{font-variant-numeric:tabular-nums}
+.cdt .m-bogey{font-size:12px!important;padding-top:4px!important}
+.pv .mk3.m-bogey{font-size:14px!important;padding-top:5px!important}
+.rec2.multi .pv .mk3.m-bogey{font-size:12px!important;padding-top:4px!important}
+.rec2 .hc2 .live b{font-size:clamp(23px,7.6vw,32px)}
+.rec2 .hc2 .live b small{font-size:16px}
+.rec2 .hc2 .hno{font-size:40px}
+.rec2 .hc2 .par{font-size:24px}
+@media(max-width:370px){.rec2 .hc2{padding:8px;gap:6px}.rec2 .hc2 .hno{font-size:32px}}
+@media(max-height:700px){.rec2.multi .hc2{padding:4px 12px}.rec2.multi .hc2 .hno{font-size:32px}}
+/* 12-84 入力欄の淡い配色 */
+.rec2 .rowb .fc.fb{background:#fff;border-color:#d7e1dc;color:#60716a}
+.rec2 .rowb .fc.fb.set{background:#f1f4f3;border-color:#d9e2dd;color:#14271f}
+.rec2 .rowb .fc.fb.set:is(.ob,.pn){background:#ffedec;border-color:#edb9b6;color:#a43136}
+.rec2 .rowb .fc.fb.set.bk{background:#fcf2df;border-color:#e6cfa6;color:#75531f}
+.rec2 .rec-bar .go{font-weight:600!important;letter-spacing:.025em}
+body[data-tab=stats] #main .sec em{display:none}
+body[data-tab=stats] #main .sec span{font-weight:700}
+body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;width:3px;background:#17885c;align-self:center}
+.placeName{font-size:14px;line-height:1.4;color:#385c4c;display:flex;gap:8px;align-items:center;margin-bottom:8px;font-weight:700}
+.placeName span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.placeName i{font:650 12px system-ui;padding:1px 7px;border-radius:6px;background:#edf4f0}
+.medalBest{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:100px;background:#fff3ce;color:#785109;font-weight:700;font-size:13px;padding:3px 7px}
+.medalBest svg{width:16px;height:16px}
+.rec2 .hc2 .badge:is(.b-birdie,.hio){background:#ffdf92;color:#453006}
+.rec2 .hc2 .badge:is(.b-birdie,.hio) i{background:#a3700a}
+.sparkBox{position:absolute;pointer-events:none;inset:0;overflow:hidden}
+.sparkBox span{position:absolute;color:#ffdf88;opacity:0;animation:starGlow 1.65s ease-out both;line-height:1}
+@keyframes starGlow{0%{opacity:0;transform:translateY(9px) scale(.3)}24%,53%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-13px) scale(.6)}}
+@media(prefers-reduced-motion:reduce){.sparkBox span{animation:none;opacity:.9}}
+.placeName i,.medalBest{flex:none}
+.rcard .course-line{display:flex;align-items:center;gap:5px}
+.rec2 .hc2 .sparkBox{z-index:2}
+/* 幅の狭いカードでは記号をセル内に収める。 */
+.rc-sc table.half .mk3,.lc-t .mk3{max-width:calc(100% - 2px);height:auto!important;aspect-ratio:1;vertical-align:middle}
+.rc-sc table.half .mk3:is(.m-hio,.m-eagle),.lc-t .mk3:is(.m-hio,.m-eagle){max-width:calc(100% - 6px)}
+.cdt .mk3.m-triple{font-size:12px!important}
+@media(max-width:390px){
+  .cd .cdt th.nm.four{font-size:14px!important}
+}
+@media(max-width:355px){
+  .cd .cdt th.nm.four{font-size:13px!important;letter-spacing:-.065em}
+  .paper .rc-sc table.half col.lab,.paper .rc-sc table.half col.sum{width:30px}
+  .rc-sc table.half .mk3.m-triple,.lc-t .mk3.m-triple{font-size:10px!important}
+  .rc-sc table.half .mk3.m-bogey,.lc-t .mk3.m-bogey{font-size:10px!important}
+}
 </style>
 
 </head>
@@ -2461,6 +2552,26 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {
+  // 名前やコースの更新で一部だけ保存されたら、書き込み済みの項目を元に戻す。
+  setTogether(values){
+    const written=[];
+    try{
+      for(const [key,value] of Object.entries(values)){
+        const before=localStorage.getItem(key);
+        localStorage.setItem(key,JSON.stringify(value));
+        written.push([key,before]);
+      }
+      return true;
+    }catch(e){
+      for(const [key,before] of written.reverse()){
+        try{
+          if(before===null) localStorage.removeItem(key);
+          else localStorage.setItem(key,before);
+        }catch(err){ toast("保存状態を確認できません。端末の空きを確かめてください"); }
+      }
+      return false;
+    }
+  },
   get(k, d){ try{ const v = localStorage.getItem(k); if(!v) return d; const x = JSON.parse(v);
     // 壊れた値・型の違う値（null や配列のはずがオブジェクト等）は初期値に戻す
     if(x==null || (Array.isArray(d) && !Array.isArray(x)) || (d && typeof d==="object" && !Array.isArray(d) && (typeof x!=="object" || Array.isArray(x)))) return d;
@@ -2561,19 +2672,22 @@ const state = {
   skinCarry: LS.get("sc.skinCarry", false)===true, // 同点のコインを次のホールへ持ち越すか（ルールのポップアップで選ぶ。初期はしない）
   hole: 0, // 下書きがあれば下で復元
   fPlayer: LS.get("sc.fPlayer", LS.get("sc.player","") || "all"), fCourse:"all", fRange:"all",
-  courseEdit: null,
+  courseEdit: null, greenCourse:null, greenIndex:0,
   confirm: null,
   demo: false
 };
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-74-1000";
+const BUILD = "2026-12-87-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
     const txt = await res.text();
     const m = txt.match(/const BUILD = "([^"]+)"/);
+    // 通信中に入力を始めることもあるので、再読み込みの直前に判定する。
+    if(state.courseEdit || state.matesOpen || state.memoId || state.saving || document.activeElement?.matches("input, textarea")) return;
+    if(state.sp!=null && state.sp!==LS.get("sc.player","")) return;
     if(m && m[1] !== BUILD) location.replace(location.pathname + "?v=" + m[1]);
   }catch(e){}
 }
@@ -2668,16 +2782,64 @@ async function api(action, payload){
 function cache(){ const a=LS.set("sc.courses", state.courses), b=LS.set("sc.rounds", state.rounds); return a&&b; }   // 端末に入れられたか（入れられなかったら false）
 const LOCAL_FAIL = () => { const e=new Error("local"); e.local=true; return e; };
 const store = {
-  async saveCourse(c){ upsert(state.courses,c); const ok=cache(); if(hasBackend){ pendingCourses=pendingCourses.filter(x=>x.id!==c.id).concat([c]); LS.set("sc.pendingCourses",pendingCourses); backup(); } if(!ok) throw LOCAL_FAIL(); render(); },
-  async saveRound(r){
-    r.updatedAt=Date.now(); upsert(state.rounds,r); const ok=cache();
-    if(hasBackend){ pending=pending.filter(p=>p.id!==r.id).concat([r]); LS.set("sc.pending",pending); pendingDel=pendingDel.filter(x=>x!==r.id); LS.set("sc.pendingDel",pendingDel); backup(); }
-    if(!ok) throw LOCAL_FAIL();   // 端末に入れられなかった: 保存できたことにしない（下書きは残す。サーバーには送る）
-    render();
+  saveCourse(c,presetId){
+    const courses=state.courses.slice();
+    upsert(courses,c);
+    const favorites=favs().filter(id=>id!==presetId);
+    if(!favorites.includes(c.id)) favorites.push(c.id);
+    const queued=pendingCourses.filter(x=>x.id!==c.id).concat(c);
+    const changes={"sc.courses":courses,"sc.favs":favorites};
+    if(hasBackend) changes["sc.pendingCourses"]=queued;
+    if(!LS.setTogether(changes)) throw LOCAL_FAIL();
+    state.courses=courses;
+    if(hasBackend){ pendingCourses=queued; backup(); }
   },
-  async delRound(id){ state.rounds=state.rounds.filter(r=>r.id!==id); pending=pending.filter(p=>p.id!==id); LS.set("sc.pending",pending);
-    if(hasBackend){ pendingDel=pendingDel.filter(x=>x!==id).concat([id]); LS.set("sc.pendingDel",pendingDel); backup(); }
-    cache(); render(); }
+  saveRound(r){ return store.saveRounds([r]); },
+  async saveRounds(group,{requireLocal=false}={}){
+    // 同じ組は端末にまとめて書く。容量不足で先頭の人だけ履歴に残るのを防ぐ。
+    const rounds=state.rounds.slice(), now=Date.now();
+    for(const r of group){
+      r.updatedAt=now;
+      upsert(rounds,r);
+    }
+    const ok=LS.set("sc.rounds",rounds);
+    // メモと練習設定は、端末で確定していない変更をバックアップに反映しない。
+    if(!ok && requireLocal) throw LOCAL_FAIL();
+    if(ok) state.rounds=rounds;
+    if(hasBackend){
+      const ids=new Set(group.map(r=>r.id));
+      pending=pending.filter(p=>!ids.has(p.id)).concat(group);
+      LS.set("sc.pending",pending);
+      pendingDel=pendingDel.filter(id=>!ids.has(id));
+      LS.set("sc.pendingDel",pendingDel);
+      backup();
+    }
+    if(!ok) throw LOCAL_FAIL();   // 下書きを残し、サーバーへの送信は今まで通り試す
+  },
+  delRound(id){
+    const remaining=state.rounds.filter(r=>r.id!==id);
+    const unsent=pending.filter(r=>r.id!==id);
+    const deletions=pendingDel.filter(x=>x!==id).concat(id);
+    // 端末での削除と送信待ちの保存が両方済んでから、サーバーに送る。
+    if(!LS.set("sc.rounds",remaining)) return false;
+    if(hasBackend){
+      const changed=unsent.length!==pending.length;
+      if(changed && !LS.set("sc.pending",unsent)){
+        LS.set("sc.rounds",state.rounds);
+        return false;
+      }
+      if(!LS.set("sc.pendingDel",deletions)){
+        if(changed) LS.set("sc.pending",pending);
+        LS.set("sc.rounds",state.rounds);
+        return false;
+      }
+      pending=unsent;
+      pendingDel=deletions;
+    }
+    state.rounds=remaining;
+    backup();
+    return true;
+  }
 };
 /* OB・1ペナは1ホールに何回でも記録でき、1回ごとに使ったクラブを持つ（h.obC / h.penC、クラブ未選択は null）。
    古い記録（ob:true だけ）は1回として扱う。シートの列を増やさないよう、送るときは club 列に「7I|OB:5I,7I|P:9I」の形でまとめる */
@@ -2754,7 +2916,8 @@ window.addEventListener("offline", ()=>{ if(pendN()){ state.bkFail=true; paintSy
 /* 同じ端末のほかの画面（シンプル版など）が記録を足したら、こちらも読み直す */
 window.addEventListener("storage", ev=>{ if(!["sc.rounds","sc.courses","sc.pending","sc.pendingCourses"].includes(ev.key)) return;
   state.rounds=LS.get("sc.rounds", state.rounds); state.courses=LS.get("sc.courses", state.courses); pending=LS.get("sc.pending", []); pendingCourses=LS.get("sc.pendingCourses", []);
-  if(!document.body.classList.contains("recording")) render(); backup(); });
+  if(!state.memoId && !document.body.classList.contains("recording")) render();
+  backup(); });
 /* 右上の札: ふだんは出さない。送れていない記録があるときだけ出す */
 function paintSync(){ const s=$("#sync"); if(!s) return; const show = hasBackend && pendN()>0 && !!state.bkFail;
   s.hidden=!show; s.textContent = show ? "バックアップ待ち" : ""; const l=$("#bk-line"); if(l) l.textContent=backupLine().replace("最後にバックアップした日時: ","最後のバックアップ "); }
@@ -2796,17 +2959,76 @@ async function fileSave(){
 }
 /* 読み込む前に、何が入るかを数える。同じラウンドは新しい方（updatedAt）を残す。端末にあるものは消さない */
 function planImport(rounds, courses){
-  const L=Object.fromEntries(state.rounds.map(r=>[r.id,r])), seen={};
-  const rs=(Array.isArray(rounds)?rounds:[]).filter(okRound).map(tidyRound).map(decRound).filter(r=>!seen[r.id] && (seen[r.id]=1));
-  const add=rs.filter(r=>!L[r.id]), upd=rs.filter(r=>L[r.id] && (r.updatedAt||0)>(L[r.id].updatedAt||0));
-  const cs=(Array.isArray(courses)?courses:[]).filter(okCourse).map(tidyCourse).filter(c=>!state.courses.some(x=>x.id===c.id));
-  return { total:rs.length, add, upd, courses:cs };
+  const local=new Map(state.rounds.map(r=>[r.id,r]));
+  const latest=new Map();
+  for(const raw of Array.isArray(rounds)?rounds:[]){
+    if(!okRound(raw)) continue;
+    const r=decRound(tidyRound(raw)), old=latest.get(r.id);
+    if(!old || r.updatedAt>old.updatedAt) latest.set(r.id,r);
+  }
+  const add=[], upd=[];
+  for(const r of latest.values()){
+    const current=local.get(r.id);
+    if(!current) add.push(r);
+    else if(r.updatedAt>(current.updatedAt||0)) upd.push(r);
+  }
+  const known=new Set(state.courses.map(c=>c.id)), cs=[];
+  for(const c of Array.isArray(courses)?courses:[]){
+    if(!okCourse(c) || known.has(c.id)) continue;
+    known.add(c.id);
+    cs.push(tidyCourse(c));
+  }
+  return {total:latest.size,add,upd,courses:cs};
 }
-function applyImport(plan, toServer){
-  [...plan.add, ...plan.upd].forEach(r=>upsert(state.rounds, r)); plan.courses.forEach(c=>upsert(state.courses, c)); cache();
-  { const back=new Set([...plan.add,...plan.upd].map(r=>r.id)); if(pendingDel.some(id=>back.has(id))){ pendingDel=pendingDel.filter(id=>!back.has(id)); LS.set("sc.pendingDel",pendingDel); } }   // 戻した記録を、送り待ちの「削除」で消さない
-  if(toServer && hasBackend){ [...plan.add, ...plan.upd].forEach(r=>{ pending=pending.filter(p=>p.id!==r.id).concat([r]); }); LS.set("sc.pending",pending);
-    plan.courses.forEach(c=>{ pendingCourses=pendingCourses.filter(x=>x.id!==c.id).concat([c]); }); LS.set("sc.pendingCourses",pendingCourses); backup(); }
+function importSettings(a){
+  const settings={}, x=a.extra||{};
+  const name=a.kind==="restore" ? a.name.trim() : x.player;
+  if(!LS.get("sc.player","") && typeof name==="string" && name) settings["sc.player"]=name.slice(0,20);
+  if(!LS.get("sc.clubs",null) && Array.isArray(x.clubs)){
+    const list=x.clubs.filter(c=>typeof c==="string").map(c=>c.slice(0,6)).filter(Boolean);
+    settings["sc.clubs"]=sortClubs(list).slice(0,13);
+  }
+  if(a.kind==="file"){
+    const ids=Array.isArray(x.favs) ? x.favs.filter(id=>typeof id==="string") : [];
+    // 旧ファイルでラウンドがない場合も、登録コースを選べるようにする。
+    if(!a.plan.total) ids.push(...a.plan.courses.map(c=>c.id));
+    if(ids.length) settings["sc.favs"]=[...new Set([...favs(),...ids])];
+  }
+  if(x.lastClubs && typeof x.lastClubs==="object" && !Array.isArray(x.lastClubs)){
+    settings["sc.lastClubs"]={...x.lastClubs,...LS.get("sc.lastClubs",{})};
+  }
+  return settings;
+}
+function applyImport(plan,toServer,settings={}){
+  const incoming=[...plan.add,...plan.upd];
+  const rounds=state.rounds.slice(), courses=state.courses.slice();
+  incoming.forEach(r=>upsert(rounds,r));
+  plan.courses.forEach(c=>upsert(courses,c));
+  const changes={...settings};
+  if(plan.courses.length) changes["sc.courses"]=courses;
+  if(incoming.length) changes["sc.rounds"]=rounds;
+
+  // 復元した記録を古い送信待ちの内容で上書き・削除しない。
+  const ids=new Set(incoming.map(r=>r.id));
+  const deletions=pendingDel.filter(id=>!ids.has(id));
+  const queued=pending.filter(r=>!ids.has(r.id));
+  if(toServer && hasBackend) queued.push(...incoming);
+  if(deletions.length!==pendingDel.length) changes["sc.pendingDel"]=deletions;
+  if(incoming.length && hasBackend) changes["sc.pending"]=queued;
+  let queuedCourses=pendingCourses;
+  if(toServer && hasBackend && plan.courses.length){
+    const courseIds=new Set(plan.courses.map(c=>c.id));
+    queuedCourses=pendingCourses.filter(c=>!courseIds.has(c.id)).concat(plan.courses);
+    changes["sc.pendingCourses"]=queuedCourses;
+  }
+  if(!LS.setTogether(changes)) return false;
+  state.rounds=rounds;
+  state.courses=courses;
+  pendingDel=deletions;
+  pending=queued;
+  pendingCourses=queuedCourses;
+  if(toServer && hasBackend) backup();
+  return true;
 }
 async function fileRead(file){
   try{
@@ -2831,14 +3053,21 @@ async function restoreFind(){
 function dataOk(){
   const a=state.dataAsk; if(!a || !a.plan) return;
   const n=a.plan.add.length+a.plan.upd.length;
-  applyImport(a.plan, a.kind==="file");
-  if(a.kind==="file" && a.extra){ const x=a.extra;
-    if(!LS.get("sc.player","") && typeof x.player==="string" && x.player) LS.set("sc.player", x.player.slice(0,20));
-    if(!LS.get("sc.clubs",null) && Array.isArray(x.clubs)) setClubs(x.clubs.filter(c=>typeof c==="string").map(c=>c.slice(0,6)));
-    if(Array.isArray(x.favs)) LS.set("sc.favs", [...new Set([...favs(), ...x.favs.filter(v=>typeof v==="string")])]);
-    if(x.lastClubs && typeof x.lastClubs==="object" && !Array.isArray(x.lastClubs)) LS.set("sc.lastClubs", {...x.lastClubs, ...LS.get("sc.lastClubs",{})}); }
-  if(a.kind==="restore" && !LS.get("sc.player","")) LS.set("sc.player", a.name.trim());
-  state.dataAsk=null; render(); toast(n?`${n}ラウンドを読み込みました`:"新しく入れる記録はありませんでした");
+  const editing=editingIds();
+  if([...a.plan.add,...a.plan.upd].some(r=>editing.has(r.id))){
+    state.dataAsk=null; render();
+    toast("編集中のラウンドが含まれています。編集を終えてから読み込んでください");
+    return;
+  }
+  if(!applyImport(a.plan,a.kind==="file",importSettings(a))){
+    toast("端末に保存できませんでした。空きを確かめて、もう一度お試しください");
+    return;
+  }
+  const added=[];
+  if(n) added.push(`${n}ラウンド`);
+  if(a.plan.courses.length) added.push(`${a.plan.courses.length}コース`);
+  state.dataAsk=null; render();
+  toast(added.length ? added.join("・")+"を読み込みました" : "新しく入れる記録はありませんでした");
 }
 function dataSheet(){
   const a=state.dataAsk, file=a.kind==="file", title=file?"ファイルから読み込む":"バックアップから戻す";
@@ -2849,7 +3078,7 @@ function dataSheet(){
     ${a.err?`<div class="ds-err">${esc(a.err)}</div>`:""}
     <button class="ds-go" data-act="restore-find" ${a.step==="busy"?"disabled":""}>${a.step==="busy"?"探しています…":"探す"}</button><button data-act="data-cancel">やめる</button>`;
   else { const p=a.plan, n=p.add.length+p.upd.length;
-    body = !p.total ? `<div class="ds-msg">${file?"このファイルには、ラウンドの記録が入っていません。":`「${esc(a.name.trim())}」の記録は、バックアップに見つかりませんでした。名前の文字（ひらがな・漢字など）を確かめてください。`}</div><button data-act="data-cancel">閉じる</button>`
+    body = !p.total && !p.courses.length ? `<div class="ds-msg">${file?"このファイルには、ラウンドの記録が入っていません。":`「${esc(a.name.trim())}」の記録は、バックアップに見つかりませんでした。名前の文字（ひらがな・漢字など）を確かめてください。`}</div><button data-act="data-cancel">閉じる</button>`
       : !n && !p.courses.length ? `<div class="ds-msg">${p.total}ラウンドが見つかりましたが、どれもこの端末に入っています。</div><button data-act="data-cancel">閉じる</button>`
       : `<div class="ds-msg">${file?"ファイルの中に":`「${esc(a.name.trim())}」の記録が`} <b>${p.total}ラウンド</b> 見つかりました。<br>この端末に入れるのは <b>${n}ラウンド</b>${p.courses.length?`・<b>${p.courses.length}コース</b>`:""} です。<br>いまこの端末にある記録は、消えません。</div>
         <button class="ds-go" data-act="data-ok">この端末に入れる</button><button data-act="data-cancel">やめる</button>`; }
@@ -3002,13 +3231,31 @@ function fillStars(){
     return `<i class="${big?"big":""}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"><svg style="animation-delay:${(-Math.random()*2.4).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s" ${star(sz,col,big?.95:(.6+Math.random()*.4).toFixed(2)).slice(5)}</i>`; }).join("");
   if(spots.length){ starCache[key]=box.innerHTML; fillStars.n=0; } else if((fillStars.n=(fillStars.n||0)+1)<6) setTimeout(fillStars,150); // 描く前で場所が測れなかったら少し待ってやり直す
 }
-function paperHalves(r){ return (()=>{ const out=[]; for(let i=0;i<r.holes.length;i+=9){ const ch=r.holes.slice(i,i+9);
-        const two=r.holes.length>9, lab=two?(i===0?"OUT":"IN"):"H", sub=ch.reduce((x,h)=>x+h.strokes,0), subp=ch.reduce((x,h)=>x+h.par,0);
-        out.push(`<table class="half"><colgroup><col class="lab">${ch.map(()=>"<col>").join("")}<col class="sum"></colgroup><tr class="h"><td class="lab">${lab}</td>${ch.map((h,j)=>`<td>${holeNo(r,i+j)}</td>`).join("")}<td class="sum">計</td></tr><tr class="p"><td class="lab">PAR</td>${ch.map(h=>`<td>${h.par}</td>`).join("")}<td class="sum">${subp}</td></tr><tr><td class="lab">打数</td>${ch.map(h=>`<td>${mark(h)}</td>`).join("")}<td class="sum"><b>${sub}</b></td></tr></table>`); } return out.join(""); })(); }
+// 途中終了で抜けたホールがあっても、OUTとINは元のホール番号で分ける。
+function scoreSections(r){
+  const indexes=r.holes.map((_,i)=>i);
+  if(indexes.length<=9) return [{lab:"H",idx:indexes}];
+  return [
+    {lab:"OUT",idx:indexes.filter(i=>holeNo(r,i)<=9)},
+    {lab:"IN",idx:indexes.filter(i=>holeNo(r,i)>9)}
+  ].filter(section=>section.idx.length);
+}
+function paperHalves(r){
+  return scoreSections(r).map(({lab,idx})=>{
+    const ch=idx.map(i=>r.holes[i]);
+    const sub=sum(ch,h=>h.strokes), subp=sum(ch,h=>h.par);
+    return `<table class="half"><colgroup><col class="lab">${ch.map(()=>"<col>").join("")}<col class="sum"></colgroup><tr class="h"><td class="lab">${lab}</td>${ch.map((h,j)=>`<td>${holeNo(r,idx[j])}</td>`).join("")}<td class="sum">計</td></tr><tr class="p"><td class="lab">PAR</td>${ch.map(h=>`<td>${h.par}</td>`).join("")}<td class="sum">${subp}</td></tr><tr><td class="lab">打数</td>${ch.map(h=>`<td>${mark(h)}</td>`).join("")}<td class="sum"><b>${sub}</b></td></tr></table>`;
+  }).join("");
+}
+// 分析と同じく、練習と途中終了は自己ベストの比較から外す。
+function bestCandidates(r){
+  if(r.practice || r.nos) return [];
+  return state.rounds.filter(x=>x.player===r.player && x.courseId===r.courseId && x.id!==r.id && !x.practice && !x.nos);
+}
 function resultOverlay(r){
   const t=roundTotals(r); const s=computeStats([r]);
-  const others = state.rounds.filter(x=>x.player===r.player && x.courseId===r.courseId && x.id!==r.id && !x.practice);
-  const flag = !r.practice && others.length && t.diff < Math.min(...others.map(x=>roundTotals(x).diff)) ? "COURSE BEST!" : "";
+  const others = bestCandidates(r);
+  const flag = others.length && t.diff < Math.min(...others.map(x=>roundTotals(x).diff)) ? "COURSE BEST!" : "";
   const n = k => s.dist[k];
   const [y,m,d] = r.date.split("-");
   const best = flag==="COURSE BEST!";
@@ -3048,9 +3295,9 @@ function groupCard(g){
   const rk=k=>`<i class="rc-rk ${rank(k)===1?"win":""}">${rank(k)}</i>`;
   /* 2人以上は縦の表（ホールが縦・人が横）。順位・名前・合計は人の見出しに入れる */
   const rows=[];
-  for(let i=0;i<N;i+=9){ const idx=Array.from({length:Math.min(9,N-i)},(_,j)=>i+j);
+  for(const {lab,idx} of scoreSections(r0)){
     idx.forEach(h=>rows.push(`<tr><td class="v1h ${hid(h)}">${holeNo(r0,h)}</td><td class="v1p">${r0.holes[h].par}</td>${order.map(k=>`<td>${mark(g[k].holes[h])}</td>`).join("")}</tr>`));
-    if(N>9) rows.push(`<tr class="v1s"><td class="v1h">${i?"IN":"OUT"}</td><td class="v1p">${sum(idx,h=>r0.holes[h].par)}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`); }
+    if(N>9) rows.push(`<tr class="v1s"><td class="v1h">${lab}</td><td class="v1p">${sum(idx,h=>r0.holes[h].par)}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`); }
   const table=`<table class="v1"><colgroup><col class="ch"><col class="cp">${order.map(()=>"<col>").join("")}</colgroup>
       <tr class="v1head"><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<span class="v1n">${esc(dupLabel(nm,k))}</span><b>${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
       ${rows.join("")}
@@ -3088,10 +3335,19 @@ function jpDate(v){ const [y,m,d]=String(v).split("-").map(Number); if(!y||!m||!
 /* 日付のカレンダー（iPhone の標準のカレンダーは色や形を変えられないので、アプリの見た目で作る） */
 /* 名前を変えたとき: この端末の、前の名前の記録を新しい名前にする（サーバーのバックアップにも送り直す） */
 function renamePlayer(from, to){
-  const now=Date.now(); state.rounds.forEach(r=>{ if(r.player===from){ r.player=to; r.updatedAt=now; if(hasBackend) pending=pending.filter(x=>x.id!==r.id).concat([r]); } });
-  cache(); if(hasBackend){ LS.set("sc.pending",pending); backup(); }
-  const m=LS.get("sc.lastClubs",{}), o={}; Object.keys(m).forEach(k=>{ const i=k.indexOf("|"); o[k.slice(0,i)===from ? to+k.slice(i) : k]=m[k]; }); LS.set("sc.lastClubs",o);
-  LS.set("sc.player",to);
+  const now=Date.now();
+  const changed=state.rounds.filter(r=>r.player===from).map(r=>({...r,player:to,updatedAt:now}));
+  const byId=new Map(changed.map(r=>[r.id,r]));
+  const rounds=state.rounds.map(r=>byId.get(r.id)||r);
+  const queued=pending.filter(r=>!byId.has(r.id)).concat(changed);
+  const clubs=Object.entries(LS.get("sc.lastClubs",{})).map(([key,value])=>
+    [key.startsWith(from+"|") ? to+key.slice(from.length) : key,value]);
+  const changes={"sc.rounds":rounds,"sc.lastClubs":Object.fromEntries(clubs),"sc.player":to};
+  if(hasBackend) changes["sc.pending"]=queued;
+  if(!LS.setTogether(changes)) return false;
+  state.rounds=rounds;
+  if(hasBackend){ pending=queued; backup(); }
+  return true;
 }
 function renameSheet(){ const a=state.renameAsk;
   return `<div class="sheet-back" data-act="rename-no"><div class="sheet rename-sheet" data-stop="1"><p>名前を「${esc(a.from)}」から「${esc(a.to)}」に変えますか？</p><div class="rn-msg">これまでの記録（${a.n}回）も「${esc(a.to)}」になります。</div>
@@ -3107,6 +3363,19 @@ function calSheet(){
     <div class="cal-w">${["日","月","火","水","木","金","土"].map((w,i)=>`<span class="${i===0?"su":i===6?"sa":""}">${w}</span>`).join("")}</div>
     <div class="cal-g">${cells.map(d=>{ if(!d) return "<i></i>"; const v=`${y}-${pad(m)}-${pad(d)}`; return `<button class="cal-d ${v===cur?"on":""} ${v===t?"today":""}" data-act="cal-pick" data-v="${v}" aria-label="${m}月${d}日" aria-pressed="${v===cur}">${d}</button>`; }).join("")}</div>
     <div class="cal-f"><button data-act="cal-today">今日</button><button data-act="cal-close">閉じる</button></div></div></div>`;
+}
+function refreshMateSelection(){
+  const names=matesList().map(x=>x.trim()).filter(Boolean);
+  document.querySelectorAll("#mt-box .mt-chip").forEach(button=>{
+    const on=names.includes(button.dataset.n);
+    if(on===button.classList.contains("on")) return;
+    button.classList.toggle("on",on);
+    button.setAttribute("aria-pressed",String(on));
+    if(on) button.insertAdjacentHTML("afterbegin",`<i>${CHECK}</i>`);
+    else button.querySelector("i")?.remove();
+  });
+  const lastButton=$(".mt-lastbtn");
+  if(lastButton) lastButton.classList.toggle("on",names.join("\n")===lastMates().join("\n"));
 }
 function matesSheet(){
   const m=matesList(), v=TRY.mates, tag=TRY.set?`<small class="try-tag">お試し ${v==="m25"?"M2＋M5":v==="old"?"前の形":v.toUpperCase()}</small>`:"";
@@ -3157,7 +3426,7 @@ function matePeople(){
 function lastMates(){
   const meN=String(state.sp!=null?state.sp:LS.get("sc.player","")).trim(), key=r=>(r.date||"")+"|"+String(r.createdAt||0).padStart(15,"0");
   const mine=state.rounds.filter(r=>r.player===meN).sort((a,b)=>key(b).localeCompare(key(a)))[0];
-  const g=mine?state.rounds.filter(r=>r.id!==mine.id && r.player && r.date===mine.date && r.courseId===mine.courseId && Math.abs((r.createdAt||0)-(mine.createdAt||0))<60000).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(r=>r.player).slice(0,3):[];
+  const g=mine ? roundGroup(mine).slice(0,3).map(r=>r.player) : [];
   if(g.length) return g;
   return TRY.set ? matePeople().filter(x=>x.sample).slice(0,3).map(x=>x.name) : [];
 }
@@ -3318,8 +3587,8 @@ function viewRecordDraft(d){
   const diff = h.strokes - h.par;
   const hio = h.strokes===1;
   const celebrate = /^s[vt]/.test(state.tap||"") && diff<0 && meS;
-  const confetti = diff<0 ? `<div class="confetti ${hio?"big":""}">${Array.from({length: hio?46:22},(_,i)=>`<i style="left:${(Math.cbrt(Math.random())*100).toFixed(1)}%;background:${(hio?["#F2B01E","#FFD76A","#FFF3C4","#fff","#F59E0B"]:["#F2B01E","#FFD76A","#5BE6A8","#fff","#38BDF8"])[i%5]};animation-delay:${(-Math.random()*3).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;width:${5+Math.round(Math.random()*4)}px"></i>`).join("")}</div>` : "";
-  const bestPace = (()=>{ const others = state.rounds.filter(r=>r.player===d.player && r.courseId===d.courseId && r.id!==d.id); if(!others.length || !done.length) return false;
+  const stars = celebrate && (hio || diff===-1) ? `<div class="sparkBox" aria-hidden="true">${[[22,19],[57,75],[69,37],[18,76],[61,11],[72,85],[48,20],[93,80],[9,16]].slice(0,hio?9:4).map(([x,y],i)=>`<span style="left:${x}%;top:${y}%;animation-delay:${(i%4)*.13}s;font-size:${i%2?12:17}px">✦</span>`).join("")}</div>` : "";
+  const bestPace = (()=>{ const others = bestCandidates(d); if(!others.length || !done.length) return false;
     const best = others.reduce((a,r)=> roundTotals(r).diff < roundTotals(a).diff ? r : a);
     let mine=0, theirs=0; d.holes.forEach((x,i)=>{ if(touchedS(d,0,i) && best.holes[i]){ mine += x.strokes-x.par; theirs += best.holes[i].strokes-best.holes[i].par; } });
     return mine < theirs; })();
@@ -3385,9 +3654,9 @@ function viewRecordDraft(d){
       <button class="icon-btn gear-btn" data-act="open-fields" aria-label="記録する項目の設定">${ICON.gear}</button>
     </div>
     <div class="dots ${N>9?"two":""}">${d.holes.map((x,i)=>`<button data-act="hole" data-i="${i}" class="${dotCls(x)} ${i===state.hole?"cur":""}" aria-label="${holeNo(d,i)}番ホール${x.entered?" "+x.strokes+"打":""}">${holeNo(d,i)}H</button>`).join("")}</div>
-    <div class="hole-card hc2 ${slide} ${celebrate?"flash":""}">${confetti}
+    <div class="hole-card hc2 ${slide} ${celebrate?"flash":""}">${stars}
       <div class="hc-l"><span class="lbl">HOLE</span><div class="hno">${holeNo(d,state.hole)}${d.nos?"":`<small>/${N}</small>`}</div></div>
-      <div class="hc-m"><div class="par"><span>PAR</span>${h.par}</div>${d.gn && h.ys && h.ys.filter(Boolean).length>1 ? `<div class="gsw" role="group" aria-label="グリーン">${d.gn.map((n,i)=>`<button data-act="set-g" data-g="${i}" aria-pressed="${(h.gi||0)===i}">${esc(n)}</button>`).join("")}</div><div class="yd">${h.yards} YDS</div>` : h.yards?`<div class="yd">${h.yards} YDS</div>`:""}
+      <div class="hc-m"><div class="par"><span>PAR</span>${h.par}</div>${d.gn && h.ys ? `<div class="gsw" role="group" aria-label="グリーン">${d.gn.map((n,i)=>`<button data-act="set-g" data-g="${i}" aria-pressed="${(h.gi||0)===i}">${esc(n)}</button>`).join("")}</div>${h.yards?`<div class="yd">${h.yards} YDS</div>`:""}` : h.yards?`<div class="yd">${h.yards} YDS</div>`:""}
         <div class="badges">${meS?`<span class="badge ${hio?"hio":"b-"+TONE(diff)} ${/^s[vt]/.test(state.tap||"")?"pop":""}"><i></i>${hio?"HOLE IN ONE":TERM(diff)}</span>`:`<span class="badge b-none"><i></i>未入力</span>`}${meS&&!hio&&fields().putts&&touchedP(d,0,state.hole)&&h.putts===0&&h.strokes>=2?`<span class="badge b-chip">CHIP IN</span>`:""}${bestPace&&fields().pace?`<span class="pace2">BEST PACE</span>`:""}${d.game==="skins"&&d.carry?(()=>{ const rr=[d.holes.map(x=>x.strokes), ...(d.mates||[]).map(m=>m.s)], nn=d.holes.length, st0=startOf(d.ord,rr), pc=(state.hole-st0+nn)%nn, sk=skinsCalc(rr.map(r=>r.map((v,k)=>((k-st0+nn)%nn)<pc?v:null)), nn, true, st0); return `<span class="pot" title="このホールのコイン">${coinSVG(13)}×${sk.pot}</span>`; })():""}</div></div>
       <div class="live"><div><span>TOTAL</span><b>${totLabel}</b></div></div>
       ${advice?`<div class="advice">${advice}</div>`:""}
@@ -3398,7 +3667,7 @@ function viewRecordDraft(d){
     </div>
     <div class="rec-bar">
       <button class="back" data-act="prev" ${state.hole===0?"disabled":""} aria-label="前のホール">${ICON.back}</button>
-      ${state.hole<N-1?`<button class="go" data-act="next">${state.hole+2}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`}
+      ${state.hole<N-1?`<button class="go" data-act="next">${holeNo(d,state.hole+1)}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`}
     </div>
     ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("finish-early", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}<button class="two" data-act="pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="discard"><b>${d.editing?"編集をやめる":"記録を消す"}</b><small>${d.editing?"変更は保存されません":"このラウンドは、どこにも残りません"}</small></button></div></div>`:""}
     ${state.sheet==="fields"?fieldsSheet():""}
@@ -3445,8 +3714,23 @@ function gameAsks(cd,h){   // このホールで、ゲームの入力を聞く�
   if(g==="nearpin") return (cd.pins||{})[h]==null;
   return !(((cd.marks||{})[h])||[]).length;
 }
+// 中断中も同伴者を含む元の記録を保護する。ほかのタブで開始した編集も確認する。
+function editingIds(){
+  const ids=new Set();
+  for(const d of [state.draft,state.cdraft,LS.get("sc.draft",null),LS.get("sc.cdraft",null)]){
+    if(!d?.editing) continue;
+    ids.add(d.id);
+    if(Array.isArray(d.mateIds)) d.mateIds.forEach(id=>ids.add(id));
+    if(Array.isArray(d.origs)) d.origs.forEach(r=>ids.add(r.id));
+  }
+  return ids;
+}
 function editGroup(r){ const k=JSON.stringify(r.nos||null); return roundGroup(r).filter(x=>x.holes.length===r.holes.length && JSON.stringify(x.nos||null)===k); }   // 編集のとき、いっしょに回った人（同じ日・同じコース・同じ時刻に保存・同じホール数・途中終了なら同じホール番号）も直せるようにする
 function openEdit(r,last){   // 編集: スコアカードで記録したラウンドはスコアカード入力で、それ以外は詳しい入力で開く（途中で終わったラウンドは詳しい入力）。いっしょに回った人の打数も直せる
+  if(state.draft || state.cdraft){
+    toast("記録中のラウンドがあります。「記録」で続きを開いてください");
+    return;
+  }
   const g=editGroup(r);
   if(r.card && !Array.isArray(r.nos)){
     state.result=null; const all=[r,...g];
@@ -3457,6 +3741,11 @@ function openEdit(r,last){   // 編集: スコアカードで記録したラウ�
   if(g.length){ state.draft.mates=g.map(x=>({name:x.player, s:x.holes.map(h=>h.strokes), p:x.holes.map(()=>2), t:[], pt:[]})); state.draft.mateIds=g.map(x=>x.id); }
   state.hole=last?r.holes.length-1:0; state.tab="record"; LS.set("sc.tab","record"); saveDraft(); render();
 }
+// 下書きを読み直して保存をやり直しても、同伴者には同じIDを使う。旧版の発行済みIDを優先。
+function companionId(draft,position){
+  const previous=draft.card ? draft.mateIds?.[position] : draft.mateIds2?.[position-1];
+  return previous || draft.id+"-m"+position;
+}
 function cardMissing(cd){
   for(let h=0;h<cd.holes.length;h++) for(let i=0;i<cd.players.length;i++)
     if(cd.players[i].s[h]==null) return {sel:{h,i,k:"s"}, msg:`${cd.players[i].name}の${h+1}Hの打数がまだです`};
@@ -3465,13 +3754,27 @@ function cardMissing(cd){
   return null;
 }
 /* 途中で終わったとき: スコアは入ったホールだけに詰め直すので、メダル・ニアピン・ワンオン・スネークのホール番号も同じ順に詰め直す（入らなかったホールの分は外す） */
-function remapEx(ex, idx){ if(!idx || idx.every((v,k)=>v===k)) return ex;
+function remapEx(ex, idx){ if(!idx) return ex;
   const st=ex.start!=null && idx.indexOf(ex.start)>=0 ? idx.indexOf(ex.start) : (ex.start!=null ? Math.max(0,idx.findIndex(v=>v>=ex.start)) : undefined);
   const pos=Object.fromEntries(idx.map((v,k)=>[v,k])), out={medals:{},pins:{},marks:{}};
   ["medals","pins","marks"].forEach(f=>Object.entries(ex[f]||{}).forEach(([h,v])=>{ if(pos[h]!==undefined) out[f][pos[h]]=v; }));
   return {...ex, ...out, ...(st!==undefined?{start:st}:{})}; }
+// ほかの人の欄など、パットを表示していない場合も、元のパット数を勝手に変更しない。
+function puttConflict(rounds){
+  for(const [i,r] of rounds.entries()){
+    const h=r.holes.findIndex(x=>x.putts>0 && x.putts>=x.strokes);
+    if(h>=0) return {i,h,msg:`${r.player}の${holeNo(r,h)}Hは${r.holes[h].putts}パットです。打数はパット数より多くしてください`};
+  }
+  return null;
+}
 async function cardFinish(b, early){
-  const cd=state.cdraft; if(!cd) return;
+  const cd=state.cdraft; if(!cd || state.saving) return;
+  if(early && cd.editing) return;
+  const originals=cd.editing ? (cd.origs||[]).map(r=>state.rounds.find(x=>x.id===r.id)) : [];
+  if(cd.editing && (originals.length!==cd.players.length || originals.some(r=>!r || r.holes.length!==cd.holes.length))){
+    toast("元の記録が変わったため保存できません。履歴を確認してください");
+    return;
+  }
   const idxC = early ? cd.holes.map((_,i)=>i).filter(i=>cd.players.every(p=>p.s[i]!=null)) : cd.holes.map((_,i)=>i);   // ここまでを保存: 全員の打数が入っているホールだけ
   if(early && !idxC.length){ state.confirm=null; render(); toast("まだ打数が入っていません"); return; }
   const partial = idxC.length<cd.holes.length;
@@ -3480,14 +3783,21 @@ async function cardFinish(b, early){
   const pOn=fields().putts, now=Date.now();
   const rs=cd.players.map((pl,k)=>{ const withP = cdP(k) && idxC.every(h=>pl.p[h]!=null); // パットを書かなかった人は putts 0（＝記録なし）で送る
     const cleared = cdP(k) && idxC.every(h=>pl.p[h]==null);   // パットの設定がONで、全部消した（意図して削除）
-    if(cd.editing && cd.origs && cd.origs[k]){ const o=cd.origs[k], e={ ...o, card:true, holes:idxC.map(i=>({...o.holes[i], par:cd.holes[i].par, strokes:pl.s[i], putts:withP?pl.p[i]:cleared?0:o.holes[i].putts})) };
+    if(cd.editing){ const o=originals[k], e={ ...o, card:true, holes:idxC.map(i=>({...o.holes[i], par:cd.holes[i].par, strokes:pl.s[i], putts:withP?pl.p[i]:cleared?0:o.holes[i].putts})) };
       if(withP) e.pOn=true; else if(cleared) delete e.pOn; return e; }   // 編集: もとのラウンドの id・メモ・練習の印などを残して、打数・パットだけ入れかえる
-    return { id:k?((cd.mateIds=cd.mateIds||[])[k]||(cd.mateIds[k]=uid())):cd.id, card:true, player:pl.name, courseId:cd.courseId, courseName:cd.courseName, date:cd.date, createdAt:now+k, ...(cd.practice?{practice:true}:{}), ...(partial?{nos:idxC.map(i=>i+1)}:{}), ...(withP?{pOn:true}:{}), ...(cd.players.length>1?{gid:(cd.gid||(cd.gid=uid()))}:{}),
+    return { id:k?companionId(cd,k):cd.id, card:true, player:pl.name, courseId:cd.courseId, courseName:cd.courseName, date:cd.date, createdAt:now+k, ...(cd.practice?{practice:true}:{}), ...(partial?{nos:idxC.map(i=>i+1)}:{}), ...(withP?{pOn:true}:{}), ...(cd.players.length>1?{gid:cd.gid||cd.id}:{}),
       holes:idxC.map(i=>({par:cd.holes[i].par, strokes:pl.s[i], putts:withP?pl.p[i]:0, dir:null, bunker:false, ob:false, pen:false, tee:null, club:null})) }; });
-  if(state.saving) return; state.saving=true; render();
-  try{ await Promise.all(rs.map(r=>store.saveRound(r))); state.saving=false; }
+  const conflict=puttConflict(rs);
+  if(conflict){
+    cd.sel={h:conflict.h,i:conflict.i,k:"s"};
+    cd.half=conflict.h<9?0:1;
+    state.confirm=null; saveCDraft(); render(); toast(conflict.msg); return;
+  }
+  state.saving=true; render();
+  try{ await store.saveRounds(rs); state.saving=false; }
   catch(e){ state.saving=false; render(); writeErr(e); return; }
   state.cdraft=null; saveCDraft(); state.confirm=null; state.tab="history"; LS.set("sc.tab","history");
+  if(state.fCourse!==rs[0].courseId) state.fCourse="all";
   state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({start:startOf(cd.ord,cd.players.map(p=>p.s)), medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?peoriaHidden(idxC.length):null}, idxC); render();
 }
 function cdHole(cd){ if(Number.isInteger(cd.gh) && cd.gh>=0 && cd.gh<cd.holes.length) return cd.gh;   // 最後に数字を入れた（か、押した）ホール。4人目を入れて選択が次のホールへ進んでも、ゲームの行は今のホールのまま
@@ -3495,6 +3805,7 @@ function cdHole(cd){ if(Number.isInteger(cd.gh) && cd.gh>=0 && cd.gh<cd.holes.le
 function viewCard(cd){
   const N=cd.holes.length, two=N>9, half=two?(cd.half||0):0, pOn=fields().putts, sel=cd.sel;
   const rows=cd.holes.map((x,i)=>i).filter(i=>!two || (half?i>=9:i<9));
+  const nameClass=name=>{ const len=[...String(name)].length; return len>=5?"long":len===4?"four":""; };
   const isSel=(h,i,k)=>sel && sel.h===h && sel.i===i && sel.k===k;
   const teamG = cd.players.length===4 && GAMES[cd.game] && GAMES[cd.game].type==="team", tcl = i => teamG ? (i<2?"tA":"tB") : "";   // チーム戦: 1・2人目=A（紺）、3・4人目=B（金）の列を色で囲う
   const cell=(h,i,k)=>{ const pl=cd.players[i], v=k==="s"?pl.s[h]:pl.p[h];
@@ -3558,7 +3869,7 @@ function viewCard(cd){
     </div>
     ${two?`<div class="cd-tabs" role="group" aria-label="前半・後半">${["OUT 1–9","IN 10–"+N].map((l,k)=>`<button data-act="cd-half" data-v="${k}" aria-pressed="${half===k}">${l}</button>`).join("")}</div>`:""}
     <div class="cd-scroll"><table class="cdt ${pOn?"wp":""}">${colg}
-      <thead><tr><th rowspan="${pOn?2:1}">H</th><th rowspan="${pOn?2:1}">PAR</th>${cd.players.map((p,i)=>`<th class="nm ${tcl(i)} ${[...String(dupLabel(cd.players.map(x=>x.name),i))].length>=5?"long":""}" colspan="${cwOf(i)}">${esc(dupLabel(cd.players.map(x=>x.name),i))}</th>`).join("")}${gTh}${padTh}</tr>
+      <thead><tr><th rowspan="${pOn?2:1}">H</th><th rowspan="${pOn?2:1}">PAR</th>${cd.players.map((p,i)=>`<th class="nm ${tcl(i)} ${nameClass(dupLabel(cd.players.map(x=>x.name),i))}" colspan="${cwOf(i)}">${esc(dupLabel(cd.players.map(x=>x.name),i))}</th>`).join("")}${gTh}${padTh}</tr>
       ${pOn?`<tr class="sub">${cd.players.map((p,i)=>cdP(i)?`<th class="c-s ${tcl(i)}">打数</th><th class="ptl ${tcl(i)}">PUTT</th>`:`<th class="c-s ${tcl(i)}">打数</th>`).join("")}${gSub}${padSub}</tr>`:""}</thead>
       <tbody>${rows.map(h=>`<tr class="${hasGin&&gAsk!=null&&h===gAsk?"ghr":""}"><td class="hn">${hasGin?`<button class="hbtn ${gDone(h)?"has":""}" data-act="cd-gh" data-h="${h}" aria-label="${h+1}番ホールのゲームを入れる">${h+1}</button>`:h+1}</td><td class="pr">${cd.holes[h].par}</td>${cd.players.map((p,i)=>cell(h,i,"s")+(cdP(i)?cell(h,i,"p"):"")).join("")}${gTd(h)}${padTd}</tr>`).join("")}</tbody>
       <tfoot>${two?foot(half?"IN":"OUT",rows,"",FH)+foot("計",all,"all",0):foot("計",all,"",0)}</tfoot></table></div>
@@ -3571,7 +3882,7 @@ function viewCard(cd){
       ${done?`<button class="cd-save ${state.saving?"busy":""}" data-act="cd-finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:`ラウンドを保存${cd.players.length>1?`（${cd.players.length}人分）`:""}`}</button>`:""}`}
     </div>
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
-    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("cd-finish-early", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, false)}<button class="two" data-act="cd-pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="cd-discard"><b>記録を消す</b><small>このラウンドは、どこにも残りません</small></button></div></div>`:""}
+    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("cd-finish-early", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, cd.editing)}<button class="two" data-act="cd-pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="cd-discard"><b>${cd.editing?"編集をやめる":"記録を消す"}</b><small>${cd.editing?"変更は保存されません":"このラウンドは、どこにも残りません"}</small></button></div></div>`:""}
   </div>`;
 }
 function cardFit(){   // 9ホールは、画面が低くても上下に動かさずに収める（行の高さを縮める。収まらないほど低いときだけ中で動く）
@@ -3589,13 +3900,12 @@ function liveCard(){
   const PNn=1+(d.mates||[]).length, N=d.holes.length, gb=d.game==="ghost"?ghostBest(d.player,d.courseId,N,d.id):null, pl=[{name:d.player, s:d.holes.map(x=>x.strokes)}, ...(d.mates||[]).map(m=>({name:m.name, s:m.s})), ...(gb?[{name:"ゴースト", s:gb.holes.map(x=>x.strokes)}]:[])], nm=pl.map(p=>p.name);
   const doneP = (k,i) => touchedS(d,k,i);
   const mk = (v,par) => `<span class="mk3 m-${v===1?"hio":TONE(v-par)}">${v}</span>`;
-  const halves = N>9 ? [[0,9,"OUT"],[9,N,"IN"]] : [[0,N,"計"]];
-  const tbl = halves.map(([a,b,lab])=>{ const idx=[...Array(b-a)].map((_,k)=>a+k), dn=null;
-    return `<table class="lc-t"><tr class="h"><th></th>${idx.map(i=>`<td class="${i===state.hole?"cur":""}">${i+1}</td>`).join("")}<td class="sum">${lab}</td></tr>
+  const tbl = scoreSections(d).map(({idx,lab})=>{
+    return `<table class="lc-t"><tr class="h"><th></th>${idx.map(i=>`<td class="${i===state.hole?"cur":""}">${holeNo(d,i)}</td>`).join("")}<td class="sum">${lab==="H"?"計":lab}</td></tr>
       <tr class="p"><th>PAR</th>${idx.map(i=>`<td>${d.holes[i].par}</td>`).join("")}<td class="sum">${sum(idx,i=>d.holes[i].par)}</td></tr>
       ${pl.map((p,k)=>{ const kk=k<PNn?k:-1, dn=idx.filter(i=>kk<0?(gb?touchedS(d,0,i):false):doneP(kk,i)); return `<tr><th>${esc(dupLabel(nm,k))}</th>${idx.map(i=>`<td>${dn.includes(i)?mk(p.s[i],d.holes[i].par):""}</td>`).join("")}<td class="sum"><b>${dn.length?sum(dn,i=>p.s[i]):""}</b></td></tr>`; }).join("")}</table>`; }).join("");
   
-  return `<div class="sheet-back" data-act="close-sheet"><div class="sheet lc-sheet" data-stop="1"><p>スコアカード<small>${state.hole+1}Hまで</small></p>${tbl}${(()=>{ const rows=pl.slice(0,PNn).map((p,k)=>{ const dn=d.holes.map((_,i)=>i).filter(i=>doneP(k,i)); if(!dn.length) return ""; const sc=sum(dn,i=>p.s[i]), df=sc-sum(dn,i=>d.holes[i].par);
+  return `<div class="sheet-back" data-act="close-sheet"><div class="sheet lc-sheet" data-stop="1"><p>スコアカード<small>現在 ${holeNo(d,state.hole)}H</small></p>${tbl}${(()=>{ const rows=pl.slice(0,PNn).map((p,k)=>{ const dn=d.holes.map((_,i)=>i).filter(i=>doneP(k,i)); if(!dn.length) return ""; const sc=sum(dn,i=>p.s[i]), df=sc-sum(dn,i=>d.holes[i].par);
       return `<div class="lc-tr"><span>${esc(dupLabel(nm,k))}</span><b>${sc}</b><em>(${toPar(df)})</em><small>${dn.length}H</small></div>`; }).join(""); return rows?`<div class="lc-tot"><i>ここまでの合計</i>${rows}</div>`:""; })()}<button data-act="close-sheet">閉じる</button></div></div>`;
 }
 /* 前回このホール（同じ人・同じコース）で使ったティーショットのクラブ */
@@ -3626,6 +3936,7 @@ after.record = () => {
   const rp=$("#r-player"); if(rp) rp.oninput=()=>{ state.sp=rp.value; };
   if(!state.draft && !state.cdraft && state.tab==="record" && !pickableCourses().length) ocrCheck();   // コースがないときの案内に「写真から入れる」を出せるか調べる
   [0,1,2].forEach(i=>{ const el=$("#r-mate"+i); if(el) el.oninput=()=>{ state.mates=[0,1,2].map(j=>($("#r-mate"+j)||{}).value||"");
+    if(TRY.mates==="m25") refreshMateSelection();
     if(TRY.mates==="m3"){   // お試し M3: 打ち始めたら、その文字で始まる人を3人まで（描き直すとキーボードが閉じるので、ここだけ書きかえる）
       const q=kanaKey(el.value), oth=state.mates.filter((_,j)=>j!==i).map(x=>x.trim()), l=q?matePeople().filter(x=>kanaKey(x.name).startsWith(q) && x.name!==el.value.trim() && !oth.includes(x.name)).sort(byFreq).slice(0,3):[];
       document.querySelectorAll(".mt-sug").forEach(e=>{ e.innerHTML = +e.dataset.i===i ? l.map(x=>`<button data-act="mate-set" data-i="${i}" data-n="${esc(x.name)}"><b>${esc(x.name)}</b><small>${x.n}回いっしょ</small></button>`).join("") : ""; }); }
@@ -3636,7 +3947,23 @@ after.record = () => {
   cardAfter();
   fitCourseName(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitCourseName);
   const rc=$("#r-course"), gw=$("#r-gwrap");
-  if(rc && gw){ const upd=()=>{ const g=courseGreens(pickableCourses().find(x=>x.id===rc.value)); gw.hidden=!g; if(g) $("#r-green").innerHTML=g.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join(""); }; rc.addEventListener("change",upd); upd(); }
+  if(rc && gw){
+    const green=$("#r-green");
+    const updateGreens=()=>{
+      const names=courseGreens(pickableCourses().find(x=>x.id===rc.value));
+      gw.hidden=!names;
+      if(state.greenCourse!==rc.value){
+        state.greenCourse=rc.value;
+        state.greenIndex=0;
+      }
+      if(!names){ state.greenIndex=0; return; }
+      green.innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join("");
+      green.selectedIndex=state.greenIndex<names.length ? state.greenIndex : 0;
+    };
+    green.onchange=()=>{ state.greenIndex=green.selectedIndex; };
+    rc.addEventListener("change",updateGreens);
+    updateGreens();
+  }
   document.querySelectorAll("[data-fld]").forEach(cb=>cb.onchange=()=>{ const f=fields(); f[cb.dataset.fld]=cb.checked; LS.set("sc.fields",f); render(); });
 
   const card = $(".rec2") || $("#rec-card"); if(!card) return;   // 記録画面の空いているところ（ホールカード・余白・スコア欄のすき間）でも左右にはじけばホールが移る
@@ -3681,11 +4008,20 @@ function allDots(){
       <text x="${L}" y="${H-5}" class="d">${md(rs[0])}</text><text x="${W-R}" y="${H-5}" text-anchor="end" class="d">${md(rs[n-1])}</text></svg>
     <div class="alld-lg"><span><i class="dot"></i>1ラウンドの${tot?"打数":perH?"1ホールあたりの対パー":"対パー"}</span><span><i class="ln"></i>直近5回の平均</span></div></div>`;
 }
+function courseOptions(records){
+  const names=new Map();
+  for(const r of records){
+    if(!r.courseId || names.has(r.courseId)) continue;
+    const course=courses().find(c=>c.id===r.courseId);
+    names.set(r.courseId,course?.name || r.courseName || "（名前なし）");
+  }
+  return Array.from(names,([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+}
 function filteredRounds(){
   let rs = rounds().slice().sort(byDate);
   if(state.oneRound){ const r=rs.find(x=>x.id===state.oneRound); if(r) return [r]; state.oneRound=null; }
   rs = rs.filter(r=>!r.practice);   // 練習ラウンドは分析に入れない
-  if(state.fPlayer!=="all") rs = rs.filter(r=>r.player===state.fPlayer);
+  rs = rs.filter(r=>r.player===state.fPlayer);
   if(state.fCourse!=="all") rs = rs.filter(r=>r.courseId===state.fCourse);
   if(state.fRange!=="all") rs = rs.slice(-Number(state.fRange));
   return rs;
@@ -3698,10 +4034,12 @@ function viewStats(){
   }
   state.fPlayer = me();
   if(!all.some(r=>r.player===state.fPlayer)) return `${demoBand}<button class="demo-link" data-act="demo-on">サンプルデータ（60ラウンド）で見てみる ›</button><div class="panel empty"><strong>まだ${esc(state.fPlayer)}さんのラウンドがありません</strong>ラウンドを保存すると、ここに分析が出ます。</div>`;
-  const cs = (()=>{ const m=new Map(); all.forEach(r=>{ if(r.courseId && !m.has(r.courseId)){ const c=courses().find(x=>x.id===r.courseId); m.set(r.courseId, (c&&c.name)||r.courseName||"（名前なし）"); } }); return [...m].map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"ja")); })();
+  const cs=courseOptions(all.filter(r=>r.player===state.fPlayer && !r.practice));
   if(state.fCourse!=="all" && !cs.some(c=>c.id===state.fCourse)) state.fCourse="all"; // 消したコースで絞り込んだままにしない
   const rs = filteredRounds();
   const s = computeStats(rs);
+  const trend=trendFull();
+  const hasPuttTrend=trend.some(puttsOn);
   let ST = state.statTab || (state.statTab = LS.get("sc.statTab","score")); if(!["score","shot","putt"].includes(ST)) ST = state.statTab = "score";   // 2026-11-01: 弱点タブは作ったが、3つに戻した（弱点分析はショットの一番下）
   const gauge = (label,v,sub,tone) => { const C=2*Math.PI*30, p=v==null?0:Math.min(v,100)/100;
     return `<div class="gauge"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="trk" cx="37" cy="37" r="30"/><circle class="val" cx="37" cy="37" r="30" stroke="var(${tone})" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 37 37)"/></svg><div class="gv">${v==null?"—":fmtPct(v)}${v==null?"":"<small>%</small>"}</div><div class="gl">${label}</div><div class="gs">${sub}</div></div>`; };
@@ -3710,16 +4048,24 @@ function viewStats(){
   ${state.oneRound&&rs[0]?(()=>{ const r=rs[0], [y,m,d]=r.date.split("-"); return `<div class="one-band"><div><small>このラウンドだけの分析</small><b>${+m}/${+d} ${esc(r.courseName)}</b></div><button class="btn small" data-act="one-off">全体に戻る</button></div>`; })():`
   ${state.demo?"":`<button class="demo-link" data-act="demo-on">サンプルデータ（60ラウンド）で見てみる ›</button>`}
   <div class="panel"><div class="filters">
-    <div class="field"><label for="f-course">コース</label><select id="f-course"><option value="all">すべて</option>${cs.map(c=>`<option value="${c.id}" ${c.id===state.fCourse?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="field"><label for="f-course">コース</label><select id="f-course"><option value="all">すべて</option>${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===state.fCourse?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div class="field"><label for="f-range">期間</label><select id="f-range">${[["1","直近1ラウンド"],["3","直近3ラウンド"],["5","直近5ラウンド"],["10","直近10ラウンド"],["all","全ラウンド"]].map(([v,t])=>`<option value="${v}" ${v===state.fRange?"selected":""}>${t}</option>`).join("")}</select></div>
   </div></div>`}
   ${!rs.length?`<div class="panel empty"><strong>条件に合うラウンドがありません</strong>フィルターを変えてみてください。</div>`:`
   <div class="stat-tabs" role="tablist">${[["score","SCORE","スコア"],["shot","SHOT","ショット"],["putt","PUTT","パット"]].map(([k,e,j])=>`<button role="tab" data-act="stat-tab" data-v="${k}" aria-selected="${ST===k}"><em>${e}</em>${j}</button>`).join("")}</div>
   ${ST==="score"?`
-  <div class="panel"><div class="sec"><em>RECENT</em><span>直近3ラウンド</span></div><div class="recent">${rs.slice(-3).reverse().map(r=>{ const t=roundTotals(r); const [y,m,d]=r.date.split("-");
-      return `<div class="rr"><div class="rd"><small>${+m}/${+d}</small><b>${t.score}<i>(${toPar(t.diff)})</i></b></div><div class="rh">${r.holes.map(h=>`<span class="mk4 m-${TONEH(h)}" title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}</div>
+  <div class="panel">
+    <div class="placeName"><span>${esc(rs[rs.length-1].courseName)}</span><i>${rs[rs.length-1].holes.length}H</i></div>
+    <div class="recent" role="group" aria-label="直近3ラウンド">${rs.slice(-3).reverse().map((r,i)=>{ const t=roundTotals(r); const [y,m,d]=r.date.split("-");
+      const latest=i===0 && !state.oneRound, prev=latest && rs[rs.length-2];
+      let delta="";
+      if(prev && r.courseId && r.courseId===prev.courseId && !r.nos && !prev.nos && r.holes.length===prev.holes.length){
+        const diff=t.score-roundTotals(prev).score;
+        delta=`<span class="delta ${diff<0?"good":""}">${diff===0?"前回と同じ":`前回より${Math.abs(diff)}打${diff<0?"減":"増"}`}</span>`;
+      }
+      return `<div class="rr"><div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${delta}</div><div class="rh">${r.holes.map(h=>`<span class="mk4 m-${TONEH(h)}" title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}</div>
     <div class="mk-legend"><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></div>
-  ${state.oneRound?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません</p>`:""}</div>${allDots()}`}
+  ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません</p>`:""}</div>${allDots()}`}
   ${barsPanel("スコアの内訳",DIST_SEGS(s),fmtPct(s.parOrBetter),"%","パー以内",["--q-hio","--q-eagle","--q-birdie","--q-par"])}
 
 `:""}
@@ -3731,10 +4077,10 @@ function viewStats(){
     ${!s.puttHoles?"":gauge("リカバリー率", s.scramble, `パーオン逃し<br>${s.scrambleN}Hのうち<br>パー以内`, "--accent2")}
     ${!(s.bunkerN||fields().bunker)?"":gauge("サンドボギーセーブ率", s.sandBogey, `バンカー<br>${s.bunkerN}Hのうち<br>ボギー以内`, "--c5")}
   </div>
-  ${s.puttHoles?`<div class="map-sub" style="margin-top:14px">パーオン率・ボギーオン率の推移</div><div class="tbox"><div class="tbox-ax w46"><canvas id="ch-on-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-on" aria-label="パーオン率とボギーオン率の推移"></canvas></div></div></div><div class="on-legend"><span><i style="background:var(--c-gir)"></i>パーオン率</span><span><i style="background:var(--c-bon)"></i>ボギーオン率</span></div><p class="muted cs-note">各ラウンドまでの直近5ラウンドの平均。</p>`:""}</div>
+  ${hasPuttTrend?`<div class="map-sub" style="margin-top:14px">パーオン率・ボギーオン率の推移</div><div class="tbox"><div class="tbox-ax w46"><canvas id="ch-on-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-on" aria-label="パーオン率とボギーオン率の推移"></canvas></div></div></div><div class="on-switch">ボギーオン率の線<button type="button" id="on-dash">${state.onDash?"実線に戻す":"点線を試す"}</button></div><div class="on-legend ${state.onDash?"dashed":""}"><span><i style="background:#246ac6"></i>パーオン率</span><span><i style="background:#168256"></i>ボギーオン率</span></div><p class="muted cs-note">各ラウンドまでの直近5ラウンドの平均。</p>`:""}</div>
   ${!(s.dirN||s.teeN||fields().shot)?"":`<div class="panel"><div class="sec"><em>TEE SHOT</em><span>ティーショットの行き先</span></div>
     <div class="map-sub">パー3（グリーン）</div>${greenMap(s)}
-    ${s.teeN?`<div class="map-sub">パー4・5（フェアウェイ）</div>${dirHeat("fw", s.teeC, s.teeN)}<p class="muted" style="font-size:14px;text-align:center;margin:8px 0 0">${s.teeN}回の記録・フェアウェイキープ率 <b>${fmtPct(s.fwRate)}%</b></p>`:""}</div>`}
+    ${s.teeN?`<div class="map-sub">パー4・5（フェアウェイ）</div>${dirHeat("fw", s.teeC, s.teeN)}<p class="muted" style="font-size:14px;text-align:center;margin:8px 0 0">${s.teeN}回の記録・フェアウェイキープ率 <b>${teePercent("fw",s.teeC)[1]}%</b></p>`:""}</div>`}
   ${clubPanel(rs)}
 `:""}
   ${ST==="putt"&&!s.puttHoles?`<div class="panel"><div class="sec"><em>PUTTING</em><span>パット</span></div><p class="muted" style="font-size:13px;margin:0">この期間はパット数を記録したラウンドがありません。歯車 → 記録する項目 →「パット数」をONにすると、ここにパットの分析が出ます。</p></div>`:""}
@@ -3744,7 +4090,7 @@ function viewStats(){
     <div><span class="eyebrow">パーオン時</span><span class="num">${s.puttsPerGir==null?"—":s.puttsPerGir.toFixed(2)}</span></div>
     <div><span class="eyebrow">非パーオン時</span><span class="num">${s.puttsPerMiss==null?"—":s.puttsPerMiss.toFixed(2)}</span></div>
   </div></div>
-  <div class="panel"><div class="sec"><em>TREND</em><span>パット数の推移</span></div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-putt-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-putt" aria-label="パット数推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-putt-ref" aria-hidden="true"></canvas></div></div></div>
+  ${hasPuttTrend?`<div class="panel"><div class="sec"><em>TREND</em><span>パット数の推移</span></div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-putt-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-putt" aria-label="パット数推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-putt-ref" aria-hidden="true"></canvas></div></div></div>`:""}
   ${barsPanel("パット数の割合",PUTT_SEGS(s),s.puttsPerHole==null?"—":s.puttsPerHole.toFixed(2),"","平均パット / H")}
 `:""}
   `}`;
@@ -3786,13 +4132,18 @@ function barsPanel(title, segs, headVal, headUnit, headLbl, headTones){
   return `<div class="panel bk"><div class="sec"><em>BREAKDOWN</em><span>${title}</span></div>${body}</div>`;
 }
 /* ティーショットの行き先: 記録画面のフリックと同じ形のヒートマップ（ミスが多いほど濃い赤。同じ数は同じ濃さ） */
+// 十字と下のキープ率は同じ順で丸め、表示を一致させる。
+const teeTiles={
+  p3:[["long","オーバー","u"],["left","左","l"],["on","オン","c"],["right","右","r"],["miss","ショート","d"]],
+  fw:[["rl","左","l"],["fw","真ん中","c"],["rr","右","r"],["miss","ショート","d"]]
+};
+const teePercent=(kind,c)=>lrm(teeTiles[kind].map(([k])=>c[k]||0));
 function dirHeat(kind, c, n){
-  /* ティーショットの行き先: 十字の4マス。真ん中（オン）は色なし、上下左右（ミス）だけ多いほど濃い赤 */
-  const par3 = kind==="p3", good = par3?"on":"fw";
-  const tiles = par3 ? [["long","オーバー","u"],["left","左","l"],["on","オン","c"],["right","右","r"],["miss","ショート","d"]] : [["rl","左","l"],["fw","真ん中","c"],["rr","右","r"],["miss","ショート","d"]];
-  const get=k=>c[k]||0, top=Math.max(0,...tiles.filter(t=>t[0]!==good).map(t=>get(t[0]))), mx=Math.max(1,top), LR=lrm(tiles.map(t=>get(t[0])));
+  const good=kind==="p3"?"on":"fw", tiles=teeTiles[kind];
+  const get=k=>c[k]||0, top=Math.max(0,...tiles.filter(t=>t[0]!==good).map(t=>get(t[0]))), mx=Math.max(1,top), LR=teePercent(kind,c);
   return `<div class="heat ${kind}">${tiles.map(([k,l,pos],ti)=>{ const v=get(k), isG=k===good, worst=!isG&&top>0&&v===top;
-    const t = v/mx, st = isG ? "" : `background:${!v?"var(--dh0)":t<=.5?`color-mix(in srgb,var(--dh1) ${Math.round(t*200)}%,var(--dh0))`:`color-mix(in srgb,var(--dh2) ${Math.round((t-.5)*200)}%,var(--dh1))`};color:${t>.55?"var(--dht)":"var(--fg)"}`;
+    const t=v/mx, rose=!v?"#fbf5f5":t<=.25?"#ffeff0":t<=.5?"#ffdee1":t<=.75?"#ffbfc6":"#fa96a3";
+    const st=isG?"":`background:${rose};color:#442027`;
     return `<div class="ht ht-${pos} ${worst?"worst":""} ${isG?"ctr":""}" data-k="${k}" style="${st}"><span>${l}</span><b>${LR[ti]}<i>%</i></b></div>`; }).join("")}</div>`; }
 function greenMap(s){
   if(!s.dirN) return `<p class="muted" style="font-size:13px">まだ記録がありません。記録画面でグリーンのどこに行ったかを選ぶとここに出ます。</p>`;
@@ -3909,8 +4260,37 @@ after.stats = () => {
   oOn.plugins.legend={display:false};   // 凡例は、スクロールしない下の固定の行（.on-legend）
   scrollBox("ch-on", oOn, []);   // スコア・パットの推移と同じ: 15ラウンド分の幅で見せ、それより前は横にスクロール
   oOn.plugins.tooltip = { ...tip, displayColors:true, callbacks:{ ...tip.callbacks, label: c => ` ${c.dataset.label} ${c.raw}%` } };
-  const lineDs = (label,key,col) => ({ type:"line", label, data: pad(perRound.map(x=>x[key])), borderColor:col, backgroundColor:col, borderWidth:2.5, pointRadius: rs.length>12?0:3, pointHitRadius:10, pointHoverRadius:5, tension:.35, spanGaps:false, fill:false });
-  if($("#ch-on")) charts.push(new Chart($("#ch-on"), { type:"line", data:{ labels, datasets:[ lineDs("パーオン率","gir",cssv("--c-gir")), lineDs("ボギーオン率","bon",cssv("--c-bon")) ]}, options:oOn }));
+  if($("#ch-on")){
+    const last=perRound.length-1;
+    const lineDs = (label,key,col) => ({ type:"line", label, data:pad(perRound.map(x=>x[key])), borderColor:col, backgroundColor:col,
+      borderWidth:2.5, pointRadius:c=>rs.length<=12||c.dataIndex===last?3:0, pointHitRadius:10, pointHoverRadius:5, tension:0, spanGaps:false, fill:false });
+    const gir=lineDs("パーオン率","gir","#246ac6"), bon=lineDs("ボギーオン率","bon","#168256");
+    bon.borderDash=state.onDash?[6,4]:[];
+    // 右端の数字はスクロールする線と一緒に動かす。同じ率でも重ねない。
+    oOn.layout.padding.right=44;
+    const endLabels={id:"endLabels",afterDatasetsDraw(chart){
+      if(last<0 || perRound[last].gir==null) return;
+      const {ctx,chartArea:a,scales:{x,y}}=chart;
+      const py=v=>Math.min(a.bottom-6,Math.max(a.top+6,y.getPixelForValue(v)));
+      let lower=py(perRound[last].gir),upper=py(perRound[last].bon);
+      if(lower-upper<16){upper=Math.max(a.top+6,Math.min(a.bottom-22,(upper+lower)/2-8));lower=upper+16;}
+      ctx.save();ctx.font="700 12px "+cssv("--f-body");ctx.textBaseline="middle";ctx.textAlign="left";
+      for(const [ds,pos] of [[gir,lower],[bon,upper]]){
+        ctx.fillStyle=ds.borderColor;ctx.fillText(ds.data[last]+"%",x.getPixelForValue(last)+6,pos);
+      }
+      ctx.restore();
+    }};
+    const onChart=new Chart($("#ch-on"),{type:"line",data:{labels,datasets:[gir,bon]},options:oOn,plugins:[endLabels]});
+    charts.push(onChart);
+    const toggle=$("#on-dash");
+    toggle.onclick=()=>{
+      state.onDash=!state.onDash;
+      toggle.textContent=state.onDash?"実線に戻す":"点線を試す";
+      $(".on-legend").classList.toggle("dashed",state.onDash);
+      bon.borderDash=state.onDash?[6,4]:[];
+      onChart.update("none");
+    };
+  }
   document.querySelectorAll(".tbox-sc").forEach(sc=>{ sc.scrollLeft = sc.scrollWidth; });
   if($("#ch-hole")){
     const c = courses().find(x=>x.id===state.fCourse);
@@ -3932,13 +4312,25 @@ function viewHistory(){
   if(!all.length) return backupBar() + (state.mode==="connecting"?`<div class="panel empty">読み込み中…</div>`:`<div class="empty-plain">まだラウンドの記録がありません</div>`);
   state.fPlayer = me();
   const mine = all.filter(r=>r.player===state.fPlayer);
-  const hcs = (()=>{ const m=new Map(); mine.forEach(r=>{ if(r.courseId && !m.has(r.courseId)){ const c=courses().find(x=>x.id===r.courseId); m.set(r.courseId, (c&&c.name)||r.courseName||"（名前なし）"); } }); return [...m].map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"ja")); })();
+  const hcs=courseOptions(mine);
   if(state.fCourse!=="all" && !hcs.some(c=>c.id===state.fCourse)) state.fCourse="all";   // 分析のコースの絞り込みと同じ（どちらで選んでも両方に効く）
   const hfilter = hcs.length>1 ? `<div class="hist-filter"><select id="h-course" aria-label="コースで絞り込む"><option value="all">すべてのコース</option>${hcs.map(c=>`<option value="${esc(c.id)}" ${c.id===state.fCourse?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>` : "";
   const rs = mine.filter(r=>state.fCourse==="all" || r.courseId===state.fCourse).sort(byDate).reverse();
   const W = ["日","月","火","水","木","金","土"];
   let lastMonth = "";
+  // 同じコース・ホール数で完走した本人の記録を比較。同点はすべて表示。
+  const bests = new Map();
+  const bestKey = r => r.courseId && !r.practice && !r.nos ? JSON.stringify([r.courseId,r.holes.length]) : null;
+  for(const r of rs){
+    const key=bestKey(r);
+    if(!key) continue;
+    const best=bests.get(key) || {count:0, score:Infinity};
+    best.count++;
+    best.score=Math.min(best.score,roundTotals(r).score);
+    bests.set(key,best);
+  }
   const cards = rs.map(r=>{
+    const best=bests.get(bestKey(r));
     const t=roundTotals(r); const [y,m,d]=r.date.split("-"); const wd=W[new Date(+y,+m-1,+d).getDay()];
     const mh = `${y}-${m}`!==lastMonth ? `<div class="month">${+y}年${+m}月</div>` : ""; lastMonth = `${y}-${m}`;
     const open = state.openRound===r.id;
@@ -3957,7 +4349,7 @@ function viewHistory(){
     return `${mh}<div class="rcard">
       <button data-act="toggle-round" data-id="${esc(r.id)}" aria-expanded="${open}">
         <div class="day"><b>${+m}/${+d}</b><small>${wd}</small></div>
-        <div class="mid"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div><div class="strip">${r.holes.map(h=>`<i class="q-${TONEH(h)}"></i>`).join("")}</div></div>
+        <div class="mid"><div class="course-line"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div>${best && best.count>1 && best.score===t.score ? `<span class="medalBest"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#c08c1a"><path d="M2 6l5.6 4.2L12 3l4.4 7.2L22 6l-2.1 11H4.1zM4 19h16v2H4z"/></svg>ベスト</span>` : ""}</div><div class="strip">${r.holes.map(h=>`<i class="q-${TONEH(h)}"></i>`).join("")}</div></div>
         <div class="sc-tot"><b><span class="st-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>
       </button>
       ${open?`<div class="detail"><div class="paper hist-paper"><div class="rc-sc">${paperHalves(r)}</div></div>${puttsOn(r)||hasTr?`<div class="hist-extra">${puttsOn(r)?`<span>パット <b>${t.putts}</b></span>`:""}${hasTr?`<span>${[hasOb?"OB":"",hasPen?"1P":"",hasB?"バンカー":""].filter(Boolean).join("・")}</span>`:""}</div>`:""}${roundMates(r)}${state.demo?"":`<div class="memo-box">${r.memo?`<p class="memo-t">${esc(r.memo)}</p>`:""}<button class="memo-btn" data-act="memo-open" data-id="${esc(r.id)}">${r.memo?"メモを直す":"＋ メモを書く"}</button></div>
@@ -3981,16 +4373,81 @@ function ocrPrep(file){ return new Promise((ok,ng)=>{ const url=URL.createObject
 function ocrTurn(src,q){ return new Promise((ok,ng)=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"), sw=q%2===1; c.width=sw?img.height:img.width; c.height=sw?img.width:img.height;
     const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(q*Math.PI/2); x.drawImage(img,-img.width/2,-img.height/2); ok(c.toDataURL("image/jpeg",.85)); }; img.onerror=()=>ng(new Error("img")); img.src=src; }); }
 const OCR_ERR = { unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
+// サーバーがホールを振り直すため、OUTの行が混ざった兆候も端末でチェックする。
+function ocrProblem(r, expected){
+  const hs=r?.holes, n=hs?.length;
+  if(!Array.isArray(hs)||!n||n>18||!Array.isArray(r.cols)||r.cols.length>4||
+     hs.some((h,i)=>!h||!Array.isArray(h.yards)||h.yards.length!==r.cols.length||
+       (h.hole!=null&&h.hole!==i+1)||(h.par!=null&&![3,4,5].includes(h.par))||
+       h.yards.some(y=>y!=null&&(!Number.isInteger(y)||y<15||y>700)))) return "unsure";
+  if(expected && n!==expected) return "length";
+  if(n!==18 && !expected) return "";
+  if(n===9 && expected===9){
+    for(let k=0;k<r.cols.length;k++){
+      const y=hs.map(h=>h.yards[k]), total=r.totals?.yards?.[k];
+      if(total!=null&&y.every(v=>v!=null)&&y.reduce((a,b)=>a+b,0)!==total) return "half";
+    }
+  }
+  const t=r.totals||{};
+  if(n===18 && hs[9].par==null && hs[9].yards.every(y=>y==null)) return "row";
+  const pars=hs.map(h=>h.par);
+  if(!pars.some(Boolean)) return "unsure";
+  if(t.par!=null && pars.every(p=>p!=null) && pars.reduce((a,b)=>a+b,0)!==t.par) return "par";
+  if(n===18){
+    for(let k=0;k<r.cols.length;k++){
+      const ys=hs.map(h=>h.yards[k]), a=t.first?.[k], b=t.second?.[k];
+      const wrong=(v,z)=>z!=null&&v.every(y=>y!=null)&&v.reduce((s,y)=>s+y,0)!==z;
+      if(wrong(ys.slice(0,9),a)||wrong(ys.slice(9),b)) return "row";
+      if((a==null||b==null)&&wrong(ys,t.yards?.[k])) return "row";
+    }
+  }
+  return "";
+}
+function ocrJoin(a,b){
+  // 両方を読めても、ティーの並びが違うときは混ぜない。
+  if(a.cols.length!==b.cols.length || a.cols.some((x,k)=>String(x).trim().toLowerCase()!==String(b.cols[k]).trim().toLowerCase())) return null;
+  const holes=a.holes.concat(b.holes).map((h,i)=>({...h,hole:i+1}));
+  const first=a.totals?.yards||[], second=b.totals?.yards||[];
+  // 別々の小計から算出した値を独立した総計として使わない。
+  return {cols:a.cols.slice(),holes,totals:{first,second,yards:[]},yardsSkipped:!a.cols.length};
+}
 async function ocrRun(file){
-  state.ocr={busy:true}; render();
-  try{ const img=await ocrPrep(file); let j={};
-    // 確かめられる答えが出なかったときは、写真の向きを変えて読み直す（横向きに撮った写真は読み違えやすい）。左に90°→右に90°の順で、合わせて3回まで
-    for(const q of [0,3,1]){ state.ocr={busy:true, turn:q>0}; render();
-      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:q?await ocrTurn(img,q):img})}); j=await r.json().catch(()=>({}));
-      if(j.ok || !(j.error==="unsure"||j.error==="unreadable")) break; }
-    if(!j.ok){ state.ocr={err:OCR_ERR[j.error]||"読み取れませんでした。"}; render(); return; }
-    ocrApplyRes(j.result);
-  }catch(e){ state.ocr={err:"通信できませんでした。電波のあるところでお試しください。"}; render(); } }
+  const edit=state.courseEdit, mode=state.ocr?.mode||"auto", front=state.ocr?.front;
+  if(!edit||state.ocr?.busy) return;
+  const firstImage=state.ocr?.firstImage;
+  const expected=mode==="full"?18:mode==="split"?9:0;
+  let job;
+  const current=()=>state.courseEdit===edit&&state.ocr===job;
+  const busy=turn=>{state.ocr=job={busy:true,turn};render();};
+  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err};render();}};
+  busy(false);
+  try{
+    const img=await ocrPrep(file); let j={},issue="";
+    if(front&&firstImage===img) return fail("前半と同じ写真です。10〜18番の写真を選んでください。");
+    for(const q of [0,3,1]){
+      if(!current()) return;
+      if(q) busy(true);
+      const image=q?await ocrTurn(img,q):img;
+      if(!current()) return;
+      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
+      j=await r.json().catch(()=>({}));
+      if(!current()) return;
+      if(!j.ok){ if(!["unsure","unreadable"].includes(j.error)) return fail(OCR_ERR[j.error]||"読み取れませんでした。"); continue; }
+      issue=ocrProblem(j.result,expected);
+      if(!issue && front){
+        const joined=ocrJoin(front,j.result);
+        if(!joined) issue="cols";
+        else if(joined.cols.length && ocrRepeat(joined)) issue="same";
+        else { issue=ocrProblem(joined,18); j.result=joined; }
+      }
+      if(issue) continue;
+      if(mode==="split"&&!front){ state.ocr={mode,front:j.result,firstImage:img}; render(); return; }
+      ocrApplyRes(j.result,mode!=="auto"); return;
+    }
+    fail(({length:expected===18?"18ホール全部を確認できません。前半と後半を別々に撮ることもできます。":"9ホール分だけを大きく写してください。",half:"距離と小計が一致しません。9ホール分とその小計だけを写してください。",row:"後半の並びや距離を確認できません。OUT・INの行も含めて撮り直してください。",par:"パーの数字が一致しません。表を大きく写してください。",cols:"前半と後半の距離の列が違います。同じ列が入るように撮ってください。",same:"前半と後半が同じです。10〜18番の写真を選んでください。"})[issue]||OCR_ERR[j.error]||OCR_ERR.unsure);
+  }catch(e){ fail("読み取りに失敗しました。写真と通信状態を確かめてください。"); }
+}
+
 /* 9ホールしかないコースのスコアカードを「同じ表を2つ並べて18H」にしてあることがある → 前半と後半が全部同じなら、9ホールのコースとして入れられる */
 function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
   if(!r.holes.some(h=>h.yards.some(y=>y!=null))) return false;   // ヤードがない（パーだけ読んだ）ときは、パーがたまたま同じ並びの18ホールかもしれないので、9ホールにしない
@@ -3998,7 +4455,9 @@ function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
 const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
   const o=state.ocr; if(!o) return ""; let body;
-  if(o.tip){
+  if(o.front&&!o.busy&&!o.err){
+    body=`<p>前半9ホールを読み取りました</p><p class="ocr-msg">次は10〜18番とINの小計を写してください。距離の列は前半と同じ順で入れてください。</p><button data-act="ocr-go">後半を撮る・選ぶ</button><button data-act="ocr-close">中止する</button>`;
+  } else if(o.tip){
     // 絵: 線画のスマホの中に、真ん中に折り目のある1枚のスコアカード。○は横向きで画面いっぱい、×は「小さい・影や反射・ななめ」
     // スコアカード: 1枚の紙の真ん中に折り目、左右に表（ピンクの見出し・紺のホール番号・色つきのヤードの列・赤いパーの列・書きこむ欄）
     const half=(x,y,w,h)=>{ const hd=h*.2, ty=y+hd, th=h-hd, cw=w*.085, n=6, cols=["#1E3A8A","#BBD9F2","#DADDDC","#F6E48C","#F2C4D4"]; let g=`<rect x="${x}" y="${y}" width="${w*.56}" height="${hd}" fill="#E9798C"/>`;
@@ -4021,9 +4480,11 @@ function ocrSheet(){
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(22,1,44,68,false,card(27,19,34,19))}</svg><b>小さい</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,card(13,19,48,32)+glare)}</svg><b>影・反射</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,`<g transform="rotate(-15 37 35)">${card(15,22,44,26)}</g>`)}</svg><b>ななめ</b></div></div>
-      <button class="primary" data-act="ocr-go">写真を撮る・選ぶ</button><button data-act="ocr-close">閉じる</button>`; }
+      <div class="ocr-modes" role="group" aria-label="撮り方">${[["auto","自動"],["full","18H 全体"],["split","18H 分割"]].map(([v,t])=>`<button data-act="ocr-mode" data-v="${v}" aria-pressed="${(o.mode||"auto")===v}">${t}</button>`).join("")}</div>
+      ${o.mode==="split"?"<p class='ocr-msg'>まず1〜9番とOUTの小計を写してください。次に後半を撮ります。</p>":""}
+      <button class="primary" data-act="ocr-go">${o.mode==="split"?"前半を撮る・選ぶ":"写真を撮る・選ぶ"}</button><button data-act="ocr-close">閉じる</button>`; }
   else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-close">閉じる</button>`;
+  else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
@@ -4032,8 +4493,8 @@ function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; 
   e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
 /* 読み取った結果を、そのままコース編集に入れる。読めなかった数字（空欄）は赤い枠にする。
    印刷の合計は画面には出さず、裏の計算に使う: 列の中の抜けが1か所だけなら、合計から引き算で出して入れる（赤い枠のまま、確認してもらう） */
-function ocrApplyRes(res){
-  const e=state.courseEdit; if(!e) return; const half=ocrHalf({res}), N=half?res.holes.length/2:res.holes.length;
+function ocrApplyRes(res,keep18=false){
+  const e=state.courseEdit; if(!e) return; const half=!keep18&&ocrHalf({res}), N=half?res.holes.length/2:res.holes.length;
   if(N<1||N>18){ state.ocr={err:`ホール数が${N}になっています。表の全体が写るように撮り直してください。`}; render(); return; }
   const use=res.cols.map((_,k)=>k).slice(0,4), names=res.cols.map((c,k)=>c||GN_DEF[k]), T=res.totals||{};
   const fillOne=(vals, lo, hi, total)=>{ const ids=[]; for(let i=lo;i<hi;i++) ids.push(i); const nulls=ids.filter(i=>vals[i]==null); if(nulls.length!==1||total==null) return;
@@ -4048,7 +4509,7 @@ function ocrApplyRes(res){
   const full=res.holes.map((h,i)=>{ const x={par:h.par||3, yards:null, _n:{p:h.par==null, y:[]}}; cols.forEach((c,j)=>{ x[YK[j]]=c.vals[i]||null; x._n.y[j]=c.was[i]&&!c.sure[i]; }); return x; });   // 全ホール分を覚えておく（あとでホール数を増やすと戻る）
   e.holes=full.slice(0,N); e.np=Math.max(1,use.length); e.two=e.np>1; e.gn=gnFull(use.map(k=>names[k])); e.all=full; e.warned=false;
   const sl=e.holes;
-  e.ocrNote={ repeat:ocrRepeat(res), blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
+  e.ocrNote={ repeat:half, blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
   state.ocr=null; render(); window.scrollTo({top:0}); }
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
 const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.noYards?"<br>パーだけを入れました（ヤードは入れていません）。ヤードは記録画面に出すための数字で、入れなくても記録と分析はできます。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
@@ -4107,7 +4568,7 @@ async function shotCard(card){
     onclone: doc => { const st=doc.createElement("style"); st.textContent="*,*::before,*::after{animation:none!important;transition:none!important;opacity:1}.paper.best .rc-score b{background:none!important;color:#B8860B!important;-webkit-text-fill-color:#B8860B!important}.result-card.paper.best .rc-stars i svg{animation-name:none!important;transform:none!important;opacity:1!important;filter:none!important}"
         +".result-card{border-radius:0!important;box-shadow:none!important}"
         // html2canvas は Barlow Condensed の数字を約1.7px下・少し左に描くので、記号の中の数字だけ逆向きに寄せて真ん中に見せる
-        +".rc-sc .mk3,.rc-rank i,.rc-rk{box-sizing:border-box!important;padding:0 0 3px 1.5px!important}"; doc.head.appendChild(st);
+        +".rc-sc .mk3,.rc-rank i,.rc-rk{box-sizing:border-box!important;padding:0 0 3px 1.5px!important}.rc-sc table .mk3.m-bogey{padding-top:.3em!important}"; doc.head.appendChild(st);
       doc.querySelectorAll(".result-card,.result-card *").forEach(el=>{ el.style.animation="none"; }); // キラキラは同じ位置のまま止めて写す
       // html2canvas は SVG に「写した瞬間の見た目」（動きの途中の大きさ・うすさ・光）を直接書きこむので、星は直接もとの形に戻す（光の filter は四角く切れて写るので外す）
       doc.querySelectorAll(".rc-stars svg").forEach(el=>{ el.style.transform="none"; el.style.opacity="1"; el.style.filter="none"; });
@@ -4161,7 +4622,7 @@ let coinN=0;
 const coinSVG = (sz=14, cls="") => { const i=++coinN; return `<svg class="coin ${cls}" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><defs><radialGradient id="cgf${i}" cx="34%" cy="26%" r="82%"><stop offset="0" stop-color="#FFF6B8"/><stop offset=".42" stop-color="#FFCB2E"/><stop offset="1" stop-color="#D68A06"/></radialGradient><linearGradient id="cgr${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset=".5" stop-color="#E8A417"/><stop offset="1" stop-color="#A85F00"/></linearGradient></defs><circle cx="12" cy="12" r="11.2" fill="url(#cgr${i})"/><circle cx="12" cy="12" r="9" fill="url(#cgf${i})" stroke="#B86E00" stroke-opacity=".55" stroke-width=".6"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/><path d="M12 6.8l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#C27C00" stroke="#FFE7A0" stroke-opacity=".7" stroke-width=".5" stroke-linejoin="round"/><path d="M5.6 9.6a7.2 7.2 0 0 1 5.4-4.1" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.5" stroke-linecap="round"/></svg>`; };
 /* ゲームのイラスト（小さなSVG。紺と金） */
 /* ゴースト: 同じコースの、自分の過去のベスト（対パーが一番良いラウンド。同じなら新しい方）。ホール数が同じものだけ */
-function ghostBest(player,courseId,N,exId){ const rs=state.rounds.filter(r=>r.player===player&&r.courseId===courseId&&r.id!==exId&&!r.practice&&r.holes&&r.holes.length===N); if(!rs.length) return null;
+function ghostBest(player,courseId,N,exId){ const rs=state.rounds.filter(r=>r.player===player&&r.courseId===courseId&&r.id!==exId&&!r.practice&&!r.nos&&r.holes&&r.holes.length===N); if(!rs.length) return null;
   return rs.reduce((a,r)=>{ const da=roundTotals(a).diff, dr=roundTotals(r).diff; return (dr<da||(dr===da&&(r.date||"")>(a.date||"")))?r:a; }); }
 const GAME_ILL = {
   ghost: ()=>`<span class="gm-ill"><svg viewBox="0 0 56 44" width="56" height="44"><g fill="#1F3A68"><g opacity=".26"><circle cx="38" cy="11.500" r="6.500"/><path d="M25 35c0-9 5.500-14.500 13-14.500S51 26 51 35z"/></g><circle cx="21" cy="14" r="7.500"/><path d="M6.500 41c0-10.500 6.500-17 14.500-17s14.500 6.500 14.500 17z"/></g></svg></span>`,
@@ -4447,7 +4908,6 @@ document.addEventListener("click", async ev => {
     }
     case "back-to-input": {
       const r=state.result; if(!r) { render(); break; }
-      if((state.draft && !state.draft.editing && state.draft.id!==r.id && state.draft.holes.some(x=>x.entered)) || state.cdraft){ toast("記録中のラウンドがあります。保存か破棄をしてから編集してください"); break; }
       openEdit(r,true); break;
     }
     case "trend-mode": state.trendTotal = b.dataset.v==="total"; LS.set("sc.trendTotal", state.trendTotal); render(); break;
@@ -4458,7 +4918,14 @@ document.addEventListener("click", async ev => {
     case "one-round": state.oneRound=b.dataset.id; state.trendSel=null; state.tab="stats"; LS.set("sc.tab","stats"); render(); window.scrollTo(0,0); break;
     case "one-off": { const id=state.oneRound; state.oneRound=null; state.trendSel=null; render(); window.scrollTo(0,0); break; }
     case "demo-on": state.demo=true; render(); break;
-    case "rename-yes": { const a=state.renameAsk; state.renameAsk=null; if(!a) break; renamePlayer(a.from, a.to); state.renameOk=a.to; render(); const st=$("[data-act=start]"); if(st) st.click(); break; }
+    case "rename-yes": {
+      const a=state.renameAsk;
+      if(!a) break;
+      if(!renamePlayer(a.from,a.to)){ writeErr(); break; }
+      state.renameAsk=null; state.renameOk=a.to; render();
+      $("[data-act=start]")?.click();
+      break;
+    }
     case "rename-other": { const a=state.renameAsk; state.renameAsk=null; if(!a) break; state.renameOk=a.to; render(); const st=$("[data-act=start]"); if(st) st.click(); break; }
     case "rename-no": { const a=state.renameAsk; state.renameAsk=null; if(a) state.sp=a.from; render(); break; }
     case "demo-off": state.demo=false; render(); break;
@@ -4470,14 +4937,16 @@ document.addEventListener("click", async ev => {
       state.renameOk=null;   // 画面を開いたまま日付が変わっても、えらんでいなければ今日
       if(!p){ $("#r-err").textContent="プレーヤーの名前を入れてください"; return; }
       if(!cid || cid==="__more"){ $("#r-err").textContent="コースを選んでください"; return; }
+      const selectedGreen=Number($("#r-green")?.value)||0;
       let c=state.courses.find(x=>x.id===cid);
       if(!c && cid.startsWith("preset:")){ const pc=PRESET_COURSES.find(x=>"preset:"+x.key===cid); if(!pc) return;
         c = { id:uid(), name:pc.name, presetKey:pc.key, holes:pc.holes.map((x,i)=>i?{...x}:{...x, pref:pc.pref, area:pc.area}), createdAt:Date.now() };
-        store.saveCourse(c).catch(()=>{}); // 端末に入れて、サーバーへは裏で送る（電波がなくても始められる）
-        const F=favs(); if(F.includes(cid)) LS.set("sc.favs", F.map(x=>x===cid?c.id:x)); }
+        try{ store.saveCourse(c,cid); }
+        catch(err){ writeErr(err); return; }
+      }
       if(!c) return;
       { const F=favs(); if(!F.includes(c.id)) LS.set("sc.favs",[...F,c.id]); }
-      LS.set("sc.lastCourse", c.id); state.pick=null; state.sp=null; state.sd=null;
+      LS.set("sc.lastCourse", c.id); state.pick=null; state.greenCourse=null; state.sp=null; state.sd=null;
       // キーボードが開いたまま・画面が下にずれたまま記録画面に入ると、iPhone で高さの計算がずれて図が小さくなることがあるので、閉じて上に戻す
       if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0,0);
       LS.set("sc.player",p);
@@ -4491,8 +4960,8 @@ document.addEventListener("click", async ev => {
         const N=c.holes.length;
         state.cdraft={ id:uid(), card:true, courseId:c.id, courseName:c.name, date:dt, holes:c.holes.map(x=>({par:x.par})), players:names.map(n=>({name:n, s:Array(N).fill(null), p:Array(N).fill(null)})), sel:{h:0,i:0,k:"s"}, game: gameFits(state.game, 1+mates.length) && state.game ? state.game : null, carry: !!state.skinCarry, ...(prac?{practice:true}:{}) };
         saveCDraft(); render(); break; }
-      const gs=courseGreens(c), gi=gs ? (+($("#r-green")||{}).value||0) : 0;
-      state.draft={ id:uid(), player:p, courseId:c.id, courseName:c.name, date:dt, gn:gs, holes:c.holes.map(x=>({par:x.par, yards:(gi&&x[YK[gi]])?x[YK[gi]]:(x.yards||null), ys:gs?gs.map((_,k)=>x[YK[k]]||null):null, gi, strokes:x.par, putts:2, dir:null, bunker:false, ob:false, pen:false, tee:null, club:null, entered:false, sT:false, pT:false})),
+      const gs=courseGreens(c), gi=gs && selectedGreen<gs.length ? selectedGreen : 0;
+      state.draft={ id:uid(), player:p, courseId:c.id, courseName:c.name, date:dt, gn:gs, holes:c.holes.map(x=>({par:x.par, yards:x[YK[gi]]||null, ys:gs?gs.map((_,k)=>x[YK[k]]||null):null, gi, strokes:x.par, putts:2, dir:null, bunker:false, ob:false, pen:false, tee:null, club:null, entered:false, sT:false, pT:false})),
         mates: mates.map(n=>({name:n, s:c.holes.map(x=>x.par), p:c.holes.map(()=>2), t:[], pt:[]})), game: gameFits(state.game, 1+mates.length) && state.game ? state.game : null, carry: !!state.skinCarry, ...(prac?{practice:true}:{}) }; // 同伴者は打数だけ（パーから増減）
       state.hole=0; saveDraft(); render(); break;
     }
@@ -4514,16 +4983,28 @@ document.addEventListener("click", async ev => {
         for(let i=0;i<d.holes.length;i++) for(let j=0;j<1+(d.mates||[]).length;j++) if(!touchedS(d,j,i)){ state.hole=i; saveDraft(); render(); toast(`${j?d.mates[j-1].name:d.player}の${i+1}Hの打数がまだです`); return; }
         if(fields().putts && d.holes.some(x=>x.pT===true)){ const i=d.holes.findIndex(x=>x.pT!==true); if(i>=0){ state.hole=i; saveDraft(); render(); toast(`パットが${i+1}Hで抜けています（全部入れるか、全部「入力」のままにしてください）`); return; } } }
       const anyP = d.editing || (fields().putts && idxF.some(i=>d.holes[i].pT===true));   // 編集のときは、パットの設定がOFFでも、もとのパットを消さない
-      const oldR = d.editing ? (state.rounds.find(x=>x.id===d.id)||{}) : {}, oldMemo = oldR.memo;
-      if(!d.editing && (d.mates||[]).length && !d.gid) d.gid=uid();   // いっしょに回った人のラウンドを結ぶ印（同じ日・同じコースの別のラウンドと混ざらないように）
+      const oldR=d.editing ? state.rounds.find(x=>x.id===d.id) : {};
+      if(d.editing && (!oldR || oldR.holes.length!==d.holes.length ||
+          (d.mateIds||[]).some(id=>!state.rounds.some(r=>r.id===id && r.holes.length===d.holes.length)))){
+        toast("元の記録が変わったため保存できません。履歴を確認してください");
+        break;
+      }
+      const oldMemo=oldR.memo;
+      if(!d.editing && (d.mates||[]).length && !d.gid) d.gid=d.id;   // いっしょに回った人のラウンドを結ぶ印（同じ日・同じコースの別のラウンドと混ざらないように）
       const pOnNew = d.editing ? (puttsOn(oldR) || idxF.some(i=>d.holes[i].putts>0)) : anyP;
-      const r={ id:d.id, player:d.player, courseId:d.courseId, courseName:d.courseName, date:d.date, createdAt:d.createdAt||Date.now(), ...(oldMemo?{memo:oldMemo}:{}), ...(oldR.practice||d.practice?{practice:true}:{}), ...(pOnNew?{pOn:true}:{}), ...(d.gid?{gid:d.gid}:{}),
+      const r={ id:d.id, player:d.player, courseId:d.courseId, courseName:d.courseName, date:d.date, createdAt:d.createdAt||Date.now(), ...(oldMemo?{memo:oldMemo}:{}), ...((d.editing?oldR.practice:d.practice)?{practice:true}:{}), ...(pOnNew?{pOn:true}:{}), ...(d.gid?{gid:d.gid}:{}),
         ...(partial?{nos:idxF.map(i=>i+1)}:(d.editing&&Array.isArray(d.nos)&&d.nos.length===d.holes.length?{nos:d.nos}:{})),   // 途中で終わったラウンドを編集しても、ホール番号は残す
         holes:idxF.map(i=>d.holes[i]).map(x=>({par:x.par, strokes:x.strokes, putts:anyP?x.putts:0, dir:x.dir, bunker:!!x.bunker, ob:evs(x,"ob").length>0, pen:evs(x,"pen").length>0, ...(Array.isArray(x.obC)&&x.obC.length?{obC:x.obC}:{}), ...(Array.isArray(x.penC)&&x.penC.length?{penC:x.penC}:{}), tee:x.tee||null, club:x.club||null, aim:x.aim||null, dirOn:x.dirOn||null, teeOn:x.teeOn||null})) };
-      state.saving=true; render(); rememberClubs(r);
-      const mr=(d.editing && Array.isArray(d.mateIds)) ? d.mateIds.map((id,k)=>{ const o=state.rounds.find(x=>x.id===id); return o ? {...o, holes:o.holes.map((h,i)=>({...h, strokes:d.mates[k].s[i]}))} : null; }).filter(Boolean) : (!d.editing && Array.isArray(d.mates)) ? d.mates.map((m,k)=>({ id:((d.mateIds2=d.mateIds2||[])[k]||(d.mateIds2[k]=uid())), card:true, ...(d.practice?{practice:true}:{}), player:m.name, courseId:d.courseId, courseName:d.courseName, date:d.date, createdAt:r.createdAt+k+1, ...(d.gid?{gid:d.gid}:{}), ...(partial?{nos:idxF.map(i=>i+1)}:{}),
+      const mr=(d.editing && Array.isArray(d.mateIds)) ? d.mateIds.map((id,k)=>{ const o=state.rounds.find(x=>x.id===id); return o ? {...o, holes:o.holes.map((h,i)=>({...h, strokes:d.mates[k].s[i]}))} : null; }).filter(Boolean) : (!d.editing && Array.isArray(d.mates)) ? d.mates.map((m,k)=>({ id:companionId(d,k+1), card:true, ...(d.practice?{practice:true}:{}), player:m.name, courseId:d.courseId, courseName:d.courseName, date:d.date, createdAt:r.createdAt+k+1, ...(d.gid?{gid:d.gid}:{}), ...(partial?{nos:idxF.map(i=>i+1)}:{}),
         holes:idxF.map(i=>({par:d.holes[i].par, strokes:m.s[i], putts:0, dir:null, bunker:false, ob:false, pen:false, tee:null, club:null})) })) : [];
-      try{ await Promise.all([r,...mr].map(x=>store.saveRound(x))); state.saving=false;
+      const conflict=puttConflict([r,...mr]);
+      if(conflict){
+        state.hole=idxF[conflict.h]; state.confirm=null;
+        saveDraft(); render(); toast(conflict.msg); break;
+      }
+      state.saving=true; render(); rememberClubs(r);
+      try{ await store.saveRounds([r,...mr]); state.saving=false;
+        if(state.fCourse!==r.courseId) state.fCourse="all";
         state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({start:startOf(d.ord,[d.holes.map(x=>x.strokes),...(d.mates||[]).map(m=>m.s)]), medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?peoriaHidden(idxF.length):null}, idxF); render(); }
       catch(e){ state.saving=false; render(); writeErr(e); }
       break;
@@ -4574,10 +5055,21 @@ document.addEventListener("click", async ev => {
     case "close-sheet": { const h0=state.draft&&state.draft.holes[state.hole]; if(h0) h0.clubAuto=false; state.sheet=null; state.clubFor=null; saveDraft(); render(); break; }
     case "mate-add": case "mate-set": case "mate-tog": case "mate-new": case "mate-last": {
       let v=matesList(); const act=b.dataset.act, n=String(act==="mate-new"?(($("#mp-new")||{}).value||""):(b.dataset.n||"")).trim(), ls=$(".mp-list"); state.mpScroll=ls?ls.scrollTop:0; { const bx=$("#mt-box"); state.mtScroll=bx?bx.scrollTop:0; }
-      if(act==="mate-last"){ const l=lastMates(); v=[0,1,2].map(i=>l[i]||""); }
+      if(act==="mate-last"){
+        const last=lastMates(), current=v.map(x=>x.trim()).filter(Boolean);
+        if(current.length && current.join("\n")!==last.join("\n") &&
+           !window.confirm(`入力した名前を前回の人（${last.join("・")}）に入れ替えますか？`)) break;
+        v=[0,1,2].map(i=>last[i]||"");
+      }
       else if(!n){ break; }
       else if(act==="mate-set"){ v[+b.dataset.i]=n; }
-      else if((act==="mate-tog"||act==="mate-new") && v.some(x=>x.trim()===n)){ if(act==="mate-tog"){ const l=v.map(x=>x.trim()).filter(x=>x && x!==n); v=[0,1,2].map(i=>l[i]||""); } }
+      else if((act==="mate-tog"||act==="mate-new") && v.some(x=>x.trim()===n)){
+        if(act==="mate-tog"){
+          const names=v.map(x=>x.trim()).filter(Boolean);
+          names.splice(names.lastIndexOf(n),1);
+          v=[0,1,2].map(i=>names[i]||"");
+        }
+      }
       else { const i=v.findIndex(x=>!x.trim()); if(i<0){ toast("一緒に回れるのは3人までです"); break; } v[i]=n; }
       state.mates=v; LS.set("sc.mates",v); render(); break; }
     case "mate-clear": { const v=matesList(); v[+b.dataset.i]=""; state.mates=v; LS.set("sc.mates",v); render(); break; }
@@ -4586,10 +5078,11 @@ document.addEventListener("click", async ev => {
     case "close-holes": state.holesSheet=false; render(); break;
     case "set-holes": setHoles(+b.dataset.n); break;
     case "ocr-pick": state.ocr={tip:true}; render(); break;
+    case "ocr-mode": state.ocr={tip:true,mode:b.dataset.v}; render(); break;
     case "ocr-go": { const f=$("#ocr-file"); if(f) f.click(); break; }
     case "ocr-close": state.ocr=null; render(); break;
     case "set-np": { const e=state.courseEdit; if(e){ e.np=+b.dataset.n; e.two=e.np>1; render(); } break; }
-    case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys && x.ys[ni]){ x.gi=ni; x.yards=x.ys[ni]; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
+    case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
     case "open-clubs": state.clubBack=state.sheet; state.clubEdit=myClubs(); state.sheet="clubs"; render(); break;
     case "close-clubs": { const l=(state.clubEdit||[]).map(x=>String(x).trim()).filter(Boolean); setClubs(l.length?l:CLUBS); state.clubCustom=null; state.clubEdit=null; state.sheet=state.clubBack||null; state.clubBack=null; render(); break; }
     case "club-out": state.clubEdit=state.clubEdit.filter(x=>x!==b.dataset.v); setClubs(state.clubEdit); render(); break;
@@ -4604,17 +5097,52 @@ document.addEventListener("click", async ev => {
     case "resume": d.paused=false; saveDraft(); render(); break;
     case "discard": state.draft=null; state.confirm=null; saveDraft(); render(); break;
     case "cancel-confirm": state.confirm=null; render(); break;
-    case "ask-del-round": state.confirm="del:"+b.dataset.id; render(); break;
-    case "del-round": state.confirm=null; await store.delRound(b.dataset.id); toast("削除しました"); break;
+    case "ask-del-round": case "del-round": {
+      const id=b.dataset.id;
+      if(editingIds().has(id)){
+        state.confirm=null; render();
+        toast("編集中のラウンドです。編集を終えてから削除してください");
+        break;
+      }
+      if(a==="ask-del-round"){ state.confirm="del:"+id; render(); break; }
+      state.confirm=null;
+      const deleted=store.delRound(id);
+      render();
+      toast(deleted?"削除しました":"削除できませんでした。端末の空きを確かめてください");
+      break;
+    }
     case "menu-open": state.menu=true; render(); break;
     case "menu-close": state.menu=false; render(); break;
     case "bk-open": state.bkMenu=true; render(); break;
     case "bk-close": state.bkMenu=false; render(); break;
     case "memo-open": state.memoId=b.dataset.id; render(); { const t=document.getElementById("memo-in"); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } } break;
     case "memo-close": state.memoId=null; render(); break;
-    case "prac-toggle": { const r=state.rounds.find(x=>x.id===b.dataset.id); if(!r) break; if(r.practice) delete r.practice; else r.practice=true; store.saveRound(r).catch(writeErr); toast(r.practice?"練習ラウンドにしました":"ふつうのラウンドに戻しました"); break; }
-    case "memo-save": { const r=state.rounds.find(x=>x.id===state.memoId), t=document.getElementById("memo-in"); state.memoId=null;
-      if(r && t){ const v=t.value.trim().slice(0,MEMO_MAX); if(v) r.memo=v; else delete r.memo; if(state.result && state.result.id===r.id) state.result=r; store.saveRound(r).catch(writeErr); toast(v?"メモを保存しました":"メモを消しました"); } else render(); break; }
+    case "prac-toggle": {
+      const current=state.rounds.find(x=>x.id===b.dataset.id);
+      if(!current) break;
+      const r={...current};
+      if(r.practice) delete r.practice; else r.practice=true;
+      try{
+        await store.saveRounds([r],{requireLocal:true});
+        render();
+        toast(r.practice?"練習ラウンドにしました":"ふつうのラウンドに戻しました");
+      }catch(e){ writeErr(e); }
+      break;
+    }
+    case "memo-save": {
+      const current=state.rounds.find(x=>x.id===state.memoId), input=$("#memo-in");
+      if(!current || !input){ toast("元の記録が見つかりません。メモをコピーしてから閉じてください"); break; }
+      const r={...current}, value=input.value.trim().slice(0,MEMO_MAX);
+      if(value) r.memo=value; else delete r.memo;
+      try{
+        await store.saveRounds([r],{requireLocal:true});
+        if(state.result?.id===r.id) state.result=r;
+        if(state.resultGroup) state.resultGroup=state.resultGroup.map(x=>x.id===r.id?r:x);
+        state.memoId=null; render();
+        toast(value?"メモを保存しました":"メモを消しました");
+      }catch(e){ writeErr(e); }
+      break;
+    }
     case "file-save": state.bkMenu=false; render(); await fileSave(); break;
     case "file-pick": { const f=$("#bk-file"); if(f) f.click(); break; }
     case "restore": state.bkMenu=false; state.dataAsk={ kind:"restore", step:"name", name:LS.get("sc.player","") }; render(); break;
@@ -4623,8 +5151,6 @@ document.addEventListener("click", async ev => {
     case "data-cancel": state.dataAsk=null; render(); break;
     case "edit-round": {
       const r=state.rounds.find(x=>x.id===b.dataset.id); if(!r) return;
-      // 記録中・中断中のラウンドがあるときに上書きしない
-      if((state.draft && !state.draft.editing && state.draft.holes.some(x=>x.entered)) || state.cdraft){ toast("記録中のラウンドがあります。保存か破棄をしてから編集してください"); break; }
       openEdit(r,false); break;
     }
     case "new-course": state.courseEdit=newCourse(); render(); break;
@@ -4640,8 +5166,12 @@ document.addEventListener("click", async ev => {
       if(!e.warned && e.holes.some(h=>needP(h)||(h._n&&h._n.y.some((f,j)=>f&&!h[YK[j]])))){ e.warned=true; $("#c-err").textContent="赤い枠のところは、読み取れませんでした。スコアカードを見て入れてください。このままでよければ、もう一度「保存する」を押してください。"; const r=document.querySelector(".par-grid .need"); if(r) r.scrollIntoView({block:"center",behavior:"smooth"}); return; }
       const c={ id:e.id, name:e.name.trim(), holes:e.holes.map(x=>{ const o={par:x.par, yards:x.yards||null}; for(let k=1;k<(e.np||1);k++) if(x[YK[k]]) o[YK[k]]=x[YK[k]]; return o; }), createdAt:e.createdAt||Date.now() };
       if((e.np||1)>1 && c.holes.some(x=>YK.slice(1).some(k=>x[k]))) c.holes[0].gn=e.gn.slice(0,e.np).map((n,i)=>n||GN_DEF[i]);
+      if(e.presetKey) c.presetKey=e.presetKey;
       if(e.pref) c.holes[0].pref=e.pref; if(e.area) c.holes[0].area=e.area;
-      try{ await store.saveCourse(c); { const F=favs().filter(x=>x!==e.presetId); if(!F.includes(c.id)) LS.set("sc.favs",[...F,c.id]); } state.courseEdit=null; toast("コースを保存しました"); render(); }catch(err){ writeErr(err); }
+      try{
+        store.saveCourse(c,e.presetId);
+        state.courseEdit=null; toast("コースを保存しました"); render();
+      }catch(err){ writeErr(err); }
       break;
     }
   }

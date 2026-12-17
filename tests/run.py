@@ -683,6 +683,23 @@ with sync_playwright() as pw:
     C(pg, "[data-act=set-g][data-g='1']"); pg.wait_for_timeout(200)
     check("ヤードのパターン: B に切りかえると全ホールが B のヤード（110）", "110" in pg.inner_text(".hc-m .yd"))
     check("ヤードのパターン: エラーなし", not errs); pg.context.close()
+    greens = [{"id": "gc", "name": "切替コース", "holes": [
+        {"par": 3, "yards": 100, "yards2": 110, "gn": ["MG", "SG"]},
+        {"par": 3, "yards": 90}]}]
+    pg, errs = open_page(b, {"sc.courses": greens, "sc.favs": ["gc"], "sc.player": json.dumps("たろう"), "sc.v2": 1}, offline=True)
+    # 用意済みコースの並び順に依存しないよう、検証するコースを選ぶ。
+    C(pg, "[data-act=open-pick]"); C(pg, '[data-act=pick-course][data-id="gc"]')
+    check("グリーン切替の対象は切替コース", pg.input_value("#r-course") == "gc" and pg.locator("#r-green option").count()==2)
+    pg.select_option("#r-green", "1")
+    C(pg, "[data-act=open-mates]")
+    C(pg, "[data-act=mates-done]")
+    check("同伴者を選んでもグリーンが変わらない", pg.input_value("#r-green") == "1")
+    C(pg, "[data-act=start]")
+    check("未登録の距離に別グリーンのヤードを表示しない", pg.evaluate("state.draft.holes.map(h=>h.yards)") == [110, None] and not errs)
+    C(pg, "[data-act=set-g][data-g='0']")
+    C(pg, "[data-act=set-g][data-g='1']")
+    check("空欄のホールも同じグリーンに切り替える", pg.evaluate("state.draft.holes.every(h=>h.gi===1) && state.draft.holes[1].yards===null") and not errs)
+    pg.context.close()
     # ホール数は1〜18を自由に（押したまま動かして選ぶ6×3の表）。減らしても増やし直すと数字が戻る
     pg, errs = open_page(b, {"sc.tab": "\"courses\"", "sc.mates": []}, offline=True)
     C(pg, "[data-act=new-course]"); pg.wait_for_timeout(300)
@@ -764,6 +781,38 @@ with sync_playwright() as pw:
     check("分析: ホール数が混ざっても青いカードは出ない", pg.query_selector(".hero-stat") is None)
     check("推移: ホール数が混ざるときは、いちばん多いホール数（18H）だけを図にして、切りかえも出る。外した回数を書く", pg.query_selector("[data-act=trend-mode]") is not None and "18H以外の結果はグラフに入れていません" in pg.inner_text("#main"))
     check("平均（混在）: エラーなし", not errs); pg.context.close()
+    # 途中終了の9番までと10番以降を、入力した順番でなくホール番号で分ける。
+    skipped = rnd(4, "A", 10, 3, 4, [1, 2, 3, 4, 10, 11, 12, 13, 14, 15])
+    pg, errs = open_page(b, {"sc.rounds": [skipped], "sc.player": json.dumps("たろう"), "sc.tab": json.dumps("history"), "sc.v2": 1}, offline=True)
+    C(pg, "[data-act=toggle-round]")
+    check("途中終了の履歴でOUTに10番以降を足さない", pg.evaluate("[...document.querySelectorAll('.hist-paper .half tr:last-child .sum')].map(x=>+x.textContent)") == [16,24])
+    C(pg, "[data-act=edit-round]")
+    C(pg, "[data-act=hole][data-i='3']")
+    check("途中終了の編集で4番から10番に進む案内", "10番ホールへ" in pg.inner_text("[data-act=next]"))
+    C(pg, "[data-act=next]")
+    C(pg, "[data-act=open-card]")
+    check("記録中のカードも元のホール番号と小計を表示", "10H" in pg.inner_text(".lc-sheet p") and
+          pg.evaluate("[...document.querySelectorAll('.lc-t .h td:not(.sum)')].map(x=>+x.textContent)") == skipped["nos"] and
+          pg.evaluate("[...document.querySelectorAll('.lc-t tr:last-child .sum')].map(x=>+x.textContent)") == [16,24] and not errs)
+    pg.context.close()
+    stats_data = {"sc.player": json.dumps("all"), "sc.tab": json.dumps("stats"), "sc.v2": 1}
+    own = {**rs1[0], "player": "all"}
+    practice = {**rnd(5, "練習場", 9, 3, 3), "player": "all", "practice": True}
+    pg, errs = open_page(b, {**stats_data, "sc.rounds": [own, practice, rs2[1]]}, offline=True)
+    check("allという名前でも分析は自分の通常ラウンドだけ", pg.locator(".recent .rr").count()==1 and
+          pg.evaluate("[...document.querySelectorAll('#f-course option')].map(o=>o.value)") == ["all","A"])
+    C(pg, "nav.tabs [data-tab=history]")
+    pg.select_option("#h-course", "練習場")
+    C(pg, "nav.tabs [data-tab=stats]")
+    check("練習だけのコースから分析に戻ると通常記録が見える", pg.locator(".recent .rr").count()==1 and pg.input_value("#f-course")=="all" and not errs)
+    pg.context.close()
+    pg, errs = open_page(b, {**stats_data, "sc.rounds": [{**skipped, "player":"all"}]}, offline=True)
+    check("途中終了だけなら直近の記録を表示して空の推移は出さない", pg.query_selector(".recent") is not None and not pg.query_selector("#ch-score"))
+    C(pg, "[data-act=stat-tab][data-v=shot]")
+    check("途中終了だけでもショットの集計が残る", pg.query_selector(".gauges") is not None and not pg.query_selector("#ch-on"))
+    C(pg, "[data-act=stat-tab][data-v=putt]")
+    check("途中終了だけでもパットの集計が残る", pg.query_selector(".putts") is not None and not pg.query_selector("#ch-putt") and not errs)
+    pg.context.close()
     # ゴースト × スコアカード入力: ゴーストの打数（見ているホール）とここまでの差が出る
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.inputMode": "\"card\"", "sc.mates": [], "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.game": "\"ghost\"", "sc.rounds": g1, "sc.fields": ALL}, offline=True)
     C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
@@ -870,6 +919,9 @@ with sync_playwright() as pw:
     check("スコアカード: ゲームの行は「ポイント」（ニアピンでも）", "ポイント" in pg.inner_text(".cd-game tr.gr .ft") or "ポイント" in pg.inner_text(".cd-game"))
     check("スコアカード: 4文字の名前も「…」にならない", pg.evaluate("[...document.querySelectorAll('.cdt thead th.nm')].filter(e=>e.textContent.trim()).every(e=>e.scrollWidth<=e.clientWidth)"))
     check("スコアカード: ボギー△・ダボ□・トリプル以上の二重□の記号が上下の行にはみ出さない", pg.evaluate("(()=>{const td=document.querySelector('.cdt tbody td.c-s'); const ok=['m-bogey','m-double','m-triple'].map(k=>{const m=document.createElement('span'); m.className='mk3 '+k; m.textContent='4'; td.appendChild(m); const r=m.getBoundingClientRect(); m.remove(); return r.height+2 <= td.getBoundingClientRect().height-4}); return ok.every(Boolean)})()"))
+    pg.set_viewport_size({"width":320,"height":568})
+    check("幅320pxの4人入力で4文字の名前が切れない", pg.evaluate("""(()=>{const names=[...document.querySelectorAll('.cdt thead th.nm')].filter(e=>e.textContent.trim().length===4); return names.length>=2 && names.every(e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth)})()"""))
+    pg.set_viewport_size({"width":375,"height":667})
     check("スコアカード: 左上はコース名だけ（日付・「スコアカード」・人数の行は出さない）", pg.query_selector(".rec-who span") is None and pg.query_selector(".rec-who b") is not None)
     check("スコアカード: H・PAR の下に空きの行はない（2行ぶち抜き）", pg.evaluate("document.querySelectorAll('.cdt thead th[rowspan]').length") == 2)
     C(pg, "[data-act=open-rules][data-v=nearpin]")
@@ -899,6 +951,8 @@ with sync_playwright() as pw:
     C(pg, "[data-act=demo-on]"); pg.wait_for_timeout(500)
     sm = lambda sel: pg.evaluate("s=>[...document.querySelectorAll(s)].map(e=>parseInt(e.textContent)).reduce((a,b)=>a+b,0)", sel)
     check("方向の十字の割合は整数で、5マスの合計が100になる（パー3）／4マスの合計が100（パー4・5）", sm(".heat.p3 .ht b") == 100 and sm(".heat.fw .ht b") == 100)
+    check("方向の十字のミスは淡い赤に濃い文字", pg.evaluate("""[...document.querySelectorAll('.heat .ht:not(.ctr)')].every(el=>getComputedStyle(el).color==='rgb(68, 32, 39)')"""))
+    check("真ん中とフェアウェイキープ率の表示が一致", pg.inner_text(".heat.fw .ctr b")==pg.inner_text(".heat.fw + p b"))
     check("方向の十字は横幅がコンパクト（260px以下）", pg.evaluate("document.querySelector('.heat').getBoundingClientRect().width") <= 260)
     pg.evaluate("state.statTab='score'; render()"); ad = pg.evaluate("[document.querySelectorAll('.alld-svg circle').length, (()=>{const e=document.querySelector('.alld-svg'); return e?e.getBoundingClientRect().width<=document.documentElement.clientWidth:false})()]")
     lg = pg.evaluate("document.querySelector('.alld-lg')?document.querySelector('.alld-lg').innerText:''")
@@ -1156,6 +1210,36 @@ with sync_playwright() as pw:
     check("ファイルから読み込む: HTMLを壊す文字の入ったIDの記録は取り込まない", pg.evaluate("(r)=>planImport([r],[]).add.length", bad) == 0 and pg.evaluate("(r)=>planImport([r],[]).add.length", bk_round(6, "たろう")) == 1)
     check("ファイルから戻した記録は、送り待ちの削除から外れる（サーバーからまた消えない）", pg.evaluate("(r)=>{ pdel([r.id,'zzz']); applyImport({add:[r],upd:[],courses:[]},true); return JSON.stringify(pdel()); }", bk_round(7, "たろう")) == '["zzz"]')
     pg.context.close()
+    pg, errs = open_page(b, {"sc.tab": json.dumps("history"), "sc.v2": 1}, offline=True)
+    course_file = os.path.join(os.path.dirname(fpath), "courses.json")
+    with open(course_file, "w", encoding="utf-8") as f:
+        json.dump({**data, "rounds": []}, f)
+    pg.set_input_files("#bk-file", course_file)
+    pg.wait_for_selector(".data-sheet")
+    C(pg, "[data-act=data-ok]")
+    check("コースだけのファイルも復元できる", pg.evaluate("JSON.parse(localStorage.getItem('sc.courses')).length===1 && !state.rounds.length") and not errs)
+    C(pg, "nav.tabs [data-tab=courses]")
+    check("復元したコースをマイコースから選べる", pg.query_selector("[data-act=edit-course][data-id=c1]") is not None and not errs)
+    versions = [{**data["rounds"][0], "updatedAt": stamp} for stamp in [10, 30, 20]]
+    check("バックアップ内の同じIDは最新の1件を使う", pg.evaluate("rs=>planImport(rs,[]).add.map(r=>r.updatedAt)", versions) == [30] and not errs)
+    pg.context.close()
+    pg, errs = open_page(b, {"sc.tab": json.dumps("history"), "sc.courses": [], "sc.v2": 1}, offline=True)
+    pg.set_input_files("#bk-file", fpath)
+    pg.wait_for_selector("[data-act=data-ok]")
+    pg.evaluate("""() => {
+      const original=Storage.prototype.setItem;
+      window.restoreStorage=()=>{ Storage.prototype.setItem=original; };
+      Storage.prototype.setItem=function(k,v){
+        if(k==='sc.rounds') throw new Error('QuotaExceededError');
+        return original.call(this,k,v);
+      };
+    }""")
+    C(pg, "[data-act=data-ok]")
+    check("復元失敗時は成功扱いにせず、再試行できる", pg.query_selector("[data-act=data-ok]") is not None and pg.evaluate("!state.rounds.length && !state.courses.length && !pending.length && !JSON.parse(localStorage.getItem('sc.courses')).length") and not errs)
+    pg.evaluate("restoreStorage()")
+    C(pg, "[data-act=data-ok]")
+    check("空きを作った後の再試行では各記録を1件ずつ復元", pg.evaluate("state.rounds.length===2 && state.courses.length===1 && !state.dataAsk") and not errs)
+    pg.context.close()
     # 手で書きかえた（形のおかしい）ファイルを読みこんでも、画面に NaN・undefined が出ない（読みこむときに数字を整える）
     pg, errs = open_page(b, {"sc.rounds": [bk_round(1, "たろう")], "sc.courses": bk_course, "sc.player": "\"たろう\"", "sc.v2": 1})
     odd = bk_round(5, "たろう"); odd["holes"][2]["putts"] = None; odd["holes"][3]["putts"] = 1.5; odd["holes"][4]["putts"] = 99; odd["holes"][5]["club"] = {"a": 1}; odd["holes"][6]["strokes"] = 3.4; odd["holes"][7]["dir"] = 7; odd["createdAt"] = "abc"; odd["courseName"] = None
@@ -1187,6 +1271,25 @@ with sync_playwright() as pw:
     RN = {"sc.player": "\"たろう\"", "sc.courses": bk_course, "sc.rounds": [bk_round(1, "たろう"), bk_round(2, "たろう"), bk_round(3, "はなこ")], "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.lastClubs": {"たろう|c1|0": "7I", "はなこ|c1|0": "9I"}, "sc.v2": 1}
     def rn_open():
         pg, errs = open_page(b, RN, offline=True); pg.fill("#r-player", "太郎"); C(pg, "[data-act=start]"); pg.wait_for_timeout(250); return pg, errs
+    pg, errs = rn_open()
+    pg.evaluate("""()=>{
+      const set=Storage.prototype.setItem;
+      window.restoreStorage=()=>{Storage.prototype.setItem=set};
+      Storage.prototype.setItem=function(k,v){
+        if(k==='sc.pending') throw new Error('QuotaExceededError');
+        return set.call(this,k,v);
+      };
+    }""")
+    C(pg, "[data-act=rename-yes]")
+    check("名前変更の保存失敗時は元の名前・履歴を保ち、開始しない",
+          pg.evaluate("""!state.draft && !state.cdraft && !!state.renameAsk && !pending.length &&
+          JSON.parse(localStorage.getItem('sc.player'))==='たろう' &&
+          JSON.parse(localStorage.getItem('sc.rounds')).filter(r=>r.player==='たろう').length===2 &&
+          JSON.parse(localStorage.getItem('sc.lastClubs'))['たろう|c1|0']==='7I'""") and not errs)
+    pg.evaluate("restoreStorage()")
+    C(pg, "[data-act=rename-yes]")
+    check("名前変更を再試行すると前の2回分も新しい名前に変わる", pg.evaluate("state.rounds.filter(r=>r.player==='太郎').length===2 && !!state.draft") and not errs)
+    pg.context.close()
     pg, errs = rn_open(); ask = pg.inner_text(".rename-sheet") if pg.query_selector(".rename-sheet") else ""
     C(pg, "[data-act=rename-yes]"); pg.wait_for_timeout(400)
     check("名前を変えて始める: 「これまでの記録（2回）も…」と聞き、「変える」で前の名前の記録・前回のクラブが新しい名前になって、ラウンドが始まる（ほかの人の記録はそのまま）",
@@ -1341,6 +1444,82 @@ with sync_playwright() as pw:
     old_pg, old_errs = pg, errs
     HM = [{**HR[0], "id": "e1"}, {"id": "e3", "card": True, "player": "はなこ", "courseId": "c1", "courseName": "テストコース", "date": "2026-10-10", "createdAt": 1000 + 5,
            "holes": [{"par": 3, "strokes": 3, "putts": 0} for _ in range(9)]}]
+    edit_data = {"sc.player": json.dumps("たろう"), "sc.tab": json.dumps("history"), "sc.courses": c9h, "sc.v2": 1}
+    for card, rid in [(True, "e1"), (False, "e2")]:
+        pg, errs = open_page(b, {**edit_data, "sc.rounds": HR}, offline=True)
+        pg.evaluate("id=>{state.openRound=id; render()}", rid)
+        C(pg, f"[data-act=edit-round][data-id={rid}]")
+        C(pg, "[data-act=ask-discard]")
+        C(pg, "[data-act=cd-pause]" if card else "[data-act=pause]")
+        C(pg, "nav.tabs [data-tab=history]")
+        pg.evaluate("id=>{state.openRound=id; render()}", rid)
+        C(pg, f"[data-act=ask-del-round][data-id={rid}]")
+        check(f"編集中の記録を削除できない {rid}", not pg.query_selector("[data-act=del-round]") and "編集中" in pg.inner_text("#toast"))
+        C(pg, f"[data-act=memo-open][data-id={rid}]")
+        pg.fill("#memo-in", "変更後")
+        C(pg, "[data-act=memo-save]")
+        C(pg, f"[data-act=prac-toggle][data-id={rid}]")
+        pg.evaluate("""id=>{
+          const r=state.rounds.find(x=>x.id===id);
+          state.dataAsk={kind:'file',step:'found',plan:planImport([{...r,updatedAt:r.updatedAt+1,memo:'復元'}],[])};
+          render();
+        }""", rid)
+        C(pg, "[data-act=data-ok]")
+        check(f"編集中の記録を復元で上書きしない {rid}", "編集中" in pg.inner_text("#toast") and pg.evaluate("id=>state.rounds.find(x=>x.id===id).memo", rid) == "変更後")
+        C(pg, "nav.tabs [data-tab=record]")
+        C(pg, "[data-act=cd-resume]" if card else "[data-act=resume]")
+        if not card:
+            C(pg, "[data-act=hole][data-i='8']")
+        C(pg, "[data-act=cd-finish]" if card else "[data-act=finish]")
+        check(f"再開後も新しいメモと練習の設定が残る {rid}", pg.evaluate("id=>{const r=state.rounds.find(x=>x.id===id); return [!!state.result,r.memo,!!r.practice]}", rid) == [True, "変更後", not card] and not errs)
+        pg.context.close()
+    pg, errs = open_page(b, {**edit_data, "sc.rounds": HR})
+    pg.evaluate("""()=>{
+      state.openRound='e1'; render();
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(k==='sc.rounds') throw new Error('QuotaExceededError');
+        return set.call(this,k,v);
+      };
+      const send=window.fetch;
+      window.deletes=0;
+      window.fetch=(u,o)=>{
+        if(o?.body && JSON.parse(o.body).action==='deleteRound') window.deletes++;
+        return send(u,o);
+      };
+    }""")
+    C(pg, "[data-act=ask-del-round][data-id=e1]")
+    C(pg, "[data-act=del-round][data-id=e1]")
+    check("端末で削除できなかったらサーバーにも削除を送らない", pg.evaluate("state.rounds.length===2 && !pdel().length && deletes===0 && JSON.parse(localStorage.getItem('sc.rounds')).length===2") and not errs)
+    pg.context.close()
+    pg, errs = open_page(b, {**edit_data, "sc.rounds": HR}, offline=True)
+    pg.evaluate("state.openRound='e2'; render()")
+    C(pg, "[data-act=edit-round][data-id=e2]")
+    pg.evaluate("state.draft.holes[0].strokes=6")
+    C(pg, "[data-act=ask-discard]")
+    C(pg, "[data-act=pause]")
+    C(pg, "nav.tabs [data-tab=history]")
+    C(pg, "[data-act=toggle-round][data-id=e1]")
+    C(pg, "[data-act=edit-round][data-id=e1]")
+    check("中断した編集は他の履歴で上書きしない", pg.evaluate("state.draft?.id==='e2' && !state.cdraft && JSON.parse(localStorage.getItem('sc.draft')).holes[0].strokes===6") and not errs)
+    pg.context.close()
+    with_putts = {**HM[1], "holes": [{"par": 3, "strokes": 4, "putts": 2} for _ in range(9)]}
+    pg, errs = open_page(b, {**edit_data, "sc.rounds": [HM[0], with_putts]}, offline=True)
+    pg.evaluate("state.openRound='e1'; render()")
+    C(pg, "[data-act=edit-round][data-id=e1]")
+    C(pg, "[data-act=cd-cell][data-h='1'][data-i='1'][data-k=s]")
+    C(pg, "[data-act=cd-key][data-v=del]")
+    C(pg, "[data-act=ask-discard]")
+    pg.evaluate("cardFinish(null,true)")
+    check("編集途中にホールを抜いて保存できない", not pg.query_selector("[data-act=cd-finish-early]") and pg.evaluate("!!state.cdraft && state.rounds.every(r=>r.holes.length===9)") and not errs)
+    C(pg, "[data-act=cancel-confirm]")
+    C(pg, "[data-act=cd-key][data-v='1']")
+    C(pg, "[data-act=cd-finish]")
+    check("同伴者のパット数以下の打数は保存せず入力位置を戻す", pg.evaluate("state.cdraft?.sel?.h===1 && state.cdraft.sel.i===1 && state.rounds.find(r=>r.id==='e3').holes[1].strokes===4") and not errs)
+    C(pg, "[data-act=cd-key][data-v='3']")
+    C(pg, "[data-act=cd-finish]")
+    check("打数訂正後は元のパット数で保存できる", pg.evaluate("state.rounds.find(r=>r.id==='e3').holes[1].putts===2 && !state.cdraft") and not errs)
+    pg.context.close()
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": HM, "sc.courses": c9h, "sc.tab": "\"history\"", "sc.v2": 1}, offline=True)
     pg.evaluate("state.openRound='e1'; render()"); C(pg, "[data-act=edit-round][data-id=e1]"); pg.wait_for_timeout(300)
     two = pg.evaluate("state.cdraft && state.cdraft.players.length")
@@ -1427,6 +1606,54 @@ with sync_playwright() as pw:
     pts = pg.evaluate("[...document.querySelectorAll('.pt b, .gtag')].map(e=>e.textContent.trim()).join()")
     check("詳しい入力: 5番だけ入れたとき、ゲームの点は5番の分だけ（未入力のホールのパーを数えない）", pts == "2,2" and not errs)
     pg.context.close()
+    # 容量不足で失敗した後も、同じ下書きから同じ組・同じ人のIDで再送する。
+    for mode in ["hole", "card"]:
+        pg, errs = open_page(b, {"sc.fields": NONE, "sc.player": json.dumps("たろう"), "sc.mates": ["はなこ"], "sc.inputMode": json.dumps(mode), "sc.v2": 1}, offline=True)
+        start_preset(pg, "firtree")
+        if mode == "hole":
+            walk(pg)
+        else:
+            pg.evaluate("state.cdraft.players.forEach(p=>p.s.fill(3)); render()")
+        pg.evaluate("""()=>{
+          window.origDraft=JSON.stringify(state.draft || state.cdraft);
+          const set=Storage.prototype.setItem;
+          window.restoreStorage=()=>{Storage.prototype.setItem=set};
+          Storage.prototype.setItem=function(k,v){
+            if(k==='sc.rounds') throw new Error('QuotaExceededError');
+            return set.call(this,k,v);
+          };
+        }""")
+        finish = "[data-act=finish]" if mode == "hole" else "[data-act=cd-finish]"
+        C(pg, finish)
+        before = pg.evaluate("pending.map(r=>[r.id,r.gid])")
+        pg.evaluate("""()=>{
+          restoreStorage();
+          state[state.cdraft?'cdraft':'draft']=JSON.parse(origDraft);
+          render();
+        }""")
+        C(pg, finish)
+        check(f"再読み込み後の保存でも2人分が重複しない {mode}", len(before)==2 and pg.evaluate("pending.map(r=>[r.id,r.gid])")==before and pg.evaluate("state.rounds.length===2 && !!state.result") and not errs)
+        pg.context.close()
+    pg, errs = open_page(b, {**edit_data, "sc.rounds": HR}, offline=True)
+    pg.evaluate("state.openRound='e2'; render()")
+    C(pg, "[data-act=memo-open][data-id=e2]")
+    pg.fill("#memo-in", "風が強い")
+    pg.evaluate("window.dispatchEvent(new StorageEvent('storage',{key:'sc.pending'}))")
+    check("別画面の送信待ち更新で書きかけのメモが消えない", pg.input_value("#memo-in")=="風が強い" and not errs)
+    pg.evaluate("""()=>{
+      const set=Storage.prototype.setItem;
+      window.restoreStorage=()=>{Storage.prototype.setItem=set};
+      Storage.prototype.setItem=function(k,v){
+        if(k==='sc.rounds') throw new Error('QuotaExceededError');
+        return set.call(this,k,v);
+      };
+    }""")
+    C(pg, "[data-act=memo-save]")
+    check("メモの端末保存に失敗したら入力を残す", pg.input_value("#memo-in")=="風が強い" and pg.evaluate("!pending.length") and not errs)
+    pg.evaluate("restoreStorage()")
+    C(pg, "[data-act=memo-save]")
+    check("メモを再試行できる", pg.evaluate("!state.memoId && state.rounds.find(r=>r.id==='e2').memo==='風が強い'") and not errs)
+    pg.context.close()
     # (c) 保存に失敗したとき（端末の容量不足）は、下書きを消さず、保存完了にしない。もう一度押せば1つだけ保存される
     pg, errs = open_page(b, {"sc.fields": NONE, "sc.player": "\"たろう\"", "sc.v2": 1})
     start_preset(pg, "firtree"); walk(pg, 8); pg.wait_for_timeout(200)
@@ -1463,6 +1690,7 @@ with sync_playwright() as pw:
     check("スネーク: 5番から回るとき、最後の持ち主は「1番」ではなく「18番に近い方」（番号の小さい1番は、回った順では最後）",
           pg.evaluate("marksCalc({0:[0],8:[1]},2,Array(9).fill(3),false,4).holder") == 0 and pg.evaluate("marksCalc({0:[0],8:[1]},2,Array(9).fill(3),false,0).holder") == 1)
     check("remapEx: 開始ホールも詰め直す（途中終了）", pg.evaluate("remapEx({start:10,medals:{},pins:{},marks:{}},[9,10,11]).start") == 1)
+    check("1番から連続して途中終了しても対象外の印は除く", pg.evaluate("remapEx({start:3,medals:{0:[1,0],2:[0,4]},pins:{2:1},marks:{2:[1]}},[0,1])") == {"start":0,"medals":{"0":[1,0]},"pins":{},"marks":{}})
     pg.context.close()
 
     # 20. Web版（Cloudflare Pages + D1）: ローカルの代わりのサーバー（tests/cf-server.mjs）で本物の functions/api.js を動かす
@@ -1474,7 +1702,7 @@ with sync_playwright() as pw:
         src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         src = (src.replace("setTimeout(checkUpdate, 1500);", "").replace("setTimeout(maybeShowA2HS, 2500);", "").replace("const state = {", "const state = window.state = {")
                   .replace("async function connect(){", "window.connect=async()=>{ await backup(); await legacyPull(); }; window.realConnect=()=>connect(); window.backup=()=>backup(); window.pendN=()=>pendN(); async function connect(){")
-                  .replace("function ocrApplyRes(", "window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
+                  .replace("function ocrApplyRes(", "window.ocrProblem=ocrProblem; window.ocrJoin=ocrJoin; window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
         src = src.replace("<body>", "<body><script>if(!sessionStorage.t){sessionStorage.t=1;localStorage.clear();localStorage.setItem('sc.player',JSON.stringify('たろう'));localStorage.setItem('sc.flickTip','true');localStorage.setItem('sc.presets','1');localStorage.setItem('sc.tapSel','0');localStorage.setItem('sc.fields',JSON.stringify(%s));}</script>" % json.dumps(ALL), 1)
         open(os.path.join(ROOT, "_test_cf.html"), "w", encoding="utf-8").write(src)
         ctx = b.new_context(viewport={"width": 375, "height": 667}, service_workers="block"); pg = ctx.new_page(); errs = []
@@ -1554,6 +1782,20 @@ with sync_playwright() as pw:
         pg.fill("#c-name", "赤い枠のテスト"); C(pg, "[data-act=save-course]"); pg.wait_for_timeout(400)
         check("写真読み取り: 数字が入っている赤い枠は、1回の「保存する」でそのまま保存できる", pg.evaluate("!state.courseEdit") and pg.evaluate("state.courses.some(c=>c.name==='赤い枠のテスト')"))
         C(pg, "[data-act=new-course]"); pg.wait_for_timeout(200)
+        # 18H の前後半と、OUT の行がホールに混ざった場合。すべて架空の応答。
+        cases82 = pg.evaluate("""() => {
+          const part=y=>({cols:['REG'],holes:Array.from({length:9},(_,i)=>({hole:i+1,par:3,yards:[y+i]})),totals:{par:27,yards:[9*y+36]}});
+          const a=part(80), b=part(110), r=ocrJoin(a,b);
+          const shifted=JSON.parse(JSON.stringify(r)); shifted.holes[9]={hole:10,par:null,yards:[null]};
+          const bad=part(90); bad.totals.yards[0]++;
+          return {partial:ocrProblem(a,18), joined:ocrProblem(r,18)===''&&r.holes.length===18&&r.holes[9].yards[0]===110&&r.holes[17].yards[0]===118&&r.holes[17].hole===18,
+            shifted:ocrProblem(shifted,18), wrong:ocrProblem(bad,9), cols:ocrJoin(a,{...b,cols:['RED']})===null};
+        }""")
+        check("18H全体では9Hだけの回答を入れない", cases82["partial"]=="length")
+        check("18H分割で10番と18番の番号・距離がずれない", cases82["joined"])
+        check("18HでOUT混入が疑われる10番の空行は読み直す", cases82["shifted"]=="row")
+        check("分割の小計が違うときは読み直す", cases82["wrong"]=="half")
+        check("前半と後半で距離の列が違えば結合しない", cases82["cols"])
         oc = json.loads(subprocess.run(["node", os.path.join(ROOT, "tests", "ocr-check.mjs")], capture_output=True, text=True).stdout.strip().splitlines()[-1])
         check("写真読み取り（サーバー）: 答えが途中で切れたら、パーだけを読み直す（合計と合う方を使う）", oc.get("broken") is True)
         check("写真読み取り（サーバー）: ヤードが5列以上なら、ヤードを捨ててパーだけ", oc.get("many") is True)
@@ -1624,6 +1866,22 @@ with sync_playwright() as pw:
     trs = [trd(1, "たろう", "2026-11-01", 1000), trd(2, "ふゆこ", "2026-11-01", 1001), trd(3, "まさる", "2026-11-01", 1002), trd(4, "たろう", "2026-10-01", 500), trd(5, "ふゆこ", "2026-10-01", 501), trd(6, "さくら", "2026-09-01", 300), trd(7, "たろう", "2026-09-01", 299)]
     TL = {"sc.player": "\"たろう\"", "sc.mates": ["ふゆこ", "", ""], "sc.courses": tc, "sc.rounds": trs, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.v2": 1}
     MV = "[0,1,2].map(i=>document.querySelector('#r-mate'+i).value).join()"
+    near = [{**trd(i, name, "2026-11-01", 1000+i*10000), "gid": group}
+            for i, (name, group) in enumerate([("たろう","a"), ("ふゆこ","a"), ("たろう","b"), ("まさる","b")])]
+    pg, errs = open_page(b, {**TL, "sc.rounds": near, "sc.mates": []}, offline=True)
+    C(pg, "[data-act=open-mates]")
+    C(pg, "[data-act=mate-last]")
+    check("前回と同じ人: 1分以内の別の組を混ぜない", pg.evaluate(MV) == "まさる,,")
+    pg.fill("#r-mate1", "ふゆこ")
+    chip = '.mt-chip[data-n="ふゆこ"]'
+    check("手入力でもチェックを更新して入力欄を維持", pg.query_selector(chip + '.on[aria-pressed=true] i') is not None and pg.evaluate("document.activeElement.id") == "r-mate1" and not pg.query_selector(".mt-lastbtn.on"))
+    pg.fill("#r-mate2", "ふゆこ")
+    C(pg, chip)
+    check("同名の人は1人ずつ外す", pg.evaluate(MV) == "まさる,ふゆこ," and pg.query_selector(chip + ".on") is not None)
+    pg.once("dialog", lambda dialog: dialog.dismiss())
+    C(pg, "[data-act=mate-last]")
+    check("前回の人への入れ替えを取り消せる", pg.evaluate(MV) == "まさる,ふゆこ," and not errs)
+    pg.context.close()
     pg, errs = open_page(b, TL, offline=True)
     C(pg, "[data-act=open-mates]")
     chips0 = pg.evaluate("[...document.querySelectorAll('.mt-chip')].map(e=>e.dataset.n)")
@@ -1703,6 +1961,15 @@ with sync_playwright() as pw:
     lc = [{"id": "c1", "name": "ファーツリーカントリークラブ", "holes": [{"par": 3, "yards": 100}] * 9, "createdAt": 1}]
     def lrd(i, st, d): return {"id": "b%d" % i, "player": "たろう", "courseId": "c1", "courseName": lc[0]["name"], "date": d, "createdAt": i, "holes": [{"par": 3, "strokes": st, "putts": 2}] * 9}
     hh = {}
+    short = lrd(3, 3, "2026-11-19")
+    short.update(nos=[1, 2], holes=short["holes"][:2])
+    past = [lrd(1, 5, "2026-10-01"), lrd(2, 4, "2026-11-18"), short]
+    pg, errs = open_page(b, {"sc.player": json.dumps("たろう"), "sc.courses": lc, "sc.rounds": past, "sc.v2": 1, "sc.tab": json.dumps("history")}, offline=True)
+    pg.evaluate("state.result=state.rounds.find(r=>r.id==='b3'); render()")
+    no_flag = pg.query_selector(".result-card") is not None and pg.query_selector(".rc-flag") is None
+    pg.evaluate("state.result=state.rounds.find(r=>r.id==='b2'); render()")
+    check("途中終了をコースベストの対象にも比較相手にも含めない", no_flag and pg.query_selector(".rc-flag") is not None and not errs)
+    pg.context.close()
     for nm, first in [("best", 5), ("normal", 3)]:
         pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.courses": lc, "sc.rounds": [lrd(1, first, "2026-10-01"), lrd(2, 4, "2026-11-18")], "sc.v2": 1, "sc.tab": "\"history\""}, offline=True)
         pg.evaluate("state.result=state.rounds.find(r=>r.id==='b2'); render()"); pg.wait_for_timeout(300)
