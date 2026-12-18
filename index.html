@@ -422,14 +422,10 @@ input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);bo
 .rcard .day small{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.1em}
 .rcard .mid{min-width:0}
 .rcard .cname{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rcard .strip{display:grid;gap:4px;margin-top:5px}
-.rcard .strip-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;gap:2px}
-.rcard .strip-row i{height:6px;opacity:.82;border-radius:2px}
-.rcard .strip-row i:nth-child(3n+4){margin-left:3px}
-.rcard .strip-row i.q-par{background:#a3bab1}
-.rcard .strip.split .strip-row{grid-template-columns:17px repeat(9,minmax(0,1fr))}
-.rcard .strip.split .strip-row::before{content:attr(data-start);text-align:left;font:600 12px/1 var(--f-num);color:var(--muted)}
-.rcard .strip.split .strip-row i{height:8px}
+.rcard .strip{display:grid;gap:3px;margin-top:4px;min-height:8px;align-items:center}
+.rcard .strip-row{display:grid;grid-template-columns:repeat(9,minmax(0,14px));gap:2px}
+.rcard .strip-row i{height:4px;opacity:.68;border-radius:2px}
+.rcard .strip-row i.q-par{background:#99b0a7}
 .rcard .strip-row i.unplayed{background:#edf1ef}
 .rcard .sc-tot{text-align:right;line-height:1}
 .rcard .sc-tot b{font-family:var(--f-num);font-size:30px;font-weight:700}
@@ -2458,7 +2454,6 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .recent .rd small span{display:block;color:#087352;margin-top:4px}
 .recent > .rr:first-child b{font-size:41px!important;letter-spacing:-.04em}
 .recent > .rr:first-child b i{letter-spacing:0;font-size:16px;margin-left:6px}
-.recent > .rr:first-child .rh{margin-left:70px}
 .recent .delta{margin-left:auto;font-size:13px;padding:6px 8px;border-radius:18px;color:#42594f;background:#eff3f1;font-weight:700}
 .recent .delta.good{background:#e5f5eb;color:#086743}
 .mk-legend{font-size:12px;justify-content:space-between;gap:5px;flex-wrap:wrap}
@@ -2703,9 +2698,14 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 :root .filters .field:last-child select{text-align:right;text-align-last:right}
 :root .latestPanel .placeName{margin-bottom:6px}
 :root .latestPanel .recent > .rr:first-child{padding-bottom:10px;gap:10px}
-:root .latestPanel .recent > .rr:first-child .rh{margin-left:0;padding:0 2px;row-gap:9px}
+/* 日付と打数は記号の上。前の記録を開いても同じホールは同じ列に置く。 */
+.latestPanel .olderRows .rr{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.latestPanel .olderRows .rd{display:flex;align-items:center;gap:10px}
+.latestPanel .rh{padding:0 2px;row-gap:9px}
+.latestPanel .recent:has(.twoSets) .rh{margin-left:38px}
 :root .latestPanel .rh.twoSets{margin-left:38px!important;position:relative}
 .twoSets:before,.twoSets:after{position:absolute;left:-38px;font-size:10px;font-weight:700;color:#64776d}
+.rh.twoSets{grid-template-rows:repeat(2,minmax(14px,auto))}
 .twoSets:before{content:"OUT";top:0}.twoSets:after{content:"IN";bottom:0}
 :root .recent .delta{font-size:13px;padding:5px 8px}
 :root body[data-tab=stats] .latestPanel{padding-bottom:3px}
@@ -2795,6 +2795,13 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 /* 行の文字のベースラインに左右されず、打数の背景をセル中央に置く。 */
 .rc-sc table.half td:has(>.mk3),.lc-t td:has(>.mk3),.rc-sc table.v1 td:has(>.mk3){vertical-align:middle;line-height:1}
 .rc-sc table.half td>.mk3,.lc-t td>.mk3,.rc-sc table.v1 td>.mk3{display:flex;margin:auto;padding:0!important;box-sizing:border-box}
+/* 履歴の数字をクリップせず、背景だけを記号の形にする。 */
+.hist-paper .rc-sc .mk3:is(.m-birdie,.m-eagle,.m-hio){border-radius:50%!important}
+.hist-paper .rc-sc .mk3:is(.m-double,.m-triple){border-radius:2px!important}
+.hist-paper .rc-sc .mk3.m-bogey{
+ border-radius:0!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffdfb8' d='M12 0 24 23H0Z'/%3E%3C/svg%3E") center/contain no-repeat!important
+}
 .rcard .hist-paper .rc-sc table.half td{border-color:#dae4df}
 .rcard .hist-paper .rc-sc table.half tr:not(:last-child) td{background:#f1f6f3}
 :root .miniRings .gauge:not(:nth-child(4)) .gv{font-size:24px;letter-spacing:-.04em}
@@ -3089,7 +3096,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-98-1000";
+const BUILD = "2026-12-99-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -4753,7 +4760,7 @@ function viewStats(){
         const diff=t.score-roundTotals(prev).score;
         delta=`<span class="delta ${diff<0?"good":""}">${diff===0?"前回と同じ":`前回より${Math.abs(diff)}打${diff<0?"減":"増"}`}</span>`;
       }
-      return `${i===1?'<details class="statFold older"><summary>前の記録・記号の見方</summary><div class="olderRows">':""}<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${!i&&!showCourse?`<i class="holesTag">${r.holes.length}H</i>`:""}${delta}</div><div class="rh${!i&&!r.nos&&r.holes.length===18?" twoSets":""}">${r.holes.map(h=>`<span class="mk4 m-${TONEH(h)}" title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}
+      return `${i===1?'<details class="statFold older"><summary>前の記録・記号の見方</summary><div class="olderRows">':""}<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${!i&&!showCourse?`<i class="holesTag">${r.holes.length}H</i>`:""}${delta}</div><div class="rh${r.holes.length>9||r.nos?.some(n=>n>9)?" twoSets":""}">${r.holes.map((h,j)=>`<span class="mk4 m-${TONEH(h)}" ${r.nos?`style="grid-area:${holeNo(r,j)>9?2:1}/${(holeNo(r,j)-1)%9+1}"`:""} title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}
     ${rs.length===1?'<details class="statFold older"><summary>記号の見方</summary>':"</div>"}
     <div class="mk-legend"><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></details></div></div>
   ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません（${trendOther()}回）</p>`:""}</div>`}
@@ -5046,11 +5053,11 @@ function mark(h){ return `<span class="mk3 m-${TONEH(h)}">${h.strokes}</span>`; 
 // 途中終了でも、抜けたホールの後の色を前に詰めない。
 function historyStrip(r){
   const n=Math.max(r.holes.length,...(r.nos||[]));
-  const row=start=>`<div class="strip-row" data-start="${start}">${Array.from({length:Math.min(9,n-start+1)},(_,i)=>{
+  const row=start=>`<div class="strip-row">${Array.from({length:Math.min(9,n-start+1)},(_,i)=>{
     const h=holeAt(r,start+i-1);
     return `<i data-hole="${start+i}" class="${h?"q-"+TONEH(h):"unplayed"}"></i>`;
   }).join("")}</div>`;
-  return `<div class="strip${n>9?" split":""}" aria-hidden="true">${row(1)}${n>9?row(10):""}</div>`;
+  return `<div class="strip" aria-hidden="true">${row(1)}${n>9?row(10):""}</div>`;
 }
 function viewHistory(){
   const demoBand = state.demo ? `<div class="demo-band">サンプルデータを表示中です（保存はされていません）<button class="btn small" data-act="demo-off">自分のデータに戻る</button></div>` : "";
@@ -5679,10 +5686,18 @@ document.addEventListener("click", async ev => {
     case "save-all": { // みんな＋1人ずつの画像をまとめて作り、1回で共有（iPhone は写真にまとめて保存できる）
       const g=state.resultGroup||[]; if(!g.length || !window.html2canvas){ toast("画像を作れませんでした"); break; }
       const keep={r:state.result, all:state.resultAll}; b.disabled=true; b.textContent="作成中…"; const files=[];
+      // 画像作成中に「完了」で閉じた結果を、次の画像や復帰処理で開き直さない。
+      const active=()=>state.resultGroup===g && !!state.result;
       try{
-        for(const v of [null, ...g]){ state.resultAll=!v; if(v) state.result=v; render(); await new Promise(r=>setTimeout(r,80));
-          const blob=await shotCard($(".result-card")); files.push(new File([blob], `golfsc-${g[0].date}-${v?files.length:"all"}.png`, {type:"image/png"})); }
-      }catch(e){ toast("画像を作れませんでした"); }
+        for(const v of [null, ...g]){
+          state.resultAll=!v; if(v) state.result=v; render();
+          await new Promise(r=>setTimeout(r,80));
+          if(!active()) return;
+          const blob=await shotCard($(".result-card"));
+          if(!active()) return;
+          files.push(new File([blob], `golfsc-${g[0].date}-${v?files.length:"all"}.png`, {type:"image/png"}));
+        }
+      }catch(e){ if(!active()) return; toast("画像を作れませんでした"); }
       state.result=keep.r; state.resultAll=keep.all; render();
       if(files.length===g.length+1){ try{ await shareFiles(files); }catch(e){ if(e && e.name!=="AbortError") toast("画像を作れませんでした"); } }
       break;

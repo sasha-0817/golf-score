@@ -2399,6 +2399,23 @@ with sync_playwright() as pw:
     click98('.group-heading .rc-close')
     pg.evaluate("state.openRound='h980';render()")
     check("18Hは前半・後半に分けて9マスずつ",pg.evaluate("""[...document.querySelectorAll('.strip-row')].map(el=>el.firstElementChild.dataset.hole+'-'+el.lastElementChild.dataset.hole).join()==='1-9,10-18'"""))
+    def strip99():
+        return pg.evaluate("""()=>[...document.querySelectorAll('.strip-row')].every(row=>{
+          const cells=[...row.children], widths=cells.map(e=>e.getBoundingClientRect().width);
+          return !row.textContent.trim() && getComputedStyle(row,'::before').content==='none' &&
+            Math.max(...widths)-Math.min(...widths)<1 && cells.every(e=>{
+              const s=getComputedStyle(e);
+              return s.height==='4px' && s.opacity==='0.68' && (!e.matches('.q-par') || s.backgroundColor==='rgb(153, 176, 167)');
+            });
+        })""")
+    check("履歴の色帯は数字なしで以前の細さと色を維持",strip99())
+    check("履歴のボギーは三角、バーディは丸、ダブルボギーは四角",pg.evaluate("""()=>{
+        const style=k=>getComputedStyle(document.querySelector('.hist-paper .m-'+k));
+        return style('bogey').backgroundImage.includes('svg') && style('birdie').borderRadius==='50%' && style('double').borderRadius==='2px';
+    }"""))
+    click98('[data-act=toggle-round]')
+    check("履歴を閉じても帯の太さと色は同じ",strip99() and not pg.locator('.hist-paper').count())
+    click98('[data-act=toggle-round]')
     for w in [320,375,430]:
         pg.set_viewport_size({"width":w,"height":667})
         pg.wait_for_timeout(150)
@@ -2410,6 +2427,8 @@ with sync_playwright() as pw:
               !parseFloat(s.paddingTop) && s.fontSize==='13px' && r.height===r.width && r.height>=19 && r.width<t.width;
           })
         }"""))
+    pg.evaluate("state.rounds[0].holes.length=9;render()")
+    check("9Hの色帯は1段で9マス",pg.locator('.strip-row').count()==1 and pg.locator('.strip-row i').count()==9 and strip99())
     pg.evaluate("state.rounds[0].nos=[1,4,11];state.rounds[0].holes.length=3;render()")
     check("途中終了でも色を元のホールに表示",pg.evaluate("""[...document.querySelectorAll('.strip-row i:not(.unplayed)')].map(e=>e.dataset.hole).join()==='1,4,11'"""))
     pg.evaluate("""()=>{
@@ -2436,6 +2455,56 @@ with sync_playwright() as pw:
       return left.length===3 && left.every(e=>e.textContent.includes('20%') && bg(e)===bg(left[0])) &&
         right.textContent.includes('40%') && Number(bg(right).split(',')[1])<Number(bg(left[0]).split(',')[1]);
     }""") and not errs)
+    pg.context.close()
+
+    # 12-99 二重丸の間隔と、画像作成中に結果を閉じる操作。外部共有は行わない。
+    pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう")},offline=True,repl={
+      "async function shotCard(card){":"async function shotCard(card){return window.testCard()} async function actualCard(card){",
+      "async function shareFiles(files){":"async function shareFiles(files){window.sent=files.length;return;"
+    })
+    pg.evaluate("""()=>{
+      window.html2canvas=()=>{};window.testCard=async()=>new Blob(['test']);
+      state.rounds=[18,17,16].map(d=>({id:'r'+d,date:'2026-12-'+d,courseId:'c1',courseName:'さくら',player:'たろう',
+        holes:Array.from({length:18},()=>({par:4,strokes:2,putts:1}))}));
+      state.tab='stats';state.statTab='score';render();document.querySelector('.older').open=true
+    }""")
+    for w in [320,375,430]:
+        pg.set_viewport_size({"width":w,"height":700})
+        check(f"前の記録 {w}px: 二重丸が隣と上下で重ならない",pg.evaluate("""()=>{
+          const a=document.querySelectorAll('.olderRows .rh .mk4.m-eagle'),s=getComputedStyle(a[0]);
+          const r=a[0].getBoundingClientRect(),d=2*(parseFloat(s.outlineWidth)+parseFloat(s.outlineOffset));
+          return a[1].getBoundingClientRect().left-r.right>d && a[9].getBoundingClientRect().top-r.bottom>d;
+        }"""))
+        check(f"直近3ラウンド {w}px: 全18ホールの列が一致",pg.evaluate("""()=>{
+          const rows=[...document.querySelectorAll('.recent .rh')];
+          const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
+          return rows.length===3 && rows.every(row=>row.children.length===18 &&
+            [...row.children].every((e,j)=>Math.abs(x(e)-x(rows[0].children[j]))<1));
+        }"""))
+    check("9H・18H・途中終了を開いたときも同じホールは同じ列",pg.evaluate("""()=>{
+      const rounds=state.rounds;
+      state.rounds=rounds.map(r=>r.date.endsWith('18')?{...r,holes:r.holes.slice(0,9)}:
+        r.date.endsWith('16')?{...r,holes:r.holes.slice(0,3),nos:[1,4,11]}:r);
+      render();const panel=document.querySelector('.older'),closed=!panel.open;panel.open=true;
+      const [a,b,c]=[...document.querySelectorAll('.recent .rh')].map(row=>[...row.children].map(e=>e.getBoundingClientRect().left));
+      state.rounds=rounds;
+      return closed && a.length===9 && b.length===18 && a.every((x,j)=>Math.abs(x-b[j])<1) &&
+        [1,4,11].every((n,j)=>Math.abs(c[j]-b[n-1])<1);
+    }"""))
+    pg.evaluate("""()=>{
+      const r=state.rounds[0];state.resultGroup=[r,{...r,id:"second",player:"はなこ"}];state.result=r;state.resultAll=true;render()
+    }""")
+    def save_group99():
+        pg.evaluate("""()=>{window.sent=0;document.querySelector('[data-panel=more]').click();document.querySelector('[data-act=save-all]').click()}""")
+    save_group99()
+    pg.wait_for_function("window.sent===3",timeout=4000)
+    check("一括保存は全員と個人2枚を用意して元の画面に戻る",pg.evaluate("state.resultAll && state.result===state.resultGroup[0]"))
+    pg.evaluate("()=>{window.testCard=()=>new Promise(resolve=>window.completeCard=()=>resolve(new Blob(['test'])))}")
+    save_group99()
+    pg.wait_for_function("!!window.completeCard",timeout=3000)
+    pg.evaluate("document.querySelector('.group-heading .rc-close').click();window.testCard=async()=>new Blob(['test']);window.completeCard()")
+    pg.wait_for_timeout(500)
+    check("画像作成中の完了で結果が開き直らず共有も始まらない",pg.evaluate("!state.result && !state.resultGroup && !window.sent") and not errs)
     pg.context.close()
 
     b.close()
