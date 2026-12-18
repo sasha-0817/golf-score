@@ -2369,6 +2369,75 @@ with sync_playwright() as pw:
         }""") and not errs)
     pg.context.close()
 
+    # 12-98 結果のメニュー、履歴の中央揃えと色帯、クラブごとの割合
+    pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう")},offline=True)
+    pg.evaluate("""()=>{
+      const sample=i=>({id:"h98"+i,player:i?"はなこ":"たろう",courseId:"c1",courseName:"さくら",date:"2026-12-18",createdAt:i+1,
+        holes:Array.from({length:18},(_,j)=>({par:4,strokes:[1,2,3,4,5,6,10][j%7],putts:0}))});
+      state.resultGroup=[sample(0),sample(1)];state.rounds=state.resultGroup.slice();state.result=state.rounds[0];state.tab="history";state.resultAll=true;render()
+    }""")
+    pg.wait_for_timeout(400)
+    def click98(selector):
+        pg.locator(selector).first.click(timeout=3000)
+    click98('[data-act=result-half][data-i="1"]')
+    for menu in ['more','who']:
+        selector=f'[data-panel="{menu}"]'
+        click98(selector)
+        pg.mouse.click(130,360)
+        check(f"結果 {menu}: 余白を押すと閉じる",pg.locator(selector).get_attribute('aria-expanded')=='false' and not pg.locator('.group-view .open').count())
+    click98('[data-panel=more]')
+    click98('.group-heading .rc-close')
+    check("結果のメニューを閉じたタップで下の完了を実行しない",pg.locator('.grp-card').is_visible() and not pg.locator('.rc-sub.open').count())
+    click98('[data-panel=more]');click98('[data-panel=who]')
+    check("結果のメニューは重ならず、みんなへの切り替えでその他が閉じる",pg.locator('.rc-who.open').is_visible() and not pg.locator('.rc-sub.open').count())
+    pg.keyboard.press('Escape')
+    check("Escでも閉じてボタンに戻る",pg.evaluate("document.activeElement.dataset.panel==='who' && document.activeElement.getAttribute('aria-expanded')==='false'"))
+    click98('[data-panel=more]');click98('.rc-sub [data-act=memo-open]');click98('.memo-sheet [data-act=memo-close]')
+    check("メモから戻っても後半のまま",pg.locator('.half-rows:not([hidden]) tr:first-child .v1h').inner_text()=="10")
+    click98('[data-panel=who]');click98('.rc-who [data-act=result-pick]');click98('.rc-who [data-act=result-all]')
+    check("個人とみんなを切り替えても後半のまま",pg.locator('.half-rows:not([hidden]) tr:first-child .v1h').inner_text()=="10")
+    click98('.group-heading .rc-close')
+    pg.evaluate("state.openRound='h980';render()")
+    check("18Hは前半・後半に分けて9マスずつ",pg.evaluate("""[...document.querySelectorAll('.strip-row')].map(el=>el.firstElementChild.dataset.hole+'-'+el.lastElementChild.dataset.hole).join()==='1-9,10-18'"""))
+    for w in [320,375,430]:
+        pg.set_viewport_size({"width":w,"height":667})
+        pg.wait_for_timeout(150)
+        check(f"履歴 {w}px: 18マスすべて中央で余白なし",pg.evaluate("""()=>{
+          const marks=[...document.querySelectorAll('.hist-paper .mk3')];
+          return marks.length===18 && marks.every(el=>{
+            const r=el.getBoundingClientRect(),t=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);
+            return Math.abs(r.x+r.width/2-t.x-t.width/2)<1 && Math.abs(r.y+r.height/2-t.y-t.height/2)<1 &&
+              !parseFloat(s.paddingTop) && s.fontSize==='13px' && r.height===r.width && r.height>=19 && r.width<t.width;
+          })
+        }"""))
+    pg.evaluate("state.rounds[0].nos=[1,4,11];state.rounds[0].holes.length=3;render()")
+    check("途中終了でも色を元のホールに表示",pg.evaluate("""[...document.querySelectorAll('.strip-row i:not(.unplayed)')].map(e=>e.dataset.hole).join()==='1,4,11'"""))
+    pg.evaluate("""()=>{
+      const r=state.rounds[0];delete r.nos;
+      r.holes=['on','left','right','on','short'].map(dir=>({par:3,club:'5I',dir,strokes:dir==='on'?3:4,putts:2}));
+      state.tab='stats';state.statTab='shot';state.fCourse='all';render()
+    }""")
+    click98('.club-info summary')
+    check("クラブ別の5回中2回は40％、1回ずつの3方向は同じ赤",pg.evaluate("""()=>{
+      const q=k=>document.querySelector('.target-grid .'+k),bg=k=>getComputedStyle(q(k)).backgroundColor;
+      return q('center').innerText.includes('40%') && q('center').innerText.includes('2回') && bg('center')==='rgb(255, 255, 255)' &&
+       ['left','right','near'].every(k=>q(k).innerText.includes('20%') && bg(k)===bg('left')) && bg('left')!==bg('far') &&
+       bg('left')===getComputedStyle(document.querySelector('.heat.p3 .ht-l')).backgroundColor;
+    }""") and not errs)
+    pg.evaluate("""()=>{
+      state.rounds[0].holes.push(...['on','left','right','right','right'].map(dir=>({par:3,club:'7I',dir,strokes:dir==='on'?3:4,putts:2})));
+      render()
+    }""")
+    check("全体と5I・7Iで左20％は同じ赤、全体の右40％はより濃い赤",pg.evaluate("""()=>{
+      const bg=e=>getComputedStyle(e).backgroundColor;
+      document.querySelectorAll('.club-info').forEach(e=>e.open=true);
+      const left=[document.querySelector('.heat.p3 .ht-l'),...document.querySelectorAll('.target-grid .left')];
+      const right=document.querySelector('.heat.p3 .ht-r');
+      return left.length===3 && left.every(e=>e.textContent.includes('20%') && bg(e)===bg(left[0])) &&
+        right.textContent.includes('40%') && Number(bg(right).split(',')[1])<Number(bg(left[0]).split(',')[1]);
+    }""") and not errs)
+    pg.context.close()
+
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))

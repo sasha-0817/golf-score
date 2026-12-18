@@ -422,8 +422,15 @@ input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);bo
 .rcard .day small{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.1em}
 .rcard .mid{min-width:0}
 .rcard .cname{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rcard .strip{display:flex;gap:2px;margin-top:6px}
-.rcard .strip i{flex:1 1 0;max-width:14px;height:8px;border-radius:2px}
+.rcard .strip{display:grid;gap:4px;margin-top:5px}
+.rcard .strip-row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;gap:2px}
+.rcard .strip-row i{height:6px;opacity:.82;border-radius:2px}
+.rcard .strip-row i:nth-child(3n+4){margin-left:3px}
+.rcard .strip-row i.q-par{background:#a3bab1}
+.rcard .strip.split .strip-row{grid-template-columns:17px repeat(9,minmax(0,1fr))}
+.rcard .strip.split .strip-row::before{content:attr(data-start);text-align:left;font:600 12px/1 var(--f-num);color:var(--muted)}
+.rcard .strip.split .strip-row i{height:8px}
+.rcard .strip-row i.unplayed{background:#edf1ef}
 .rcard .sc-tot{text-align:right;line-height:1}
 .rcard .sc-tot b{font-family:var(--f-num);font-size:30px;font-weight:700}
 .rcard .sc-tot small{display:block;font-family:var(--f-num);font-size:15px;font-weight:700;margin-top:2px}
@@ -2396,12 +2403,7 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .rm-row b small{display:inline-block;width:52px;text-align:right;margin-left:0!important}
 .gp-over .cd-game{border-width:1px 0!important}
 /* 数字に対して図形がきつかった（2026-12-41）: △□二重□の中の数字を、場所ごとに図形を少し大きく／数字を少し小さくして、余白を作る */
-.rc-sc table.half .m-bogey,.rc-sc table.half .m-double,.rc-sc table.half .m-triple{width:23px!important;height:23px!important;font-size:12px!important}
-.rc-sc table.v1 .m-bogey,.rc-sc table.v1 .m-double,.rc-sc table.v1 .m-triple{width:25px!important;height:25px!important;font-size:14px!important}
-.lc-t .m-bogey,.lc-t .m-double,.lc-t .m-triple{width:23px!important;height:23px!important;font-size:12px!important}
 /* ボギーの△は、数字のまわりがせまく見えるので、△だけ大きくして数字を下に寄せる（2026-12-56） */
-.rc-sc table.v1 .m-bogey{width:32px!important;height:29px!important;font-size:13px!important;padding-top:.3em!important}
-.rc-sc table.half .m-bogey,.lc-t .m-bogey{width:26px!important;height:24px!important;font-size:11px!important;padding-top:.3em!important}
 .dots button.r-done{background:#5B6663;color:#fff;border-color:transparent}
 .lc-tot{margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.lc-tot i{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
 .lc-tr{display:flex;align-items:baseline;gap:8px;padding:3px 0}.lc-tr span{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2472,9 +2474,6 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 .frow .fc:is([data-k=s],[data-k=p]):not(.un){color:#102c21;background:#f3f7f5;border:1.5px solid #bdd0c6;box-shadow:none}
 .frow .fc[data-k=s]:not(.un){background:#eaf5ee;border-color:#86b39c}
 .frow .fc.un{background:#fff;border-color:#abbcb4}
-.rcard button .strip i{height:4px;opacity:.68}
-.rcard button .strip i.q-par{background:#99b0a7}
-.rcard .strip{min-height:8px;align-items:center}
 .rcard .sc-tot small{font-size:14px}
 .frow .mn span,.rec-who b,.cdt th.nm,.cname{font-family:var(--f-body)!important;font-weight:700}
 .cdt th.nm:not(.long),.frow .mn span:not(.long){font-size:16px!important}
@@ -2522,7 +2521,6 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .rec2 .hc2 .sparkBox{z-index:2}
 /* 幅の狭いカードでは記号をセル内に収める。 */
 .rc-sc table.half .mk3,.lc-t .mk3{max-width:calc(100% - 2px);height:auto!important;aspect-ratio:1;vertical-align:middle}
-.rc-sc table.half .mk3:is(.m-hio,.m-eagle),.lc-t .mk3:is(.m-hio,.m-eagle){max-width:calc(100% - 6px)}
 /* 4人入力の名前・パット・合計が重ならないよう、表内の数字をそろえる */
 .cdt .mk3{font-size:16px;vertical-align:middle}
 
@@ -2584,8 +2582,6 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 @media(max-width:355px){
   .cd .cdt th.nm.four{font-size:13px!important;letter-spacing:-.065em}
   .paper .rc-sc table.half col.lab,.paper .rc-sc table.half col.sum{width:30px}
-  .rc-sc table.half .mk3.m-triple,.lc-t .mk3.m-triple{font-size:10px!important}
-  .rc-sc table.half .mk3.m-bogey,.lc-t .mk3.m-bogey{font-size:10px!important}
 }
 
 /* 個人の結果カードと保存画像に同じ記念メダルを載せる */
@@ -2796,6 +2792,9 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 :is(.rc-sc,.lc-t,.cdt) .mk3.m-triple{background:#f5cdd0!important;color:#872433!important}
 .rc-sc table.half .mk3[class],.lc-t .mk3[class]{font-size:13px!important;max-width:calc(100% - 2px)}
 .cdt tbody .mk3[class]{font-size:16px!important}
+/* 行の文字のベースラインに左右されず、打数の背景をセル中央に置く。 */
+.rc-sc table.half td:has(>.mk3),.lc-t td:has(>.mk3),.rc-sc table.v1 td:has(>.mk3){vertical-align:middle;line-height:1}
+.rc-sc table.half td>.mk3,.lc-t td>.mk3,.rc-sc table.v1 td>.mk3{display:flex;margin:auto;padding:0!important;box-sizing:border-box}
 .rcard .hist-paper .rc-sc table.half td{border-color:#dae4df}
 .rcard .hist-paper .rc-sc table.half tr:not(:last-child) td{background:#f1f6f3}
 :root .miniRings .gauge:not(:nth-child(4)) .gv{font-size:24px;letter-spacing:-.04em}
@@ -2809,7 +2808,11 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .target-grid .far{grid-area:far}.target-grid .left{grid-area:left}.target-grid .right{grid-area:right}
 .target-grid .center{grid-area:center;border-color:#899b93}.target-grid .near{grid-area:near}
 .club-map small{font-size:13px;color:#52665c}
-.club-map .target-grid strong{font-size:16px;color:#192e24}
+.club-map .target-grid strong{font:700 22px/1.15 var(--f-num);color:inherit}
+.club-map .target-grid strong i{font:600 13px var(--f-num);margin-left:1px}
+.club-map .target-grid small{color:inherit;line-height:1.35}
+.club-map .target-grid span{border-color:#192e2414}
+.club-map .target-grid .center{border-color:#899b93;color:#192e24}
 .rec2 .frow .fc.un{border:1px dashed #96ada2}
 .rec2 .dots button.gap-hole,.cdt tbody td.hn.gap-hole,.rec2 .frow .fc.un.gap-cell,.cdt tbody td.gap-cell button{background:#fff0d5;color:#884005;border-color:#dd8a31}
 .rec2 .dots button.gap-hole{box-shadow:inset 0 -3px #dc8021}
@@ -2872,9 +2875,11 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-heading button:first-child{left:0;right:auto}
 .group-view .rc-who,.group-view .rc-sub{display:none}
 .group-view .rc-who.open,.group-view .rc-sub.open{position:fixed;display:grid;left:50%;transform:translateX(-50%);width:min(94%,365px);border-radius:16px;background:white;padding:10px;box-shadow:0 6px 26px #10251f42;z-index:5}
-.group-view .rc-who.open{top:calc(36px + env(safe-area-inset-top))}
+.group-view .rc-who.open{top:calc(48px + env(safe-area-inset-top))}
 .group-view .rc-who button{height:42px;border-radius:10px}
-.group-view .rc-sub.open{bottom:calc(72px + env(safe-area-inset-bottom))}
+.group-view .rc-sub.open{bottom:calc(88px + env(safe-area-inset-bottom))}
+.group-view .rc-who.open,.group-view .rc-sub.open{max-height:calc(100dvh - 115px - env(safe-area-inset-bottom));overflow:auto}
+.group-view:has(.open){cursor:pointer;overflow:hidden}
 .group-view .rc-actions:not(.rc-sub){position:sticky;bottom:0;order:5;background:#edf3f0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:8px 0 0;z-index:3}
 .group-view .rc-actions button{height:44px;border-radius:12px}
 .group-view .rc-actions .more-result{flex:0 0 48px;background:white;color:#164936}
@@ -3084,7 +3089,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-97-1000";
+const BUILD = "2026-12-98-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3631,7 +3636,7 @@ function render(){
   { const de=document.documentElement; de.classList.remove("noscroll"); const sb=$(".start-list [data-act=start]"), tb=$("nav.tabs"), cut=sb&&tb&&sb.getBoundingClientRect().bottom>tb.getBoundingClientRect().top-4;   // 「始める」がタブに隠れるほど低い画面では、動かせるようにしておく
     if(state.tab==="record" && !cut && de.scrollHeight-window.innerHeight<=110) de.classList.add("noscroll"); }
   if(state.result){ m.insertAdjacentHTML("beforeend", resultOverlay(state.result)); if(state.resultOpen) m.querySelector(".result-back").classList.add("still"); state.resultOpen=true; fillStars(); }
-  else state.resultOpen=false; // 描き直すたびに出てくるアニメーションをくり返すと点滅して見えるので、2回目からは止める
+  else { state.resultOpen=false; state.resultHalf=0; } // 描き直すたびに出てくるアニメーションをくり返すと点滅して見えるので、2回目からは止める
   if(state.memoId) m.insertAdjacentHTML("beforeend", memoSheet());
 }
 // COURSE BEST のキラキラ（金と白の4つ角の星）。文字のない空き（大きなスコアの右〜スコアカードの上）に置き、画面ではゆっくり点滅させる。
@@ -3885,9 +3890,10 @@ function groupCard(g){
   const rk=k=>`<i aria-label="${rank(k)}位" class="rc-rk ${rank(k)===1?"win":""}">${rank(k)}</i>`;
   /* 2人以上は縦の表（ホールが縦・人が横）。順位・名前・合計は人の見出しに入れる */
   const rows=[], sections=scoreSections(r0);
-  const tabs=sections.length<2?"":`<div class="half-switch" role="group" aria-label="ホールを切り替え">${sections.map(({idx},i)=>`<button data-act="result-half" data-i="${i}" aria-pressed="${i===0}">${i?"後半":"前半"}　${holeNo(r0,idx[0])}〜${holeNo(r0,idx.at(-1))}H</button>`).join("")}</div>`;
-  for(const {lab,idx} of sections){
-    rows.push(`<tbody class="half-rows" ${rows.length?"hidden":""}>`);
+  const activeHalf=sections.length>1 && state.resultHalf===1?1:0;
+  const tabs=sections.length<2?"":`<div class="half-switch" role="group" aria-label="ホールを切り替え">${sections.map(({idx},i)=>`<button data-act="result-half" data-i="${i}" aria-pressed="${i===activeHalf}">${i?"後半":"前半"}　${holeNo(r0,idx[0])}〜${holeNo(r0,idx.at(-1))}H</button>`).join("")}</div>`;
+  for(const [part,{lab,idx}] of sections.entries()){
+    rows.push(`<tbody class="half-rows" ${part===activeHalf?"":"hidden"}>`);
     idx.forEach(h=>rows.push(`<tr><td class="v1h ${hid(h)}">${holeNo(r0,h)}</td><td class="v1p">${r0.holes[h].par}</td>${order.map(k=>`<td>${mark(g[k].holes[h])}</td>`).join("")}</tr>`));
     if(N>9) rows.push(`<tr class="v1s"><td class="v1h">${lab}</td><td class="v1p">${sum(idx,h=>r0.holes[h].par)}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`); rows.push("</tbody>"); }
   const cols=`<colgroup><col class="ch"><col class="cp">${order.map(()=>"<col>").join("")}</colgroup>`;
@@ -4807,7 +4813,11 @@ function clubTable(rs,kind){
       const row=`<b class="cb-n">${esc(c)}</b><span class="cb-bar"><i style="width:${rate}%"></i></span><span class="cb-v">${fmtPct(rate)}<small>%</small></span>
         <span class="cb-sub" aria-label="${x.n}回中${x.ok}回${what}">${x.ok} / ${x.n}</span>`;
       if(!x.miss.size) return `<div class="cb-row">${row}</div>`;
-      const tile=(label,pos,n=x.miss.get(label)||0)=>`<span class="${pos}"><small>${label}</small><strong>${n}回</strong></span>`;
+      const tile=(label,pos,n=x.miss.get(label)||0)=>{
+        const percent=Math.round(n/x.n*100);
+        const shade=pos==="center"?"":`background:${missShade(percent)};color:#442027`;
+        return `<span class="${pos}" style="${shade}"><small>${label}</small><strong>${percent}<i>%</i></strong><small>${n}回</small></span>`;
+      };
       return `<details class="club-info"><summary class="cb-row">${row}</summary>
         <div class="ha-box club-map"><b>${esc(c)}　${x.n}回中${x.ok}回${what}</b>
           <div class="target-grid ${p3?"":"fair"}">
@@ -4821,7 +4831,7 @@ function clubPanel(rs){
   const t3 = clubTable(rs,"p3"), t4 = clubTable(rs,"p4");
   if(!t3 && !t4) return "";
   return `<div class="panel clubPanel"><div class="sec"><em>CLUB</em><span>クラブ別</span></div>${t3}${t4}
-    <p class="muted cs-note">${(t3+t4).includes("club-info")?"矢印のあるクラブを押すと、方向ごとの回数が開きます。":"ティーショットに使ったクラブ別です。"}</p></div>`;
+    <p class="muted cs-note">${(t3+t4).includes("club-info")?"矢印のあるクラブを押すと、方向ごとの割合と回数が開きます。":"ティーショットに使ったクラブ別です。"}</p></div>`;
 }
 /* 割合は横棒の一覧で（引き出し線つきのドーナツはごちゃつくので 2026-10-26 にやめた）。0回の項目は出さない。回数は出さない */
 function barsPanel(title, segs, headVal, headUnit, headLbl, headTones){
@@ -4839,11 +4849,15 @@ const teeTiles={
   fw:[["rl","左","l"],["fw","真ん中","c"],["rr","右","r"],["miss","ショート","d"]]
 };
 const teePercent=(kind,c)=>lrm(teeTiles[kind].map(([k])=>c[k]||0));
+// 全体と各クラブで、画面に出る同じ割合には同じ赤を使う。
+function missShade(percent){
+  return !percent?"#fbf5f5":percent<=10?"#ffeff0":percent<=20?"#ffdee1":percent<=30?"#ffbfc6":"#fa96a3";
+}
 function dirHeat(kind, c, n){
   const good=kind==="p3"?"on":"fw", tiles=teeTiles[kind];
-  const get=k=>c[k]||0, top=Math.max(0,...tiles.filter(t=>t[0]!==good).map(t=>get(t[0]))), mx=Math.max(1,top), LR=teePercent(kind,c);
+  const get=k=>c[k]||0, top=Math.max(0,...tiles.filter(t=>t[0]!==good).map(t=>get(t[0]))), LR=teePercent(kind,c);
   return `<div class="heat ${kind}">${tiles.map(([k,l,pos],ti)=>{ const v=get(k), isG=k===good, worst=!isG&&top>0&&v===top;
-    const t=v/mx, rose=!v?"#fbf5f5":t<=.25?"#ffeff0":t<=.5?"#ffdee1":t<=.75?"#ffbfc6":"#fa96a3";
+    const rose=missShade(LR[ti]);
     const st=isG?"":`background:${rose};color:#442027`;
     return `<div class="ht ht-${pos} ${worst?"worst":""} ${isG?"ctr":""}" data-k="${k}" style="${st}"><span>${l}</span><b>${LR[ti]}<i>%</i></b></div>`; }).join("")}</div>`; }
 function greenMap(s){
@@ -5029,6 +5043,15 @@ after.stats = () => {
 
 /* ----- 履歴 ----- */
 function mark(h){ return `<span class="mk3 m-${TONEH(h)}">${h.strokes}</span>`; }
+// 途中終了でも、抜けたホールの後の色を前に詰めない。
+function historyStrip(r){
+  const n=Math.max(r.holes.length,...(r.nos||[]));
+  const row=start=>`<div class="strip-row" data-start="${start}">${Array.from({length:Math.min(9,n-start+1)},(_,i)=>{
+    const h=holeAt(r,start+i-1);
+    return `<i data-hole="${start+i}" class="${h?"q-"+TONEH(h):"unplayed"}"></i>`;
+  }).join("")}</div>`;
+  return `<div class="strip${n>9?" split":""}" aria-hidden="true">${row(1)}${n>9?row(10):""}</div>`;
+}
 function viewHistory(){
   const demoBand = state.demo ? `<div class="demo-band">サンプルデータを表示中です（保存はされていません）<button class="btn small" data-act="demo-off">自分のデータに戻る</button></div>` : "";
   const all = rounds();
@@ -5072,7 +5095,7 @@ function viewHistory(){
     return `${mh}<div class="rcard">
       <button data-act="toggle-round" data-id="${esc(r.id)}" aria-expanded="${open}">
         <div class="day" aria-label="${+y}年${+m}月${+d}日 ${wd}曜日"><b>${+d}</b><small>${wd}</small></div>
-        <div class="mid"><div class="course-line"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div>${best && best.count>1 && best.score===t.score ? `<span class="medalBest" title="ベスト"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#c08c1a"><path d="M2 6l5.6 4.2L12 3l4.4 7.2L22 6l-2.1 11H4.1zM4 19h16v2H4z"/></svg>ベスト</span>` : ""}</div><div class="strip">${r.holes.map(h=>`<i class="q-${TONEH(h)}"></i>`).join("")}</div></div>
+        <div class="mid"><div class="course-line"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div>${best && best.count>1 && best.score===t.score ? `<span class="medalBest" title="ベスト"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#c08c1a"><path d="M2 6l5.6 4.2L12 3l4.4 7.2L22 6l-2.1 11H4.1zM4 19h16v2H4z"/></svg>ベスト</span>` : ""}</div>${historyStrip(r)}</div>
         <div class="sc-tot"><b><span class="st-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>
       </button>
       ${open?`<div class="detail"><div class="paper hist-paper"><div class="rc-sc">${paperHalves(r)}</div></div>${puttsOn(r)||hasTr?`<div class="hist-extra">${puttsOn(r)?`<span>パット <b>${t.putts}</b></span>`:""}${hasTr?`<span>${[hasOb?"OB":"",hasPen?"1P":"",hasB?"バンカー":""].filter(Boolean).join("・")}</span>`:""}</div>`:""}${roundMates(r)}${state.demo?"":`<div class="memo-box">${r.memo?`<p class="memo-t">${esc(r.memo)}</p>`:""}<button class="memo-btn" data-act="memo-open" data-id="${esc(r.id)}">${r.memo?"メモを直す":"＋ メモを書く"}</button></div>
@@ -5615,6 +5638,23 @@ function rulesPop(k){
     <div class="sr-ex">${ex}</div></div></div></div>`;
 }
 /* ---------- actions ---------- */
+// 外へのタップは閉じる操作だけにし、下のボタンを作動させない。
+function closeResultMenu(focus=false){
+  const panel=$(".group-view .rc-who.open,.group-view .rc-sub.open");
+  if(!panel) return false;
+  const toggle=panel.closest(".result-wrap").querySelector('[data-act="result-menu"][aria-expanded="true"]');
+  panel.classList.remove("open");
+  toggle?.setAttribute("aria-expanded","false");
+  if(focus) toggle?.focus({preventScroll:true});
+  return true;
+}
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape" && closeResultMenu(true)) ev.preventDefault();
+});
+document.addEventListener("click",ev=>{
+  if(!state.resultAll || ev.target.closest('[data-act="result-menu"],.rc-sub.open,.rc-who.open')) return;
+  if(closeResultMenu()){ ev.preventDefault(); ev.stopPropagation(); }
+},true);
 function saveDraft(){ if(state.draft) state.draft.cur=state.hole; LS.set("sc.draft", state.draft); } // 今のホールも覚えておく（自動更新で読み直しても同じホールから）
 document.addEventListener("click", ev => { if(state.trendSel!=null && !ev.target.closest(".tbox") && window.__clearTrend) window.__clearTrend(); });   // 棒を選んだあと、グラフの外をさわったら元の濃い緑にもどす
 document.addEventListener("click", async ev => {
@@ -5796,13 +5836,14 @@ document.addEventListener("click", async ev => {
     case "result-pick": { const g=state.resultGroup||[]; const r=g.find(x=>x.id===b.dataset.id); if(r){ state.result=r; state.resultAll=false; state.fPlayer=r.player; state.openRound=r.id; render(); } break; }
     case "snake-detail": $(".grp-card .rc-game")?.scrollIntoView({block:"center"}); break;
     case "result-menu": {
-      const wrap=b.closest(".result-wrap");
-      wrap.querySelectorAll('[data-act=result-menu]').forEach(other=>{ if(other!==b)other.setAttribute("aria-expanded","false"); });
       const panel=b.closest(".result-wrap").querySelector(b.dataset.panel==="who"?".rc-who":".rc-sub");
-      wrap.querySelectorAll(".rc-who,.rc-sub").forEach(other=>{if(other!==panel)other.classList.remove("open");});
-      panel.classList.toggle("open"); b.setAttribute("aria-expanded",panel.classList.contains("open"));break;
+      const opening=!panel.classList.contains("open");
+      closeResultMenu();
+      if(opening){panel.classList.add("open"); b.setAttribute("aria-expanded","true");}
+      break;
     }
     case "result-half": {
+      state.resultHalf=+b.dataset.i;
       const root=b.closest(".grp-card");
       root.querySelectorAll(".half-switch button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
       root.querySelectorAll(".half-rows").forEach((x,i)=>x.hidden=i!==+b.dataset.i);
