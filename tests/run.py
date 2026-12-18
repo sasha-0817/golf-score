@@ -245,6 +245,7 @@ with sync_playwright() as pw:
     check("スコアカード: 4人で開始・表が出る", pg.evaluate("state.cdraft&&state.cdraft.players.length") == 4 and pg.query_selector(".cdt") is not None)
     check("スコアカード: 1画面に収まる（ページがスクロールしない）", pg.evaluate("document.documentElement.scrollHeight") <= 667)
     C(pg, '[data-act=cd-key][data-v="3"]'); C(pg, '[data-act=cd-key][data-v="5"]')
+    check("不正なパット数はキーに重ならず、見出しで知らせる", pg.locator(".cd .rec-who [role=alert]").is_visible() and not pg.locator("#toast").is_visible())
     check("スコアカード: パットは打数より少なくしか入らない", pg.evaluate("state.cdraft.players[0].p[0]") is None)
     C(pg, '[data-act=cd-key][data-v="2"]')
     check("スコアカード: 打数→パット→次の人の順に進む", pg.evaluate("JSON.stringify(state.cdraft.sel)") == '{"h":0,"i":1,"k":"s"}')
@@ -832,6 +833,7 @@ with sync_playwright() as pw:
     check("ホール別: 同じ列で閉じる",pg.locator(".hole-analysis .ha-box:not([hidden])").count()==0 and not errs)
     C(pg,"[data-act=stat-tab][data-v=shot]")
     pg.locator(".club-info summary").first.click()
+    check("クラブの方向は5マスの十字で表示",pg.evaluate("(()=>{const e=document.querySelector('.club-info[open] .target-grid'), pos=c=>e.querySelector(c).getBoundingClientRect();return e.children.length===5 && pos('.left').left<pos('.center').left && pos('.right').left>pos('.center').left && pos('.far').top<pos('.center').top && pos('.near').top>pos('.center').top})()"))
     check("クラブ別: 8Iの左右のミスと試行数",all(v in pg.inner_text(".club-info[open]") for v in ["30回中0回","右","10回","左","20回"]))
     pg.locator(".club-info summary").last.click(); pg.wait_for_timeout(150)
     check("クラブ別: 詳細は同時に1つ、オンはミスに入れない",pg.locator(".club-info[open]").count()==1 and "外した37回" in pg.inner_text(".club-info[open]"))
@@ -951,7 +953,7 @@ with sync_playwright() as pw:
     check("戻ると、入力したホールの値と、入力していないパットの「入力」が残っている", pg.evaluate("document.querySelectorAll('.scoreblock .fc.un').length") == 2)
     for _ in range(8): C(pg, "[data-act=next]")
     C(pg, "[data-act=finish]"); pg.wait_for_timeout(300)
-    check("未入力の打数があると保存せず、そのホールへ案内する", pg.evaluate("state.draft!=null") and pg.evaluate("state.hole") == 0 and "まだです" in pg.inner_text(".toast, #toast, body"))
+    check("未入力の打数があると保存せず、そのホールへ案内する", pg.evaluate("state.draft!=null") and pg.evaluate("state.hole") == 0 and "まだです" in pg.inner_text(".gap-tip") and pg.query_selector(".dots .cur.gap-hole") and pg.query_selector(".fc.un.gap-cell"))
     pg.context.close()
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.inputMode": "\"card\"", "sc.mates": ["はなこ", "じろう"], "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.game": "\"olympic\"", "sc.fields": dict(NONE)}, offline=True)
     C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
@@ -1004,7 +1006,7 @@ with sync_playwright() as pw:
     C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
     check("スコアカード: ゲームの行は「ポイント」（ニアピンでも）", "ポイント" in pg.inner_text(".cd-game tr.gr .ft") or "ポイント" in pg.inner_text(".cd-game"))
     check("スコアカード: 4文字の名前も「…」にならない", pg.evaluate("[...document.querySelectorAll('.cdt thead th.nm')].filter(e=>e.textContent.trim()).every(e=>e.scrollWidth<=e.clientWidth)"))
-    check("スコアカード: ボギー△・ダボ□・トリプル以上の二重□の記号が上下の行にはみ出さない", pg.evaluate("(()=>{const td=document.querySelector('.cdt tbody td.c-s'); const ok=['m-bogey','m-double','m-triple'].map(k=>{const m=document.createElement('span'); m.className='mk3 '+k; m.textContent='4'; td.appendChild(m); const r=m.getBoundingClientRect(); m.remove(); return r.height+2 <= td.getBoundingClientRect().height-4}); return ok.every(Boolean)})()"))
+    check("スコアカード: ボギー・ダボ・トリプル以上の背景が上下の行にはみ出さない", pg.evaluate("(()=>{const td=document.querySelector('.cdt tbody td.c-s'); const ok=['m-bogey','m-double','m-triple'].map(k=>{const m=document.createElement('span'); m.className='mk3 '+k; m.textContent='4'; td.appendChild(m); const r=m.getBoundingClientRect(); m.remove(); return r.height+2 <= td.getBoundingClientRect().height-4}); return ok.every(Boolean)})()"))
     pg.set_viewport_size({"width":320,"height":568})
     check("幅320pxの4人入力で4文字の名前が切れない", pg.evaluate("""(()=>{const names=[...document.querySelectorAll('.cdt thead th.nm')].filter(e=>e.textContent.trim().length===4); return names.length>=2 && names.every(e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth)})()"""))
     pg.set_viewport_size({"width":375,"height":667})
@@ -1036,7 +1038,9 @@ with sync_playwright() as pw:
         g.click(); const shown=!note.hidden && note.textContent.includes('パーオン率') && g.getAttribute('aria-expanded')==='true';
         g.click();return shown && note.hidden && g.getAttribute('aria-expanded')==='false';
     })()"""))
-    check("ショット分析は3つのまとまり（SHOTS・CLUB・TEE SHOT）、弱点分析はない、分析のタブは3つ", ttl == "SHOTS,CLUB,TEE SHOT" and pg.query_selector(".wk") is None and pg.evaluate("[...document.querySelectorAll('.stat-tabs button')].map(b=>b.textContent.replace(/[A-Z]/g,'')).join()") == "スコア,ショット,パット")
+    C(pg,".extraChart summary"); pg.wait_for_timeout(400)
+    check("パーオン推移を開くと最新の回まで移動",pg.evaluate("(()=>{const e=document.querySelector('.extraChart .tbox-sc');return e.scrollLeft>0 && Math.abs(e.scrollWidth-e.clientWidth-e.scrollLeft)<2})()"))
+    check("ショット分析は3つのまとまり（SHOTS・TEE SHOT・CLUB）、弱点分析はない、分析のタブは3つ", ttl == "SHOTS,TEE SHOT,CLUB" and pg.query_selector(".wk") is None and pg.evaluate("[...document.querySelectorAll('.stat-tabs button')].map(b=>b.textContent.replace(/[A-Z]/g,'')).join()") == "スコア,ショット,パット")
     pg.context.close()
 
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.tab": "\"stats\"", "sc.statTab": "\"shot\""}, offline=True)
@@ -1240,7 +1244,8 @@ with sync_playwright() as pw:
     mo = pg.evaluate("(()=>{ const e=document.querySelector('.rc-game .rs-c'), m=e.querySelector('.rs-more'), a=e.firstElementChild.getBoundingClientRect(), r=m.getBoundingClientRect(); return [r.top<a.bottom && r.bottom>a.top, e.getBoundingClientRect().height<=a.height+8, getComputedStyle(document.querySelector('.paper .rc-logo b')).color]; })()")
     check("結果: コインの「…」はコインと同じ行（下の行に落ちない）", mo[0] and mo[1])
     check("結果: 紙のカードの右下の GOLF SC. は、上のロゴと同じ黒（緑にしない）", mo[2] == "rgb(11, 19, 16)")
-    check("結果画面の下: 色つきの主ボタン1つ・白い枠の副ボタン（全員分・スコア入力に戻る）・文字だけの「閉じる」の3段", btn[0] and btn[1] and btn[2] and btn[3] in ("rgba(0, 0, 0, 0)", "transparent") and not btn[4] and btn[5] == 2)   # 「みんな」の表示では、副ボタンは「全員分をまとめて保存」だけ（1人ずつの表示では「スコア入力に戻る」も並ぶ）
+    C(pg,'[data-panel=more]')
+    check("結果画面: 画像保存と完了があり、その他から一括保存とメモを開く", pg.locator(".rc-sub.open").is_visible() and btn[0] and btn[1] and btn[2] and btn[3] in ("rgba(0, 0, 0, 0)", "transparent") and not btn[4] and btn[5] == 2)   # 「みんな」の表示では、副ボタンは「全員分をまとめて保存」だけ（1人ずつの表示では「スコア入力に戻る」も並ぶ）
     pg.context.close()
 
     # 新しい端末には、サーバーにあるほかの人の記録が入らない（名前なし・同じ名前のどちらでも）
@@ -1465,6 +1470,7 @@ with sync_playwright() as pw:
     check("スネーク: 自分のパット数を直しても手動で選んだ人は変わらない",pg.evaluate("state.cdraft.marks[0].join()==='1' && !state.cdraft.snAuto[0]"))
     C(pg,'[data-act=cd-cell][data-h="1"][data-k="s"][data-i="0"]')
     for v in "54": C(pg,f'[data-act=cd-key][data-v="{v}"]')
+    check("スコアカードの4パットもグレー",pg.evaluate("getComputedStyle(document.querySelector('.cdt td.c-p .cp')).color==='rgb(104, 121, 112)' && new Set([...document.querySelectorAll('.cdt td.c-p .cp')].map(e=>getComputedStyle(e).color)).size===1"))
     check("スネーク: 4パットも自動選択",pg.evaluate("state.cdraft.marks[1].join()==='0'"))
     update_putt(1,2)
     check("スネーク: パットを2に直すと自動分だけ解除",pg.evaluate("!state.cdraft.marks[1] && state.cdraft.marks[0].join()==='1'") and not errs)
@@ -2184,7 +2190,15 @@ with sync_playwright() as pw:
     pg.context.close()
     for n in [9, 18]:
         pg, errs = open_page(b, {"sc.v2": 1}, offline=True, query=f"?show={n}&game=skins")
-        fit = pg.evaluate("(()=>{ const c=document.querySelector('.grp-card'), r=c.getBoundingClientRect(); return [...c.querySelectorAll('td,.rc-band b')].every(e=>{ const q=e.getBoundingClientRect(); return q.left>=r.left-0.5 && q.right<=r.right+0.5; }); })()")
+        def result_fits():
+            return pg.evaluate("(()=>{ const c=document.querySelector('.grp-card'), r=c.getBoundingClientRect(); return [...c.querySelectorAll('td,.rc-band b')].filter(e=>e.offsetWidth).every(e=>{ const q=e.getBoundingClientRect(); return q.left>=r.left-0.5 && q.right<=r.right+0.5; }); })()")
+        fit=result_fits()
+        if n==18:
+            first=pg.locator(".half-rows:not([hidden]) tr:first-child .v1h").inner_text()
+            C(pg,'[data-act=result-half][data-i="1"]')
+            fit=fit and result_fits()
+            check("前半と後半を切替えても全員の合計が見える",first=="1" and pg.locator(".half-rows:not([hidden]) tr:first-child .v1h").inner_text()=="10" and pg.locator(".summary .v1c b:visible").count()==4)
+            check("みんなの結果はバーディ・ボギーとも薄い背景と数字",pg.evaluate("""['birdie','bogey'].every(k=>{const el=document.querySelector('.breakdown .m-'+k); if(!el)return false;const st=getComputedStyle(el);return st.backgroundImage==='none' && st.backgroundColor!=='rgba(0, 0, 0, 0)' && parseFloat(st.borderWidth)===0})"""))
         ok = (pg.query_selector(".result-card.paper.grp-card") is not None and pg.query_selector(".rc-rank") is None and pg.query_selector(".rc-top") is None
               and pg.evaluate("document.querySelectorAll('table.v1 .v1c').length") == 4 and pg.evaluate("document.querySelectorAll('table.v1 .mk3').length") == 4 * n
               and pg.evaluate("[...document.querySelectorAll('table.v1 tr.v1t td b')].map(e=>e.textContent).join()") == pg.evaluate("[...document.querySelectorAll('table.v1 .v1c b')].map(e=>e.textContent).join()")
@@ -2324,6 +2338,35 @@ with sync_playwright() as pw:
     hp = pg.evaluate("state.draft.holes[state.hole].par")
     tp("c"); check("ちょん: パー4・5のクラブは、いちばん長いクラブ（1W）が入る", hp < 4 or pg.evaluate("state.draft.holes[state.hole].club") == "1W")
     check("ちょん: エラーなし", not errs)
+    pg.context.close()
+
+    # 12-97　全員の打数がそろってから、7番でパットを補い、その場で保存する。
+    pg, errs = open_page(b, {"sc.v2":1,"sc.fields":ALL,"sc.player":json.dumps("たろう")}, offline=True)
+    pg.evaluate("""()=>{
+      const holes=Array.from({length:18},(_,i)=>({par:4,strokes:5,putts:i===17?4:2,sT:true,pT:i!==6}));
+      state.tab="record"; state.hole=17;
+      state.draft={id:"test97",courseId:"short97",courseName:"丘",date:"2026-12-18",player:"たろう",holes,game:"snake",ord:[0],marks:{17:[1]},
+        mates:[{name:"はなこ",s:Array(18).fill(5),t:Array(18).fill(true)}]};render()
+    }""")
+    C(pg,"[data-act=finish]")
+    check("7Hのパット漏れは番号と入力欄に残り、保存前に移動する",pg.evaluate("state.hole===6 && !!document.querySelector('.dots .gap-hole[data-i=\"6\"]') && !!document.querySelector('.gap-cell[data-k=p]')"))
+    flick(pg,"p",0,3)
+    check("7Hで3パットを入れても、18Hの持ち主は変わらない", pg.evaluate("state.draft.marks[6][0]===0 && state.draft.marks[17][0]===1 && document.querySelector('.holder-now').innerText.includes('18H') && !document.querySelector('.gap-tip')"))
+    C(pg,"[data-act=finish]"); pg.wait_for_timeout(600)
+    check("7Hで修正したまま、18ホールを保存できる",pg.evaluate("state.result?.holes.length===18 && state.result.holes[6].putts===3") and not errs)
+    C(pg,"[data-act=close-result]")
+    pg.evaluate("""()=>{
+      state.tab="record";state.cdraft={id:"card97",card:true,courseName:"丘",courseId:"short97",date:"2026-12-18",game:"snake",half:1,
+      holes:Array.from({length:18},()=>({par:4})),players:["たろう","はなこ","じろう"].map(name=>({name,s:Array(18).fill(6),p:Array(18).fill(2)})),
+      sel:{h:9,i:0,k:"s"},marks:{17:[0]}};render()
+    }""")
+    for width,height in [(320,568),(375,647),(430,810)]:
+        pg.set_viewport_size(dict(width=width,height=height)); pg.wait_for_timeout(250)
+        check(f"18H訂正中も最終行・合計・保存が重ならない {width}px",pg.evaluate("""()=>{
+          const box=document.querySelector('.cd-scroll'), save=document.querySelector('.cd-save');
+          return box.scrollHeight<=box.clientHeight+1 && document.querySelector('.cd-scroll tbody tr:last-child').getBoundingClientRect().bottom<=document.querySelector('.cd-scroll tfoot').getBoundingClientRect().top+1 &&
+            save.offsetHeight>0 && getComputedStyle(save).backgroundColor==='rgb(8, 120, 88)' && getComputedStyle(save).backgroundImage==='none'
+        }""") and not errs)
     pg.context.close()
 
     b.close()
