@@ -190,7 +190,9 @@ with sync_playwright() as pw:
     check("読み込み直しても同じホール（5番）", (pg.text_content(".hno") or "").startswith("5"))
     C(pg, "[data-act=ask-discard]"); C(pg, "[data-act=pause]")
     check("中断できる", pg.query_selector(".resume"))
-    C(pg, "[data-act=resume]"); C(pg, "[data-act=ask-discard]"); C(pg, "[data-act=discard]")
+    C(pg, "[data-act=resume]"); C(pg, "[data-act=ask-discard]"); C(pg, "[data-act=check-discard]")
+    check("削除の確認中は記録が残る", pg.evaluate("!!state.draft") and "元に戻せません" in pg.inner_text(".sheet"))
+    C(pg, ".rm-main"); C(pg, "[data-act=ask-discard]"); C(pg, "[data-act=check-discard]"); C(pg, "[data-act=discard]")
     check("破棄できる", pg.evaluate("!state.draft"))
     check("エラーなし（入力・中断）", not errs)
     pg.context.close()
@@ -746,7 +748,7 @@ with sync_playwright() as pw:
     C(pg, "[data-act=ask-discard]"); pg.wait_for_timeout(150)
     check("途中で終わる: 「ここまで（2ホール）を保存して終わる」が出る", pg.query_selector("[data-act=finish-early]") is not None and "2ホール" in pg.inner_text("[data-act=finish-early]"))
     ss = pg.inner_text(".sheet")
-    check("中断のシート: かっこの説明をやめ、「記録を続ける」「ここまでで終わる」「ホームに戻る」「記録を消す」の短い言葉＋1行の説明", all(x in ss for x in ["記録を続ける", "ここまでで終わる", "2ホール分が、履歴に残ります", "ホームに戻る", "「記録」の画面から続きを始められます", "記録を消す", "どこにも残りません"]) and "（" not in ss and pg.evaluate("document.querySelector('.sheet').getBoundingClientRect().height") < 568 and pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join()").startswith("cancel-confirm,finish-early,pause,discard"))
+    check("ラウンドメニュー: 続ける×、中断・再開の説明、保存するホール数、削除が1画面に収まる", all(x in ss for x in ["ラウンドメニュー","中断してホームへ","「記録」から再開できます","2ホールで終了して履歴に残す","このラウンドを削除"]) and pg.query_selector('.rm-x[aria-label="記録を続ける"]') is not None and "（" not in ss and pg.evaluate("document.querySelector('.sheet').getBoundingClientRect().height") < 568 and pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join()") == "cancel-confirm,pause,finish-early,check-discard")
     C(pg, "[data-act=finish-early]"); pg.wait_for_timeout(900)
     r0 = pg.evaluate("state.rounds[state.rounds.length-1]")
     check("途中で終わる: 入れた2ホールだけ（1番と6番）がホール番号つきで保存される", len(r0["holes"]) == 2 and r0.get("nos") == [1, 6])
@@ -781,6 +783,63 @@ with sync_playwright() as pw:
     check("分析: ホール数が混ざっても青いカードは出ない", pg.query_selector(".hero-stat") is None)
     check("推移: ホール数が混ざるときは、いちばん多いホール数（18H）だけを図にして、切りかえも出る。外した回数を書く", pg.query_selector("[data-act=trend-mode]") is not None and "18H以外の結果はグラフに入れていません" in pg.inner_text("#main"))
     check("平均（混在）: エラーなし", not errs); pg.context.close()
+    # 記録にある完走ホール数で絞る。途中終了・練習・他人を混ぜない。
+    multi = [rnd(1,"A",6,3,3), rnd(2,"B",12,3,4),rnd(3,"C",7,3,4),rnd(4,"D",6,3,5,[1,2,3,4,6,7]),
+             {**rnd(5,"E",5,3,4),"practice":True},{**rnd(6,"F",8,3,5),"player":"別人"}]
+    multi[0]["holes"][0]["putts"]=1
+    multi[1]["holes"][0]["putts"]=3
+    for h in multi[2]["holes"]: h["putts"]=0
+    pg, errs = open_page(b, {"sc.rounds":multi,"sc.player":json.dumps("たろう"),"sc.tab":json.dumps("stats")}, offline=True,
+        repl={"function filteredRounds(){":"window.trendTest=()=>trendFull().map(r=>r.id); function filteredRounds(){"})
+    check("分析: 実際の完走数だけ選べる（6H・7H・12H）",pg.locator("#f-holes option").evaluate_all("os=>os.map(o=>o.value)")==["0","6","7","12"])
+    check("分析: 直近3回のコースと途中終了を区別",pg.locator(".placeName span").all_text_contents()==["D","C","B"] and "途中終了" in pg.inner_text(".placeName i"))
+    C(pg,"[data-act=stat-tab][data-v=putt]")
+    check("パット: 混在時は未記録を除いた48パット÷24H、推移に途中終了・未記録なし",pg.inner_text(".putts .eyebrow")=="1H平均" and pg.inner_text(".putts .num")=="2.00" and pg.evaluate("trendTest()")==["r2"])
+    pg.select_option("#f-holes","6")
+    check("パット: 6H完走だけの平均は11、途中の6Hは含めない",pg.inner_text(".putts .eyebrow")=="1R平均" and pg.inner_text(".putts .num")=="11.0" and pg.evaluate("trendTest()")==["r1"])
+    pg.select_option("#f-range","1")
+    C(pg,"[data-act=stat-tab][data-v=score]")
+    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .mk4").count()==6)
+    pg.select_option("#f-holes","7")
+    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .mk4").count()==7)
+    C(pg,"[data-act=stat-tab][data-v=shot]")
+    check("ショット: パット未記録しかなければパーオン推移を出さない",not pg.query_selector("#ch-on"))
+    pg.select_option("#f-course","B")
+    check("分析: コース変更で古いホール数を解除し、12Hだけなら選択欄を省く",not pg.query_selector("#f-holes") and pg.evaluate("trendTest()")==["r2"] and not errs)
+    pg.context.close()
+    # 12-94: 同じコースの完走分だけで発見を選び、保存用カードには含めない。
+    group94 = [rnd(i,"丘",7,3,4) for i in range(1,11)]
+    for i,r in enumerate(group94):
+        for j,h in enumerate(r["holes"]):
+            h.update(club="8I" if j<3 else "PW",dir="right" if j==0 else "left")
+        if i>=7: r["holes"][6].update(strokes=3,dir="on")
+    pg,errs=open_page(b,{"sc.rounds":group94,"sc.tab":json.dumps("stats"),"sc.player":json.dumps("たろう")},offline=True,
+        repl={"function findingsFor(":"window.testFind=findingsFor; function findingsFor("})
+    check("ホール別: 全コースでは表示しない",not pg.query_selector(".hole-analysis"))
+    pg.select_option("#f-course","丘")
+    check("ホール別: 最初は1行、7Hの直近10回が対象",pg.locator(".hole-analysis:not([open])").count()==1 and pg.locator("[data-ha]").count()==7)
+    pg.click(".hole-analysis summary"); pg.click('[data-ha="6"]')
+    check("ホール別: 7番の平均3.7打、パー以内3回、3パットなし",all(v in pg.inner_text(".ha-box:not([hidden])") for v in ["平均 3.7打","3 / 10 回","0 / 10 回"]))
+    C(pg,"[data-act=stat-tab][data-v=shot]")
+    pg.locator(".club-info summary").first.click()
+    check("クラブ別: 8Iの左右のミスと試行数",all(v in pg.inner_text(".club-info[open]") for v in ["30回中0回","右","10回","左","20回"]))
+    pg.locator(".club-info summary").last.click(); pg.wait_for_timeout(150)
+    check("クラブ別: 詳細は同時に1つ、オンはミスに入れない",pg.locator(".club-info[open]").count()==1 and "外した37回" in pg.inner_text(".club-info[open]"))
+    def find94(r,old):
+        pg.evaluate("([r,old])=>{state.rounds=[...old,r];state.result=r;state.tab='history';state.resultAll=false;render()}",[r,old])
+        return pg.locator(".discovery").all_text_contents()
+    ideas=pg.evaluate("testFind(state.rounds).map(x=>x.text)")
+    check("今日の発見: 直近の連続パーと同じ方向の偏りを検出",any("7番" in x and "直近3回" in x for x in ideas) and any("8I" in x and "1番" in x for x in ideas))
+    prev94=rnd(1,"丘",6,3,3)
+    for h in prev94["holes"]: h.update(putts=1)
+    now94=rnd(2,"丘",6,3,3)
+    first94=find94(now94,[prev94])
+    check("今日の発見: 同スコアで6Hパーオン増、必ず1件で共有画像の外",len(first94)==1 and "6ホール増" in first94[0] and not pg.query_selector(".result-card .discovery"))
+    check("今日の発見: 再表示で内容が変わらない",first94==find94(now94,[prev94]))
+    other94=[dict(prev94,player="別人"),dict(prev94,practice=True),dict(prev94,nos=list(range(1,7))),dict(prev94,courseId="他"),rnd(3,"丘",6,3,3),rnd(1,"丘",7,3,4),rnd(1,"丘",6,4,5)]
+    check("今日の発見: 他人・練習・途中終了・別コース・未来・違うホール構成の記録を混ぜない",not find94(now94,other94))
+    check("今日の発見: 練習・途中終了・同伴者は非表示",all(not find94(r,[prev94]) for r in [dict(now94,practice=True),dict(now94,nos=[1,2,3,4,5,6]),dict(now94,player="別人")]))
+    check("追加分析: エラーなし",not errs); pg.context.close()
     # 途中終了の9番までと10番以降を、入力した順番でなくホール番号で分ける。
     skipped = rnd(4, "A", 10, 3, 4, [1, 2, 3, 4, 10, 11, 12, 13, 14, 15])
     pg, errs = open_page(b, {"sc.rounds": [skipped], "sc.player": json.dumps("たろう"), "sc.tab": json.dumps("history"), "sc.v2": 1}, offline=True)
@@ -834,12 +893,14 @@ with sync_playwright() as pw:
     check("前に回ったホールは、前回のクラブが最初から入っている（点線の枠）", pg.inner_text('.fc[data-k="c"]').strip() == "8I" and pg.evaluate("document.querySelector('.fc[data-k=c]').classList.contains('auto')"))
     check("記録画面は上下に動かない（1画面に収まるとき）", pg.evaluate("document.documentElement.classList.contains('noscroll')"))
     pg.context.close()
-    for nm, m in (("2人", ["はなこ"]), ("4人", ["はなこ", "じろう", "さぶろう"])):
+    for nm, m in (("2人", ["はなこ"]), ("3人", ["はなこ","じろう"]), ("4人", ["はなこ", "じろう", "さぶろう"])):
         pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.inputMode": "\"card\"", "sc.mates": m, "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\""}, offline=True)
         C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
         hs[nm] = pg.evaluate("[document.querySelectorAll('.cdt thead tr:first-child th').length, Math.round(document.querySelector('.cdt td.c-s').getBoundingClientRect().width)]")
         pg.context.close()
     check("スコアカード入力は、2人でも4人と同じ列の数・同じ幅（使わない列は空）", hs["2人"] == hs["4人"])
+
+    check("3人のとき空き列をなくし、打数の列を広くする", hs["3人"][0]==hs["4人"][0]-1 and hs["3人"][1]>hs["4人"][1])
 
     # 19h. 打数・パットは最初「入力」（未入力）・触るまで合計やポイントに入れない・同伴者のパット・スコアカードのゲーム入力
     g4 = [{"id": "gq", "player": "たろう", "courseId": "c1", "courseName": "C1", "date": "2026-09-01", "createdAt": 1, "holes": [{"par": 3, "strokes": 4, "putts": 2}] * 9}]
@@ -1092,7 +1153,7 @@ with sync_playwright() as pw:
     start_preset(pg, "firtree"); flick(pg, "s", 0, 4); C(pg, "[data-act=ask-discard]"); pg.wait_for_timeout(150)
     order = pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join(',')")
     dq = pg.evaluate("(()=>{const e=document.querySelector('.sheet button.danger'); const c=getComputedStyle(e); return [e.classList.contains('quiet'), c.backgroundColor, c.color]})()")
-    check("中断のシート: 破棄は一番下に離れて、赤い塗りではなく赤い文字だけ（緑・赤が灰色をはさまない）", order == "cancel-confirm,finish-early,pause,discard" and dq[0] and dq[1] in ("rgba(0, 0, 0, 0)", "transparent") and not errs)
+    check("中断のシート: 破棄は一番下に離れて、赤い塗りではなく赤い文字だけ（緑・赤が灰色をはさまない）", order == "cancel-confirm,pause,finish-early,check-discard" and dq[0] and dq[1] in ("rgba(0, 0, 0, 0)", "transparent") and not errs)
     pg.context.close()
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [bk_round(0, "たろう")], "sc.courses": bk_course, "sc.v2": 1})
     C(pg, "nav.tabs [data-tab=stats]"); pg.wait_for_timeout(200)
@@ -1718,7 +1779,7 @@ with sync_playwright() as pw:
         src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         src = (src.replace("setTimeout(checkUpdate, 1500);", "").replace("setTimeout(maybeShowA2HS, 2500);", "").replace("const state = {", "const state = window.state = {")
                   .replace("async function connect(){", "window.connect=async()=>{ await backup(); await legacyPull(); }; window.realConnect=()=>connect(); window.backup=()=>backup(); window.pendN=()=>pendN(); async function connect(){")
-                  .replace("function ocrApplyRes(", "window.ocrProblem=ocrProblem; window.ocrJoin=ocrJoin; window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
+                  .replace("function ocrApplyRes(", "window.ocrParsOnly=ocrParsOnly; window.ocrProblem=ocrProblem; window.ocrJoin=ocrJoin; window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
         src = src.replace("<body>", "<body><script>if(!sessionStorage.t){sessionStorage.t=1;localStorage.clear();localStorage.setItem('sc.player',JSON.stringify('たろう'));localStorage.setItem('sc.flickTip','true');localStorage.setItem('sc.presets','1');localStorage.setItem('sc.tapSel','0');localStorage.setItem('sc.fields',JSON.stringify(%s));}</script>" % json.dumps(ALL), 1)
         open(os.path.join(ROOT, "_test_cf.html"), "w", encoding="utf-8").write(src)
         ctx = b.new_context(viewport={"width": 375, "height": 667}, service_workers="block"); pg = ctx.new_page(); errs = []
@@ -1807,6 +1868,37 @@ with sync_playwright() as pw:
           return {partial:ocrProblem(a,18), joined:ocrProblem(r,18)===''&&r.holes.length===18&&r.holes[9].yards[0]===110&&r.holes[17].yards[0]===118&&r.holes[17].hole===18,
             shifted:ocrProblem(shifted,18), wrong:ocrProblem(bad,9), cols:ocrJoin(a,{...b,cols:['RED']})===null};
         }""")
+        photo92 = pg.evaluate("""() => {
+          function card(n=9){return {cols:['A','B'],holes:Array.from({length:n},(_,i)=>({hole:i+1,par:3,yards:[100,80]})),totals:{par:3*n,yards:[n*100,n*80]}}}
+          const bad=card();bad.holes[3].yards[1]=160;
+          const par=card();par.holes[0].par=4;
+          const missing=card();missing.holes[1].yards[0]=null;
+          const impossible=card();impossible.holes[0].yards[0]=null;impossible.totals.yards[0]=805;
+          const halves=card();halves.totals={par:27,yards:[980,720],first:[500,400],second:[400,320]};
+          const conflict=card(18);conflict.holes[1].yards[0]=null;conflict.totals.first=[900];conflict.totals.second=[900];conflict.totals.yards[0]=1820;
+          const six=card(6);six.totals.yards[0]=800;
+          const only=ocrParsOnly(bad);
+          return {ok:ocrProblem(card(),0),yard:ocrProblem(bad,0),par:ocrProblem(par,0),missing:ocrProblem(missing,0),impossible:ocrProblem(impossible,0),halves:ocrProblem(halves,0),conflict:ocrProblem(conflict,18),six:ocrProblem(six,0),
+            only:only.yardsSkipped && !only.cols.length && only.holes.length===9 && only.holes.every(h=>h.par===3&&!h.yards.length) && !ocrParsOnly(par)};
+        }""")
+        check("写真: 自動9Hで第2列の合計違いも検出し、正しい表は採用", photo92["yard"]=="half" and photo92["ok"]=="")
+        check("写真: 自動9Hでパーの合計違いを検出", photo92["par"]=="par")
+        check("写真: 残り5ydの空欄は再読し、100ydなら補完に進む", photo92["impossible"]=="half" and photo92["missing"]=="")
+        check("写真: 両小計が全行と合えば自動判定で総計の誤読を許容", photo92["halves"]=="")
+        check("写真: 18Hで空欄の推定値が総計と小計で違えば採用しない", photo92["conflict"]=="row")
+        check("写真: 6Hの合計違いも検出", photo92["six"]=="half")
+        check("写真: 印刷のパー合計と一致したときだけ距離抜きの候補を作る", photo92["only"])
+        bad92 = {"ok":True,"result":{"cols":["REG"],"holes":[{"hole":i+1,"par":3,"yards":[180 if i==0 else 100]} for i in range(9)],"totals":{"par":27,"yards":[900]}}}
+        def bad_yards(route):
+            route.fulfill(json=bad92)
+        pg.route("**/ocr",bad_yards)
+        C(pg, "[data-act=ocr-pick]")
+        pg.set_input_files("#ocr-file", {"name":"card.png","mimeType":"image/png","buffer":png})
+        pg.wait_for_selector("[data-act=ocr-pars]",timeout=8000)
+        check("写真: ヤード不一致で自動入力せず、パーのみの選択肢を出す", not pg.evaluate("!!state.courseEdit.ocrNote") and "9H" in pg.inner_text("[data-act=ocr-pars]"))
+        C(pg,"[data-act=ocr-pars]")
+        check("写真: パーのみを選ぶと不一致の距離は一つも入らない",pg.evaluate("state.courseEdit.ocrNote.noYards && state.courseEdit.holes.length===9 && state.courseEdit.holes.every(h=>h.par===3 && h.yards==null)"))
+        pg.unroute("**/ocr",bad_yards)
         check("18H全体では9Hだけの回答を入れない", cases82["partial"]=="length")
         check("18H分割で10番と18番の番号・距離がずれない", cases82["joined"])
         check("18HでOUT混入が疑われる10番の空行は読み直す", cases82["shifted"]=="row")

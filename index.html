@@ -749,6 +749,12 @@ body.recording section.view{padding-top:0}
 
 .filters{display:flex;gap:10px;flex-wrap:wrap}
 .filters .field{flex:1 1 140px}
+.filters.by-length{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px}
+.filters.by-length .field:first-child{grid-column:1/-1}
+.filters.by-length .field,.filters.by-length select{min-width:0;width:100%}
+.filters.by-length select{padding-left:9px;padding-right:19px;text-overflow:ellipsis}
+.recent .rr .placeName{grid-column:1/-1;min-width:0;margin:0;font-size:13px}
+.recent .rr .placeName span{min-width:0}
 
 
 
@@ -2517,12 +2523,23 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .rc-sc table.half .mk3:is(.m-hio,.m-eagle),.lc-t .mk3:is(.m-hio,.m-eagle){max-width:calc(100% - 6px)}
 /* 4人入力の名前・パット・合計が重ならないよう、表内の数字をそろえる */
 .cdt .mk3{font-size:16px;vertical-align:middle}
-.cdt .mk3.m-bogey{background:#ffe2ae!important;color:#864408;clip-path:polygon(50% 0,100% 100%,0 100%);width:32px;height:27.713px;padding-top:7px!important;font-size:15px!important}
-.cdt .mk3:is(.m-double,.m-triple){border:0!important;background:#f9e1df!important;border-radius:5px!important;color:#a33c3c!important;font-size:15px!important}
-.cdt .mk3.m-birdie{width:24px;height:24px;font-size:15px}
-.cdt .mk3.m-eagle{font-size:14px}
-.cd-scroll.fit .cdt .mk3.m-bogey{width:26px;height:22.517px;padding-top:5px!important;font-size:13px!important}
-@media(max-height:700px){.cdt .mk3.m-bogey{width:27px;height:23.383px;padding-top:5px!important;font-size:13px!important}}
+
+.cdt .mk3:is(.m-birdie,.m-eagle,.m-hio,.m-bogey,.m-double,.m-triple){width:24px!important;height:24px!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;clip-path:none!important;font-size:16px!important;border-radius:50%!important;background:#dcecff!important;color:#1659b4!important}
+.cdt .mk3.m-eagle{background:#234e9f!important;color:white!important}
+.cdt .mk3.m-hio{background:#ffcb4b!important;color:#372600!important}
+.cdt .mk3.m-bogey{background:#ffedda!important;color:#934806!important;border-radius:6px!important}
+.cdt .mk3:is(.m-double,.m-triple){background:#f9e1df!important;color:#a33c3c!important;border-radius:6px!important}
+
+.sheet.round-menu{gap:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.round-menu .rm-title{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;margin-bottom:12px}
+.sheet.round-menu button{display:block;width:100%;min-height:48px;height:auto;background:transparent;color:inherit;font-size:15px;font-weight:700;padding:10px 4px;border:none;border-radius:0}
+.sheet.round-menu .rm-x{width:44px;min-height:44px;border-radius:50%;background:var(--rec-raise);padding:0;display:grid;place-items:center}
+.rm-x svg{width:22px;height:22px}
+.sheet.round-menu .rm-main{background:#087858;color:white;border-radius:13px;font-size:16px}
+.sheet.round-menu .rm-note{font-size:13px;color:var(--rec-muted);text-align:center;margin:6px 0 13px}
+.sheet.round-menu .rm-end,.sheet.round-menu .rm-del{border-top:1px solid var(--rec-line)}
+.sheet.round-menu .rm-del{font-size:14px;color:var(--rec-under)}
+
 .cdt td.c-p .cp{font-size:16px}
 .cdt tfoot td.c-s,.cdt tfoot td.c-p{font-size:20px}
 .cdt tfoot td.ft,.cdt tfoot td.ft small{font-size:13px}
@@ -2587,6 +2604,26 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
  .cd .rec-who b{font-size:14px!important}
  .sn-help{letter-spacing:-.02em}
 }
+/* 追加分析は折りたたみ、振り返りは保存するカードの外に置く。 */
+.discovery{position:relative;width:100%;max-width:380px;margin-top:12px;padding:12px 16px;background:#fbfaf4;color:#172b23;font-size:14px;line-height:1.55;overflow-wrap:anywhere;border-radius:16px}
+.discovery b,.ha-box b{display:block;font-size:14px;color:#11674e;margin-bottom:3px}
+.hole-analysis{border:1px solid var(--line);border-radius:17px;background:var(--paper);box-shadow:var(--shadow);min-width:0}
+.hole-analysis summary,.club-info summary{cursor:pointer;list-style:none}
+.hole-analysis summary::-webkit-details-marker,.club-info summary::-webkit-details-marker{display:none}
+.hole-analysis summary{display:flex;gap:6px;align-items:center;padding:14px;font-size:15px;font-weight:700}
+.hole-analysis small{font-size:12px;color:var(--muted);font-weight:400;margin-left:auto}
+.hole-analysis summary:after,.club-info .cb-sub:after{content:"";display:inline-block;width:7px;height:7px;border-bottom:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 6px;flex:none}
+.hole-analysis[open] summary:after,.club-info[open] .cb-sub:after{transform:rotate(225deg);margin-bottom:-3px}
+.ha-body{padding:0 12px 12px}
+.ha-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px}
+.ha-grid button{padding:6px 0;border:0;border-radius:9px;min-width:0;background:transparent;box-shadow:none;color:var(--fg);font:700 14px/1.6 var(--f-body)}
+.ha-grid button span{display:block;font-size:11px;font-weight:400}
+.ha-grid button[aria-pressed=true]{color:white;background:#11674e}
+.ha-box{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.8}
+.ha-box>div,.club-info .cb-sub{display:flex;align-items:center;justify-content:space-between}
+.club-info[open] .cb-n,.club-info[open] .cb-v{color:var(--fg)}
+.club-info .cb-n,.clubs2 .cb-n{overflow-wrap:anywhere}
+@media(max-width:355px){.ha-grid button{font-size:12px}.hole-analysis summary{padding:12px 10px;font-size:14px}.hole-analysis small{font-size:11px}}
 </style>
 
 </head>
@@ -2731,7 +2768,7 @@ const state = {
   game: (g=>["ghost","skins","match","nassau","vegas","stable","peoria","olympic","team","teamsum","nearpin","oneon","snake"].includes(g) ? g : "")(LS.get("sc.game","")),
   skinCarry: LS.get("sc.skinCarry", false)===true, // 同点のコインを次のホールへ持ち越すか（ルールのポップアップで選ぶ。初期はしない）
   hole: 0, // 下書きがあれば下で復元
-  fPlayer: LS.get("sc.fPlayer", LS.get("sc.player","") || "all"), fCourse:"all", fRange:"all",
+  fPlayer: LS.get("sc.fPlayer", LS.get("sc.player","") || "all"), fCourse:"all", fHoles:0, fRange:"all",
   courseEdit: null, greenCourse:null, greenIndex:0,
   confirm: null,
   demo: false
@@ -2739,7 +2776,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-90-1000";
+const BUILD = "2026-12-94-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3186,7 +3223,21 @@ function lrm(counts){ const t=counts.reduce((a,b)=>a+b,0); if(!t) return counts.
   raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{ if(rest>0){ fl[i]++; rest--; } });
   counts.forEach((c,i)=>{ if(c>0 && fl[i]===0){ fl[i]=1; const m=fl.indexOf(Math.max(...fl)); fl[m]--; } }); return fl; }
 const toPar = n => n===0 ? "±0" : (n>0? "+"+n : String(n));
-const earlyBtn = (act, n, N, editing) => (!editing && n>0 && n<N) ? `<button class="two" data-act="${act}"><b>ここまでで終わる</b><small>${n}ホール分が、履歴に残ります</small></button>` : "";
+function roundMenu(prefix, n, total, editing){
+  if(state.confirm!=="discard" && state.confirm!=="discard-check") return "";
+  const check=state.confirm==="discard-check";
+  const body=check ? `
+    <div class="rm-title">${editing?"編集をやめますか？":"このラウンドを削除しますか？"}</div>
+    <div class="rm-note">${editing?"変更は保存されません。元の記録は残ります。":"削除すると、入力した記録は元に戻せません。"}</div>
+    <button class="rm-main" data-act="cancel-confirm">記録に戻る</button>
+    <button class="rm-del danger quiet" data-act="${prefix}discard">${editing?"編集をやめる":"削除する"}</button>` : `
+    <div class="rm-title">ラウンドメニュー<button class="rm-x" data-act="cancel-confirm" aria-label="記録を続ける">${ICON.x}</button></div>
+    <button class="rm-main" data-act="${prefix}pause">中断してホームへ</button>
+    <div class="rm-note">「記録」から再開できます</div>
+    ${!editing&&n>0&&n<total?`<button class="rm-end" data-act="${prefix}finish-early">${n}ホールで終了して履歴に残す</button>`:""}
+    <button class="rm-del danger quiet" data-act="check-discard">${editing?"編集をやめる":"このラウンドを削除"}</button>`;
+  return `<div class="sheet-back" data-act="cancel-confirm"><div class="sheet round-menu" data-stop="1">${body}</div></div>`;
+}
 /* 途中で終わったラウンド（ここまでを保存）は、回ったホールだけを holes に入れ、ホール番号を nos に残す（例: 6番から回ったら [1,2,6,7,8,9]） */
 const holeNo = (r,i) => r && r.nos ? r.nos[i] : i+1;
 const holeAt = (r,i) => r.nos ? r.holes[r.nos.indexOf(i+1)] : r.holes[i];
@@ -3226,11 +3277,11 @@ function computeStats(rs){
   holes.forEach(h=>{ (byPar[h.par] ||= []).push(h.strokes); });
   return {
     rounds: rs.length, holes: n, nPartial: rs.length-full.length, sameLen,
-    avgScore: tots.length? sum(tots,t=>t.score)/tots.length : null,
+    avgScore: sameLen && tots.length? sum(tots,t=>t.score)/tots.length : null,
     avgDiff: tots.length? (sameLen ? sum(tots,t=>t.diff)/tots.length : sum(perHole,x=>x)/perHole.length) : null,   // ホール数が混ざるときは「1ホールあたりの対パー」（重みなし）
     best: tots.length? (sameLen ? Math.min(...tots.map(t=>t.diff)) : Math.min(...perHole)) : null,
     lastDiff: tots.length? (sameLen ? tots[tots.length-1].diff : perHole[perHole.length-1]) : null,
-    avgPuttsRound: (()=>{ const pr=full.filter(puttsOn); return pr.length? sum(pr.map(roundTotals),t=>t.putts)/pr.length : null; })(),
+    avgPuttsRound: (()=>{ const pr=full.filter(puttsOn); return sameLen && pr.length? sum(pr.map(roundTotals),t=>t.putts)/pr.length : null; })(),
     puttsPerHole: pn? sum(ph,h=>h.putts)/pn : null, puttHoles: pn,
     puttsPerGir: gir.length? sum(gir,h=>h.putts)/gir.length : null,
     puttsPerMiss: missGir.length? sum(missGir,h=>h.putts)/missGir.length : null,
@@ -3338,6 +3389,127 @@ function roundAward(r,t){
   }
   return "";
 }
+// 同じコースでも、ホール数やパー配列が変わった記録は混ぜない。
+function insightComplete(r){
+  return !r.practice && !r.nos && r.holes.length>0 && r.holes.every(h=>h.strokes>0 && h.par>0);
+}
+function sameLayout(a,b){
+  return !!a.courseId && a.courseId===b.courseId && a.holes.length===b.holes.length &&
+    a.holes.every((h,i)=>h.par===b.holes[i].par && (h.gi||0)===(b.holes[i].gi||0));
+}
+const validPutts=h=>Number.isInteger(h.putts) && h.putts>=0 && h.putts<h.strokes;
+const recordedPutts=r=>puttsOn(r) && r.holes.every(validPutts);
+const onGreen=h=>h.strokes-h.putts<=h.par-2;
+const withinPar=h=>h.strokes<=h.par;
+const missLabels={left:"左",right:"右",long:"オーバー",short:"花道",miss:"ショート",rl:"左",rr:"右"};
+
+// 今日の発見は保存せず、そのラウンドまでの記録だけで再現する。
+function findingsFor(history){
+  const r=history[history.length-1], hs=r.holes, n=hs.length, prev=history.slice(0,-1);
+  const last=prev[prev.length-1], recent=history.slice(-10), ideas=[];
+  const add=(rank,key,text)=>ideas.push({rank,key,text});
+  const count=(x,f)=>x.holes.filter(f).length;
+  // 条件のそろった全ラウンドでの更新、前回差、直近5回ずつの比較、連続達成。
+  const metrics=[
+    ["パーオン",onGreen,true],
+    ["パー以内",withinPar],
+    ["バーディー以上",h=>h.strokes<h.par],
+    ["1パット以内",h=>h.putts<=1,true],
+    ["3パット以上",h=>h.putts>=3,true,true],
+    ["ダブルボギー以上",h=>h.strokes>=h.par+2,false,true],
+    ["ボギー以内",h=>h.strokes<=h.par+1],
+    ["パーオンを逃してパー以内",h=>!onGreen(h)&&withinPar(h),true]
+  ];
+  const putts=recordedPutts(r), previousPutts=prev.filter(recordedPutts);
+  for(const [name,test,needsPutt,lower] of metrics){
+    if(needsPutt && !putts) continue;
+    const old=needsPutt?previousPutts:prev, now=count(r,test), sign=lower?-1:1;
+    const values=old.map(x=>count(x,test)), best=values.reduce((a,v)=>sign*v>sign*a?v:a,lower?n:0);
+    if(old.length>=3 && (now-best)*sign>0 && (lower || now>=2)){
+      add(8,name,`このコースで${name}が過去${lower?"最少":"最多"}。これまでの${best}ホールから${now}ホールに。`);
+    }
+    if(last && (!needsPutt || recordedPutts(last))){
+      const diff=(now-count(last,test))*sign;
+      if(diff>=2) add(4,name,`前回の同じコースより、${name}が${diff}ホール${lower?"減りました":"増えました"}。`);
+    }
+    if(recent.length===10 && (!needsPutt || recent.every(recordedPutts))){
+      const first=sum(values.slice(-9,-4)), second=sum(values.slice(-4))+now;
+      if((second-first)*sign>=Math.max(4,n*.5)){
+        add(6,name,`このコースで${name}が、前の5回で計${first}ホール、直近5回で計${second}ホールです。`);
+      }
+    }
+    if(recent.length>=3 && (!needsPutt || recent.slice(-3).every(recordedPutts)) &&
+       recent.slice(-3).every(x=>count(x,test)===(lower?0:n))){
+      add(5,name,`このコースで3回連続、${lower?name+"なし":"全ホール"+name}です。`);
+    }
+  }
+  if(last && putts && recordedPutts(last)){
+    const gain=count(r,onGreen)-count(last,onGreen);
+    if(gain>=2 && roundTotals(last).score===roundTotals(r).score)
+      add(10,"パーオン",`前回と同じスコアで、パーオンは${gain}ホール増えました。`);
+  }
+  // ホール別。直近3回とその前の記録がそろったときだけ変化に触れる。
+  hs.forEach((h,i)=>{
+    const seq=recent.map(x=>x.holes[i]), prior=seq.slice(0,-3), final=seq.slice(-3);
+    if(prior.length>=3 && prior.every(v=>!withinPar(v)) && final.every(withinPar))
+      add(9,"hole",`${i+1}番は${prior.length}回続けてボギー以上でしたが、直近3回はすべてパー以内です。`);
+    if(h.strokes<h.par && prev.length>=4 && prev.every(x=>x.holes[i].strokes>=h.par))
+      add(7,"first",`このコースの${i+1}番で、完走記録では初のバーディー以上です。`);
+  });
+  // クラブと方向は実際に記録された分だけ。異なるクラブを使った状況に因果関係は仮定しない。
+  for(const c of new Set(hs.filter(h=>h.par===3 && h.club).map(h=>h.club))){
+    const used=h=>h.par===3 && h.club===c;
+    const today=hs.filter(used);
+    if(putts && today.length>=3 && today.every(onGreen))
+      add(3,"club",`今日はパー3で${c}を使った${today.length}回すべてがパーオンでした。`);
+    const shots=recent.flatMap(x=>x.holes.map((v,i)=>({v,i}))).filter(z=>used(z.v));
+    const known=shots.filter(({v})=>Object.prototype.hasOwnProperty.call(DIRS,v.dir));
+    if(known.length<8) continue;
+    for(const dir of ["right","left","long","miss"]){
+      const hits=known.filter(({v})=>v.dir===dir);
+      if(hits.length<4 || !today.some(v=>v.dir===dir)) continue;
+      if(hits.every(z=>z.i===hits[0].i) && known.some(z=>z.i!==hits[0].i))
+        add(9,"direction",`直近${recent.length}回で${c}の「${missLabels[dir]}」は${hits.length}回。すべて${hits[0].i+1}番でした。`);
+    }
+  }
+  if(putts && hs.some(h=>h.putts>=3)){
+    const loss=sum(hs,h=>Math.max(0,h.putts-2));
+    if(loss>=2) add(1,"putts",`3パット以上の${count(r,h=>h.putts>=3)}ホールを2パットにすると、${roundTotals(r).score-loss}打です。`);
+  }
+  return ideas.sort((a,b)=>b.rank-a.rank);
+}
+function discovery(r){
+  if(!insightComplete(r) || !r.courseId || state.resultTry || state.demo || r.player!==me()) return "";
+  const history=rounds().filter(x=>x.player===r.player && x.id!==r.id && byDate(x,r)<0 && insightComplete(x) && sameLayout(x,r)).sort(byDate);
+  // 同じテーマの連続を避ける。変化がなければ表示しない。
+  const prior=history.length?findingsFor(history):[];
+  const list=findingsFor([...history,r]);
+  const item=list.find(x=>!prior.some(y=>y.text===x.text) &&
+    (x.rank>=8 || !prior.length || x.key!==prior[0].key));
+  return item?`<aside class="discovery"><b>今日の発見</b><div>${esc(item.text)}</div></aside>`:"";
+}
+
+function holeAnalysis(rs){
+  if(state.oneRound || state.fCourse==="all") return "";
+  const full=rs.filter(insightComplete), latest=full[full.length-1];
+  if(!latest) return "";
+  const sample=full.filter(x=>sameLayout(latest,x)).slice(-10);
+  if(sample.length<2) return "";
+  const putts=sample.filter(recordedPutts);
+  const data=latest.holes.map((h,i)=>{
+    const mean=sum(sample,x=>x.holes[i].strokes)/sample.length;
+    const good=sample.filter(x=>withinPar(x.holes[i])).length, three=putts.filter(x=>x.holes[i].putts>=3).length;
+    return {mean,par:h.par,good,three};
+  });
+  const initial=data.reduce((j,d,i)=>d.mean-d.par>data[j].mean-data[j].par?i:j,0);
+  return `<details class="hole-analysis"><summary>ホール別の平均打数<small>${data.length}H・直近${sample.length}回</small></summary>
+    <div class="ha-body"><div class="ha-grid" style="--cols:${Math.min(data.length,9)}">${data.map((d,i)=>`<button type="button" data-ha="${i}" aria-pressed="${i===initial}"><span>${i+1}H</span>${d.mean.toFixed(1)}</button>`).join("")}</div>
+    ${data.map((d,i)=>`<div class="ha-box" ${i===initial?"":"hidden"}><b>${i+1}H　PAR ${d.par}　平均 ${d.mean.toFixed(1)}打</b>
+      <div>パー以内<strong>${d.good} / ${sample.length} 回</strong></div>
+      ${putts.length?`<div>3パット以上<strong>${d.three} / ${putts.length} 回</strong></div>`:""}</div>`).join("")}
+    <small>同じホール構成で完走した記録を集計</small></div></details>`;
+}
+
 function resultOverlay(r){
   const t=roundTotals(r); const s=computeStats([r]);
   const others = bestCandidates(r);
@@ -3366,6 +3538,7 @@ function resultOverlay(r){
     </div></div>`}
     ${(state.resultGroup||[]).length>1?(()=>{ const g=state.resultGroup, nm=g.map(x=>x.player);
       return `<div class="rc-who" role="group" aria-label="だれのリザルト"><button data-act="result-all" aria-pressed="${!!state.resultAll}">みんな</button>${g.map((x,k)=>`<button data-act="result-pick" data-id="${esc(x.id)}" aria-pressed="${!state.resultAll&&x.id===r.id}">${esc(dupLabel(nm,k))}</button>`).join("")}</div>`; })():""}
+    ${state.resultAll?"":discovery(r)}
     <div class="rc-actions"><button class="rc-save" data-act="save-card">画像を保存・送る</button></div>
     <div class="rc-actions rc-sub">${(state.resultGroup||[]).length>1?`<button class="rc-2nd" data-act="save-all">全員分をまとめて保存</button>`:""}${(state.resultAll&&(state.resultGroup||[]).length>1)||state.resultTry?"":`<button class="rc-2nd" data-act="back-to-input">スコア入力に戻る</button>`}${(()=>{ if(state.resultTry) return ""; const mr=(state.resultGroup||[r]).find(x=>x.player===me())||r, sv=state.rounds.find(x=>x.id===mr.id); return sv?`<button class="rc-2nd" data-act="memo-open" data-id="${esc(sv.id)}">${sv.memo?"メモを直す":"メモを書く"}</button>`:""; })()}</div>
     <button class="rc-close" data-act="close-result">閉じる</button>
@@ -3762,7 +3935,7 @@ function viewRecordDraft(d){
       <button class="back" data-act="prev" ${state.hole===0?"disabled":""} aria-label="前のホール">${ICON.back}</button>
       ${state.hole<N-1?`<button class="go" data-act="next">${holeNo(d,state.hole+1)}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`}
     </div>
-    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("finish-early", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}<button class="two" data-act="pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="discard"><b>${d.editing?"編集をやめる":"記録を消す"}</b><small>${d.editing?"変更は保存されません":"このラウンドは、どこにも残りません"}</small></button></div></div>`:""}
+    ${roundMenu("", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}
     ${state.sheet==="fields"?fieldsSheet():""}
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
     ${LS.get("sc.flickTip",false)?"":flickTip()}
@@ -3914,6 +4087,7 @@ async function cardFinish(b, early){
   catch(e){ state.saving=false; render(); writeErr(e); return; }
   state.cdraft=null; saveCDraft(); state.confirm=null; state.tab="history"; LS.set("sc.tab","history");
   if(state.fCourse!==rs[0].courseId) state.fCourse="all";
+  state.fHoles=0;
   state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({start:startOf(cd.ord,cd.players.map(p=>p.s)), medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?peoriaHidden(idxC.length):null}, idxC); render();
 }
 function cdHole(cd){ if(Number.isInteger(cd.gh) && cd.gh>=0 && cd.gh<cd.holes.length) return cd.gh;   // 最後に数字を入れた（か、押した）ホール。4人目を入れて選択が次のホールへ進んでも、ゲームの行は今のホールのまま
@@ -3936,8 +4110,8 @@ function viewCard(cd){
   const FH=38, GH=32, IH=42;   // 計の行・ゲームの行・入力の行の高さ（下から積む位置の計算に使う）
   const foot=(lab,idx,cls="",bot=0)=>`<tr class="${cls}"><td colspan="2" class="ft" style="bottom:${bot}px">${lab}<small>${idx.reduce((a,h)=>a+cd.holes[h].par,0)}</small></td>${cd.players.map((p,i)=>{ const t=subt(i,idx);
     return `<td class="c-s ${tcl(i)}" style="bottom:${bot}px">${t.s}<small>${t.d}</small></td>${cdP(i)?`<td class="c-p ${tcl(i)}" style="bottom:${bot}px">${t.p??""}</td>`:""}`; }).join("")}${gFoot(idx,bot)}${padTd.replace(/<td /g,`<td style="bottom:${bot}px" `)}</tr>`;
-  // 紙のスコアカードのように、人数が少なくても列は4人分の幅（使わない列は空のまま）
-  const nPad=Math.max(0,4-cd.players.length), rp=n=>Array(n).fill(0), pw=1, cwOf=i=>cdP(i)?2:1;
+  // 3人なら空き列の分も使う。1〜2人ではこれまでの幅を維持
+  const nPad=cd.players.length===3?0:Math.max(0,4-cd.players.length), rp=n=>Array(n).fill(0), pw=1, cwOf=i=>cdP(i)?2:1;
   // ゴースト: 同じコース・同じホール数の過去のベスト。1人のときだけ、2人目の列の位置に「ゴースト」の列（打数が縦に入る）
   const gBest = cd.game==="ghost" ? ghostBest(cd.players[0].name, cd.courseId, N, cd.id) : null, hasG = !!gBest && nPad>0;
   const gS = k => gBest && gBest.holes[k] ? gBest.holes[k].strokes : null;
@@ -3999,7 +4173,7 @@ function viewCard(cd){
       ${done?`<button class="cd-save ${state.saving?"busy":""}" data-act="cd-finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:`ラウンドを保存${cd.players.length>1?`（${cd.players.length}人分）`:""}`}</button>`:""}`}
     </div>
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
-    ${state.confirm==="discard"?`<div class="sheet-back" data-act="cancel-confirm"><div class="sheet" data-stop="1"><p>ラウンドを中断しますか？</p><button class="two go" data-act="cancel-confirm"><b>記録を続ける</b></button>${earlyBtn("cd-finish-early", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, cd.editing)}<button class="two" data-act="cd-pause"><b>ホームに戻る</b><small>記録は消えません。「記録」の画面から続きを始められます</small></button><button class="two danger quiet" data-act="cd-discard"><b>${cd.editing?"編集をやめる":"記録を消す"}</b><small>${cd.editing?"変更は保存されません":"このラウンドは、どこにも残りません"}</small></button></div></div>`:""}
+    ${roundMenu("cd-", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, cd.editing)}
   </div>`;
 }
 function cardFit(){   // 9ホールは、画面が低くても上下に動かさずに収める（行の高さを縮める。収まらないほど低いときだけ中で動く）
@@ -4103,13 +4277,14 @@ const PUTT_SEGS = s => [["チップイン",0,"--q-eagle"],["1パット",1,"--q-b
   .map(([label,k,tone])=>({label, n:s.putt[k], tone})).filter(x=>x.n>0);
 const DIST_SEGS = s => [["ホールインワン","hio","--q-hio"],["イーグル","eagle","--q-eagle"],["バーディ","birdie","--q-birdie"],["パー","par","--q-par"],["ボギー","bogey","--q-bogey"],["ダブルボギー","double","--q-double"],["トリプル以上","triple","--q-triple"]]
   .map(([label,k,tone])=>({label, n:s.dist[k], tone})).filter(x=>x.n>0);
-const trendAllFull = () => filteredRounds().filter(r=>!r.nos);
+// パット数・パーオン率はパット記録のある完走だけで推移と移動平均を作る。
+const trendAllFull = () => filteredRounds().filter(r=>!r.nos && (!["putt","shot"].includes(state.statTab) || puttsOn(r)));
 // ホール数のちがうラウンド（9Hと18Hなど）は同じ図に入れない: いちばん回数の多いホール数（同じ回数なら多い方）だけを使う
 const trendLen = () => { const c={}; trendAllFull().forEach(r=>{ c[r.holes.length]=(c[r.holes.length]||0)+1; }); let best=0; Object.keys(c).forEach(k=>{ if(c[k]>(c[best]||0) || (c[k]===c[best] && +k>best)) best=+k; }); return best; };
 const trendFull = () => { const L=trendLen(); return trendAllFull().filter(r=>r.holes.length===L); };
 const trendOther = () => trendAllFull().length - trendFull().length;
 const trendSameLen = () => new Set(trendFull().map(r=>r.holes.length)).size<=1;
-const trendTotalOn = () => trendSameLen() && (state.trendTotal ?? (state.fCourse!=="all"));   // 打数への切りかえは、回ったホール数がそろっているときだけ
+const trendTotalOn = () => trendSameLen() && (state.trendTotal ?? (state.fCourse!=="all" && new Set(trendFull().map(r=>roundTotals(r).par)).size<=1));   // 打数への切りかえは、回ったホール数がそろっているときだけ
 /* これまでの全ラウンド: 1ラウンド1つの点を、横に動かさず1画面に収める（15回より多いときだけ。多くなるほど点は小さくなる）。うすい線は前後の回をならした流れ */
 function allDots(){
   const rs=trendFull(); if(rs.length<=15) return "";
@@ -4140,6 +4315,8 @@ function filteredRounds(){
   rs = rs.filter(r=>!r.practice);   // 練習ラウンドは分析に入れない
   rs = rs.filter(r=>r.player===state.fPlayer);
   if(state.fCourse!=="all") rs = rs.filter(r=>r.courseId===state.fCourse);
+  // 指定した長さを完走した記録に絞ってから直近の件数を取る。
+  if(state.fHoles) rs=rs.filter(r=>!r.nos && r.holes.length===state.fHoles);
   if(state.fRange!=="all") rs = rs.slice(-Number(state.fRange));
   return rs;
 }
@@ -4153,36 +4330,45 @@ function viewStats(){
   if(!all.some(r=>r.player===state.fPlayer)) return `${demoBand}<button class="demo-link" data-act="demo-on">サンプルデータ（60ラウンド）で見てみる ›</button><div class="panel empty"><strong>まだ${esc(state.fPlayer)}さんのラウンドがありません</strong>ラウンドを保存すると、ここに分析が出ます。</div>`;
   const cs=courseOptions(all.filter(r=>r.player===state.fPlayer && !r.practice));
   if(state.fCourse!=="all" && !cs.some(c=>c.id===state.fCourse)) state.fCourse="all"; // 消したコースで絞り込んだままにしない
+  const pool=all.filter(r=>r.player===state.fPlayer && !r.practice && (state.fCourse==="all" || r.courseId===state.fCourse));
+  const lengths=[...new Set(pool.filter(r=>!r.nos).map(r=>r.holes.length))].sort((a,b)=>a-b);
+  const canChoose=lengths.length>1 || (lengths.length===1 && pool.some(r=>r.nos));
+  if(!canChoose || !lengths.includes(state.fHoles)) state.fHoles=0;
   const rs = filteredRounds();
   const s = computeStats(rs);
-  const trend=trendFull();
-  const hasPuttTrend=trend.some(puttsOn);
   let ST = state.statTab || (state.statTab = LS.get("sc.statTab","score")); if(!["score","shot","putt"].includes(ST)) ST = state.statTab = "score";   // 2026-11-01: 弱点タブは作ったが、3つに戻した（弱点分析はショットの一番下）
+  const trend=trendFull(), hasPuttTrend=trend.some(puttsOn);
+  const perHolePutts=!s.sameLen || s.avgPuttsRound==null || !!s.nPartial || !!(state.oneRound && rs[0]?.nos);
+  const different=rs.slice(-3).some(r=>r.courseName!==rs[rs.length-1].courseName || r.holes.length!==rs[rs.length-1].holes.length || r.nos);
+  const place=r=>`<div class="placeName"><span>${esc(r.courseName)}</span><i>${r.nos?"途中終了・":""}${r.holes.length}H</i></div>`;
+  const trendNote=trend.length && (trendOther() || s.nPartial || !s.sameLen) ? `<p class="muted note-partial">推移はパットを記録した${trendLen()}Hの完走分のみ</p>`:"";
   const gauge = (label,v,sub,tone) => { const C=2*Math.PI*30, p=v==null?0:Math.min(v,100)/100;
     return `<div class="gauge"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="trk" cx="37" cy="37" r="30"/><circle class="val" cx="37" cy="37" r="30" stroke="var(${tone})" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 37 37)"/></svg><div class="gv">${v==null?"—":fmtPct(v)}${v==null?"":"<small>%</small>"}</div><div class="gl">${label}</div><div class="gs">${sub}</div></div>`; };
   const fx = v => v==null? "—" : v.toFixed(1);
   return `${demoBand}
   ${state.oneRound&&rs[0]?(()=>{ const r=rs[0], [y,m,d]=r.date.split("-"); return `<div class="one-band"><div><small>このラウンドだけの分析</small><b>${+m}/${+d} ${esc(r.courseName)}</b></div><button class="btn small" data-act="one-off">全体に戻る</button></div>`; })():`
   ${state.demo?"":`<button class="demo-link" data-act="demo-on">サンプルデータ（60ラウンド）で見てみる ›</button>`}
-  <div class="panel"><div class="filters">
+  <div class="panel"><div class="filters${canChoose?" by-length":""}">
     <div class="field"><label for="f-course">コース</label><select id="f-course"><option value="all">すべて</option>${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===state.fCourse?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+    ${canChoose?`<div class="field"><label for="f-holes">ホール数</label><select id="f-holes"><option value="0">すべて</option>${lengths.map(n=>`<option value="${n}" ${state.fHoles===n?"selected":""}>${n}H 完走</option>`).join("")}</select></div>`:""}
     <div class="field"><label for="f-range">期間</label><select id="f-range">${[["1","直近1ラウンド"],["3","直近3ラウンド"],["5","直近5ラウンド"],["10","直近10ラウンド"],["all","全ラウンド"]].map(([v,t])=>`<option value="${v}" ${v===state.fRange?"selected":""}>${t}</option>`).join("")}</select></div>
   </div></div>`}
   ${!rs.length?`<div class="panel empty"><strong>条件に合うラウンドがありません</strong>フィルターを変えてみてください。</div>`:`
   <div class="stat-tabs" role="tablist">${[["score","SCORE","スコア"],["shot","SHOT","ショット"],["putt","PUTT","パット"]].map(([k,e,j])=>`<button role="tab" data-act="stat-tab" data-v="${k}" aria-selected="${ST===k}"><em>${e}</em>${j}</button>`).join("")}</div>
   ${ST==="score"?`
   <div class="panel">
-    <div class="placeName"><span>${esc(rs[rs.length-1].courseName)}</span><i>${rs[rs.length-1].holes.length}H</i></div>
+    ${place(rs[rs.length-1])}
     <div class="recent" role="group" aria-label="直近3ラウンド">${rs.slice(-3).reverse().map((r,i)=>{ const t=roundTotals(r); const [y,m,d]=r.date.split("-");
       const latest=i===0 && !state.oneRound, prev=latest && rs[rs.length-2];
       let delta="";
-      if(prev && r.courseId && r.courseId===prev.courseId && !r.nos && !prev.nos && r.holes.length===prev.holes.length){
+      if(prev && r.courseId && r.courseId===prev.courseId && !r.nos && !prev.nos && r.holes.length===prev.holes.length && r.holes.every((h,j)=>h.par===prev.holes[j].par)){
         const diff=t.score-roundTotals(prev).score;
         delta=`<span class="delta ${diff<0?"good":""}">${diff===0?"前回と同じ":`前回より${Math.abs(diff)}打${diff<0?"減":"増"}`}</span>`;
       }
-      return `<div class="rr"><div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${delta}</div><div class="rh">${r.holes.map(h=>`<span class="mk4 m-${TONEH(h)}" title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}</div>
+      return `<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${delta}</div><div class="rh">${r.holes.map(h=>`<span class="mk4 m-${TONEH(h)}" title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}</div>
     <div class="mk-legend"><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></div>
-  ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません</p>`:""}</div>${allDots()}`}
+  ${holeAnalysis(rs)}
+  ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません（${trendOther()}回）</p>`:""}</div>${allDots()}`}
   ${barsPanel("スコアの内訳",DIST_SEGS(s),fmtPct(s.parOrBetter),"%","パー以内",["--q-hio","--q-eagle","--q-birdie","--q-par"])}
 
 `:""}
@@ -4194,7 +4380,7 @@ function viewStats(){
     ${!s.puttHoles?"":gauge("リカバリー率", s.scramble, `パーオン逃し<br>${s.scrambleN}Hのうち<br>パー以内`, "--accent2")}
     ${!(s.bunkerN||fields().bunker)?"":gauge("サンドボギーセーブ率", s.sandBogey, `バンカー<br>${s.bunkerN}Hのうち<br>ボギー以内`, "--c5")}
   </div>
-  ${hasPuttTrend?`<div class="map-sub" style="margin-top:14px">パーオン率・ボギーオン率の推移</div><div class="tbox"><div class="tbox-ax w46"><canvas id="ch-on-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-on" aria-label="パーオン率とボギーオン率の推移"></canvas></div></div></div><div class="on-switch">ボギーオン率の線<button type="button" id="on-dash">${state.onDash?"実線に戻す":"点線を試す"}</button></div><div class="on-legend ${state.onDash?"dashed":""}"><span><i style="background:#246ac6"></i>パーオン率</span><span><i style="background:#168256"></i>ボギーオン率</span></div><p class="muted cs-note">各ラウンドまでの直近5ラウンドの平均。</p>`:""}</div>
+  ${hasPuttTrend?`<div class="map-sub" style="margin-top:14px">パーオン率・ボギーオン率の推移</div><div class="tbox"><div class="tbox-ax w46"><canvas id="ch-on-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-on" aria-label="パーオン率とボギーオン率の推移"></canvas></div></div></div><div class="on-switch">ボギーオン率の線<button type="button" id="on-dash">${state.onDash?"実線に戻す":"点線を試す"}</button></div><div class="on-legend ${state.onDash?"dashed":""}"><span><i style="background:#246ac6"></i>パーオン率</span><span><i style="background:#168256"></i>ボギーオン率</span></div><p class="muted cs-note">パットを記録した直近5ラウンドの平均。</p>${trendNote}`:""}</div>
   ${!(s.dirN||s.teeN||fields().shot)?"":`<div class="panel"><div class="sec"><em>TEE SHOT</em><span>ティーショットの行き先</span></div>
     <div class="map-sub">パー3（グリーン）</div>${greenMap(s)}
     ${s.teeN?`<div class="map-sub">パー4・5（フェアウェイ）</div>${dirHeat("fw", s.teeC, s.teeN)}<p class="muted" style="font-size:14px;text-align:center;margin:8px 0 0">${s.teeN}回の記録・フェアウェイキープ率 <b>${teePercent("fw",s.teeC)[1]}%</b></p>`:""}</div>`}
@@ -4203,41 +4389,47 @@ function viewStats(){
   ${ST==="putt"&&!s.puttHoles?`<div class="panel"><div class="sec"><em>PUTTING</em><span>パット</span></div><p class="muted" style="font-size:13px;margin:0">この期間はパット数を記録したラウンドがありません。歯車 → 記録する項目 →「パット数」をONにすると、ここにパットの分析が出ます。</p></div>`:""}
   ${ST==="putt"&&s.puttHoles?`
   <div class="panel"><div class="sec"><em>PUTTING</em><span>パット</span></div><div class="putts">
-    <div><span class="eyebrow">1R平均</span><span class="num">${fx(s.avgPuttsRound)}</span></div>
+    <div><span class="eyebrow">${perHolePutts?"1H平均":"1R平均"}</span><span class="num">${perHolePutts?s.puttsPerHole.toFixed(2):fx(s.avgPuttsRound)}</span></div>
     <div><span class="eyebrow">パーオン時</span><span class="num">${s.puttsPerGir==null?"—":s.puttsPerGir.toFixed(2)}</span></div>
     <div><span class="eyebrow">非パーオン時</span><span class="num">${s.puttsPerMiss==null?"—":s.puttsPerMiss.toFixed(2)}</span></div>
   </div></div>
-  ${hasPuttTrend?`<div class="panel"><div class="sec"><em>TREND</em><span>パット数の推移</span></div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-putt-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-putt" aria-label="パット数推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-putt-ref" aria-hidden="true"></canvas></div></div></div>`:""}
+  ${hasPuttTrend?`<div class="panel"><div class="sec"><em>TREND</em><span>パット数の推移</span></div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-putt-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-putt" aria-label="パット数推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-putt-ref" aria-hidden="true"></canvas></div></div>${trendNote}</div>`:""}
   ${barsPanel("パット数の割合",PUTT_SEGS(s),s.puttsPerHole==null?"—":s.puttsPerHole.toFixed(2),"","平均パット / H")}
 `:""}
   `}`;
 }
 /* クラブ別: パー3はティーショットのクラブごとのパーオン率、パー4・5はフェアウェイキープ率 */
-function clubTable(rs, kind){
-  const m = {};
-  rs.forEach(r=>r.holes.forEach(h=>{ if(!h.club) return;
-    if(kind==="p3" ? (h.par!==3 || !puttsOn(r)) : (h.par<4 || !h.tee)) return;
-    const x = m[h.club] || (m[h.club]={n:0,ok:0,miss:{},ob:0}); x.n++; if(h.ob||h.pen) x.ob++;
-    if(kind==="p3"){ if(h.strokes-h.putts<=h.par-2) x.ok++; if(h.dir && h.dir!=="on" && h.dir!=="short") x.miss[h.dir]=(x.miss[h.dir]||0)+1; }
-    else { if(h.tee==="fw") x.ok++; else x.miss[h.tee]=(x.miss[h.tee]||0)+1; } }));
-  const cl = sortClubs(Object.keys(m));
-  if(!cl.length) return "";
-  const ML = {left:"左",right:"右",long:"オーバー",short:"花道",miss:"ショート",rl:"左",rr:"右"};
-  const rate = x => x.ok/x.n*100;
-  const ok = cl.filter(c=>m[c].n>=3);
-  let best = ok.length>1 ? ok.reduce((a,c)=>rate(m[c])>rate(m[a])?c:a) : null, worst = ok.length>1 ? ok.reduce((a,c)=>rate(m[c])<rate(m[a])?c:a) : null;
-  if(best===worst){ best=null; worst=null; }
-  return `<div class="map-sub">${kind==="p3"?"パーオン率（パー3）":"フェアウェイキープ率（パー4・5）"}</div>
-    <div class="clubs2 ${kind}">${cl.map(c=>{ const x=m[c], r=rate(x), mk=Object.keys(x.miss).sort((a,b)=>x.miss[b]-x.miss[a])[0];
-      return `<div class="cb-row"><b class="cb-n">${esc(c)}</b><span class="cb-bar"><i style="width:${r}%"></i></span><span class="cb-v">${fmtPct(r)}<small>%</small></span>
-        <span class="cb-sub">${x.n}回${mk&&ML[mk]?`・ミスは${ML[mk]}が多い`:""}</span></div>`; }).join("")}
-    </div>`;
+function clubTable(rs,kind){
+  const p3=kind==="p3", m=new Map();
+  for(const r of rs){
+    if(p3 && !puttsOn(r)) continue;
+    for(const h of r.holes){
+      if(!h.club || !(h.strokes>0) || (p3 ? h.par!==3 || !validPutts(h) : h.par<4 || !h.tee)) continue;
+      if(!m.has(h.club)) m.set(h.club,{n:0,ok:0,miss:new Map()});
+      const x=m.get(h.club); x.n++;
+      if(p3?onGreen(h):h.tee==="fw"){ x.ok++; continue; }
+      const key=p3?h.dir:h.tee;
+      const label=Object.prototype.hasOwnProperty.call(missLabels,key)?missLabels[key]:"方向不明";
+      x.miss.set(label,(x.miss.get(label)||0)+1);
+    }
+  }
+  if(!m.size) return "";
+  const what=p3?"パーオン":"フェアウェイキープ";
+  return `<div class="map-sub">${what}率（${p3?"パー3":"パー4・5"}）</div>
+    <div class="clubs2 ${kind}">${sortClubs([...m.keys()]).map(c=>{
+      const x=m.get(c), rate=x.ok/x.n*100;
+      const row=`<b class="cb-n">${esc(c)}</b><span class="cb-bar"><i style="width:${rate}%"></i></span><span class="cb-v">${fmtPct(rate)}<small>%</small></span>
+        <span class="cb-sub">${x.n}回中${x.ok}回${what}</span>`;
+      if(!x.miss.size) return `<div class="cb-row">${row}</div>`;
+      return `<details class="club-info"><summary class="cb-row">${row}</summary><div class="ha-box"><b>${esc(c)}　${p3?"グリーン":"フェアウェイ"}を外した${x.n-x.ok}回</b>
+        ${[...x.miss].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div>${k}<strong>${n}回</strong></div>`).join("")}</div></details>`;
+    }).join("")}</div>`;
 }
 function clubPanel(rs){
   const t3 = clubTable(rs,"p3"), t4 = clubTable(rs,"p4");
   if(!t3 && !t4) return `<div class="panel"><div class="sec"><em>CLUB</em><span>クラブ別</span></div><p class="muted" style="font-size:13px;margin:0">記録する項目で「使用クラブ」をONにすると、クラブごとのパーオン率・フェアウェイキープ率がここに出ます。</p></div>`;
   return `<div class="panel"><div class="sec"><em>CLUB</em><span>クラブ別</span></div>${t3}${t4}
-    <p class="muted cs-note">ティーショットに使ったクラブ別です。</p></div>`;
+    <p class="muted cs-note">${(t3+t4).includes("club-info")?"矢印のあるクラブを押すと、ミスの内訳が開きます。":"ティーショットに使ったクラブ別です。"}</p></div>`;
 }
 /* 割合は横棒の一覧で（引き出し線つきのドーナツはごちゃつくので 2026-10-26 にやめた）。0回の項目は出さない。回数は出さない */
 function barsPanel(title, segs, headVal, headUnit, headLbl, headTones){
@@ -4271,7 +4463,15 @@ function greenMap(s){
 }
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 after.stats = () => {
-  ["f-course","f-range"].forEach(id=>{ const el=$("#"+id); if(el) el.onchange=()=>{ if(id==="f-player"){state.fPlayer=el.value; LS.set("sc.fPlayer",el.value);} if(id==="f-course") state.fCourse=el.value; if(id==="f-range") state.fRange=el.value; state.trendSel=null; render(); }; });
+  const detail=$(".hole-analysis");
+  if(detail) detail.querySelectorAll("[data-ha]").forEach(btn=>btn.onclick=()=>{
+    detail.querySelectorAll("[data-ha]").forEach(el=>el.setAttribute("aria-pressed",String(el===btn)));
+    detail.querySelectorAll(".ha-box").forEach((el,i)=>el.hidden=i!==Number(btn.dataset.ha));
+  });
+  document.querySelectorAll(".club-info").forEach(el=>el.ontoggle=()=>{
+    if(el.open) document.querySelectorAll(".club-info[open]").forEach(x=>{ if(x!==el) x.open=false; });
+  });
+  ["f-course","f-holes","f-range"].forEach(id=>{ const el=$("#"+id); if(el) el.onchange=()=>{ if(id==="f-player"){state.fPlayer=el.value; LS.set("sc.fPlayer",el.value);} if(id==="f-course"){ state.fCourse=el.value; state.fHoles=0; } if(id==="f-holes") state.fHoles=Number(el.value); if(id==="f-range") state.fRange=el.value; state.trendSel=null; render(); }; });
   if(!window.Chart) return;
   const fg=cssv("--fg"), muted=cssv("--muted"), line=cssv("--line"), paper=cssv("--paper");
   Chart.defaults.color=muted; Chart.defaults.borderColor=line;
@@ -4284,7 +4484,6 @@ after.stats = () => {
   const SLOTS = Math.max(10, rs.length);
   const pad = arr => arr.concat(Array(SLOTS-arr.length).fill(null));
   const labels = lbl.concat(Array(SLOTS-lbl.length).fill(""));
-  const oneCourse = state.fCourse!=="all";
   const tot = rs.map(roundTotals);
   // 基準線: 横いっぱいに引く太めの線（パー・ボギー・ダボ）
   const holesN = (()=>{ const c={}; rs.forEach(r=>{ c[r.holes.length]=(c[r.holes.length]||0)+1; }); return +Object.keys(c).sort((x,y)=>c[y]-c[x])[0] || 9; })();
@@ -4300,7 +4499,7 @@ after.stats = () => {
       if(L.label){ ctx.font="700 12px "+cssv("--f-num"); ctx.fillStyle=L.color; ctx.textAlign="right"; ctx.textBaseline="bottom"; ctx.fillText(L.label,a.right-2,py-3); } });
     ctx.restore(); } });
   const hN = rs.map(r=>r.holes.length), parRef = (tot.find((t,k)=>hN[k]===holesN)||tot[0]||{par:0}).par;
-  const scoreLines = useTotal ? ((oneCourse || sameP) ? [
+  const scoreLines = useTotal ? (sameP ? [
     { v: parRef, label: `${parRef}`, color: cssv("--q-par"), vs: tot.map(t=>t.par) },
     { v: parRef+holesN, label: `${parRef+holesN}`, color: cssv("--q-bogey"), vs: tot.map((t,k)=>t.par+hN[k]) },
     { v: parRef+2*holesN, label: `${parRef+2*holesN}`, color: cssv("--q-double"), vs: tot.map((t,k)=>t.par+2*hN[k]) }
@@ -4498,27 +4697,35 @@ function ocrProblem(r, expected){
        (h.hole!=null&&h.hole!==i+1)||(h.par!=null&&![3,4,5].includes(h.par))||
        h.yards.some(y=>y!=null&&(!Number.isInteger(y)||y<15||y>700)))) return "unsure";
   if(expected && n!==expected) return "length";
-  if(n!==18 && !expected) return "";
-  if(n===9 && expected===9){
-    for(let k=0;k<r.cols.length;k++){
-      const y=hs.map(h=>h.yards[k]), total=r.totals?.yards?.[k];
-      if(total!=null&&y.every(v=>v!=null)&&y.reduce((a,b)=>a+b,0)!==total) return "half";
-    }
+  // 空欄がある場合も残りの合計が取り得る範囲か確かめる。
+  const t=r.totals||{}, pars=hs.map(h=>h.par);
+  function possible(values,total,lo,hi){
+    if(total==null) return true;
+    const missing=values.filter(v=>v==null).length;
+    const rest=total-values.reduce((s,v)=>s+(v??0),0);
+    return Number.isInteger(total)&&rest>=lo*missing&&rest<=hi*missing;
   }
-  const t=r.totals||{};
   if(n===18 && hs[9].par==null && hs[9].yards.every(y=>y==null)) return "row";
-  const pars=hs.map(h=>h.par);
   if(!pars.some(Boolean)) return "unsure";
-  if(t.par!=null && pars.every(p=>p!=null) && pars.reduce((a,b)=>a+b,0)!==t.par) return "par";
-  if(n===18){
-    for(let k=0;k<r.cols.length;k++){
-      const ys=hs.map(h=>h.yards[k]), a=t.first?.[k], b=t.second?.[k];
-      const wrong=(v,z)=>z!=null&&v.every(y=>y!=null)&&v.reduce((s,y)=>s+y,0)!==z;
-      if(wrong(ys.slice(0,9),a)||wrong(ys.slice(9),b)) return "row";
-      if((a==null||b==null)&&wrong(ys,t.yards?.[k])) return "row";
-    }
+  if(!possible(pars,t.par,3,5)) return "par";
+  for(let k=0;k<r.cols.length;k++){
+    const ys=hs.map(h=>h.yards[k]), a=t.first?.[k], b=t.second?.[k], mid=Math.ceil(n/2);
+    const front=ys.slice(0,mid), back=ys.slice(mid);
+    const fits=(v,sum)=>possible(v,sum,15,700);
+    const both=a!=null&&b!=null&&n>1;
+    if(n===18 && (!fits(front,a)||!fits(back,b))) return "row";
+    // 自動判定では、印刷の総計だけを誤読しても独立した両小計が全て一致すれば採用。
+    // 分割撮影では9Hの小計を必ず照合。欠損した値を矛盾する計から補わない。
+    const verified=both && !ys.includes(null) && fits(front,a) && fits(back,b);
+    if(!fits(ys,t.yards?.[k]) && !(verified && expected!==9)) return n===18?"row":"half";
+    if(n===18 && both && !verified && t.yards?.[k]!=null && a+b!==t.yards[k]) return "row";
   }
   return "";
+}
+// 距離だけに矛盾があり、全ホールのパーが印刷の合計と一致する場合だけ提案する。
+function ocrParsOnly(r){
+  if(!r || r.holes.some(h=>h.par==null) || r.holes.reduce((s,h)=>s+h.par,0)!==r.totals?.par) return null;
+  return {cols:[],holes:r.holes.map(({hole,par})=>({hole,par,yards:[]})),totals:{par:r.totals.par},yardsSkipped:true};
 }
 function ocrJoin(a,b){
   // 両方を読めても、ティーの並びが違うときは混ぜない。
@@ -4536,7 +4743,8 @@ async function ocrRun(file){
   let job;
   const current=()=>state.courseEdit===edit&&state.ocr===job;
   const busy=turn=>{state.ocr=job={busy:true,turn};render();};
-  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err};render();}};
+  let parsOnly=null, conflict=false;
+  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err,parsOnly:conflict?null:parsOnly};render();}};
   busy(false);
   try{
     const img=await ocrPrep(file); let j={},issue="";
@@ -4551,6 +4759,11 @@ async function ocrRun(file){
       if(!current()) return;
       if(!j.ok){ if(!["unsure","unreadable"].includes(j.error)) return fail(OCR_ERR[j.error]||"読み取れませんでした。"); continue; }
       issue=ocrProblem(j.result,expected);
+      if(mode!=="split" && (issue==="half"||issue==="row") && j.result.cols.length){
+        const candidate=ocrParsOnly(j.result);
+        if(candidate && parsOnly && JSON.stringify(candidate.holes)!==JSON.stringify(parsOnly.holes)) conflict=true;
+        if(candidate) parsOnly=candidate;
+      }
       if(!issue && front){
         const joined=ocrJoin(front,j.result);
         if(!joined) issue="cols";
@@ -4561,7 +4774,7 @@ async function ocrRun(file){
       if(mode==="split"&&!front){ state.ocr={mode,front:j.result,firstImage:img}; render(); return; }
       ocrApplyRes(j.result,mode!=="auto"); return;
     }
-    fail(({length:expected===18?"18ホール全部を確認できません。前半と後半を別々に撮ることもできます。":"9ホール分だけを大きく写してください。",half:"距離と小計が一致しません。9ホール分とその小計だけを写してください。",row:"後半の並びや距離を確認できません。OUT・INの行も含めて撮り直してください。",par:"パーの数字が一致しません。表を大きく写してください。",cols:"前半と後半の距離の列が違います。同じ列が入るように撮ってください。",same:"前半と後半が同じです。10〜18番の写真を選んでください。"})[issue]||OCR_ERR[j.error]||OCR_ERR.unsure);
+    fail(({length:expected===18?"18ホール全部を確認できません。前半と後半を別々に撮ることもできます。":"9ホール分だけを大きく写してください。",half:mode==="split"?"距離と小計が一致しません。9ホール分とその小計だけを写してください。":"距離と合計が一致しません。合計欄を含めて撮り直してください。",row:"後半の並びや距離を確認できません。OUT・INの行も含めて撮り直してください。",par:"パーの数字が一致しません。表を大きく写してください。",cols:"前半と後半の距離の列が違います。同じ列が入るように撮ってください。",same:"前半と後半が同じです。10〜18番の写真を選んでください。"})[issue]||OCR_ERR[j.error]||OCR_ERR.unsure);
   }catch(e){ fail("読み取りに失敗しました。写真と通信状態を確かめてください。"); }
 }
 
@@ -4601,7 +4814,7 @@ function ocrSheet(){
       ${o.mode==="split"?"<p class='ocr-msg'>まず1〜9番とOUTの小計を写してください。次に後半を撮ります。</p>":""}
       <button class="primary" data-act="ocr-go">${o.mode==="split"?"前半を撮る・選ぶ":"写真を撮る・選ぶ"}</button><button data-act="ocr-close">閉じる</button>`; }
   else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else body=`<p>読み取れませんでした</p><p class="muted ocr-msg">${esc(o.err||"")}</p><button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
+  else body=`<p>${o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.holes.length}Hのパーだけ入力する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
@@ -4666,7 +4879,7 @@ function viewCourses(){
     <button class="btn add-course" data-act="new-course">＋ コースを追加</button>
   </div>`;
 }
-after.history = () => { const el=$("#h-course"); if(el) el.onchange=()=>{ state.fCourse=el.value; state.openRound=null; render(); }; };
+after.history = () => { const el=$("#h-course"); if(el) el.onchange=()=>{ state.fCourse=el.value; state.fHoles=0; state.openRound=null; render(); }; };
 after.courses = () => {
   const e=state.courseEdit; if(!e) return;
   ocrCheck();
@@ -5034,7 +5247,7 @@ document.addEventListener("click", async ev => {
       const t2=$(".stat-tabs"); if(t2) window.scrollBy(0, t2.getBoundingClientRect().top-y0); break; } // タブの位置を動かさない
     case "one-round": state.oneRound=b.dataset.id; state.trendSel=null; state.tab="stats"; LS.set("sc.tab","stats"); render(); window.scrollTo(0,0); break;
     case "one-off": { const id=state.oneRound; state.oneRound=null; state.trendSel=null; render(); window.scrollTo(0,0); break; }
-    case "demo-on": state.demo=true; render(); break;
+    case "demo-on": state.fHoles=0; state.demo=true; render(); break;
     case "rename-yes": {
       const a=state.renameAsk;
       if(!a) break;
@@ -5045,7 +5258,7 @@ document.addEventListener("click", async ev => {
     }
     case "rename-other": { const a=state.renameAsk; state.renameAsk=null; if(!a) break; state.renameOk=a.to; render(); const st=$("[data-act=start]"); if(st) st.click(); break; }
     case "rename-no": { const a=state.renameAsk; state.renameAsk=null; if(a) state.sp=a.from; render(); break; }
-    case "demo-off": state.demo=false; render(); break;
+    case "demo-off": state.fHoles=0; state.demo=false; render(); break;
     case "prac-next": state.pracNext=!state.pracNext; render(); break;
     case "start": {
       const p=$("#r-player").value.trim(), cid=$("#r-course").value, dt=state.sd||today();
@@ -5122,10 +5335,12 @@ document.addEventListener("click", async ev => {
       state.saving=true; render(); rememberClubs(r);
       try{ await store.saveRounds([r,...mr]); state.saving=false;
         if(state.fCourse!==r.courseId) state.fCourse="all";
+        state.fHoles=0;
         state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({start:startOf(d.ord,[d.holes.map(x=>x.strokes),...(d.mates||[]).map(m=>m.s)]), medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?peoriaHidden(idxF.length):null}, idxF); render(); }
       catch(e){ state.saving=false; render(); writeErr(e); }
       break;
     }
+    case "check-discard": state.confirm="discard-check"; render(); break;
     case "ask-discard": state.confirm="discard"; render(); break;
     case "open-game": state.mates=matesList(); state.sheet="game"; render(); break;
     case "open-cal": state.calOpen=true; state.calMonth=(state.sd||today()).slice(0,7); render(); break;
@@ -5197,6 +5412,7 @@ document.addEventListener("click", async ev => {
     case "ocr-pick": state.ocr={tip:true}; render(); break;
     case "ocr-mode": state.ocr={tip:true,mode:b.dataset.v}; render(); break;
     case "ocr-go": { const f=$("#ocr-file"); if(f) f.click(); break; }
+    case "ocr-pars": if(state.ocr?.parsOnly) ocrApplyRes(state.ocr.parsOnly,true); break;
     case "ocr-close": state.ocr=null; render(); break;
     case "set-np": { const e=state.courseEdit; if(e){ e.np=+b.dataset.n; e.two=e.np>1; render(); } break; }
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
