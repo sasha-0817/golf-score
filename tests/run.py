@@ -256,6 +256,8 @@ with sync_playwright() as pw:
     card_fill(pg, putts_for={0})
     C(pg, "[data-act=cd-finish]"); pg.wait_for_timeout(900)
     rs = pg.evaluate("__db.rounds.map(r=>({p:r.player,s:r.holes.reduce((a,h)=>a+h.strokes,0),pt:r.holes.reduce((a,h)=>a+h.putts,0),n:r.holes.length}))")
+    if len(rs)!=4:
+        print("4人分の保存状況",pg.evaluate("({online:navigator.onLine,local:state.rounds.length,backupFailed:state.bkFail,pending:pending.length,server:__db.rounds.length})"),errs)
     check("スコアカード: 4人分が別々のラウンドで保存", sorted(x["p"] for x in rs) == sorted(["たろう", "はなこ", "じろう", "さぶろう"]) and all(x["n"] == 9 for x in rs))
     check("スコアカード: パットを書かなかった人は putts 0（記録なし）", {x["p"]: x["pt"] > 0 for x in rs} == {"たろう": True, "はなこ": False, "じろう": False, "さぶろう": False})
     check("みんなのリザルト: 名前が2行の人がいても、順位の丸・合計の数字は全員同じ高さ",
@@ -551,6 +553,7 @@ with sync_playwright() as pw:
     mine = [rnd(0, "たろう", ["on", "on", "left", "long"]), rnd(1, "たろう", []), rnd(2, "はなこ", [])]
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": mine, "sc.courses": c1x, "sc.tab": "\"history\""}, offline=True)
     check("履歴: 自分のラウンドだけ・プレーヤーの切りかえなし", pg.evaluate("document.querySelectorAll('.who-pick').length===0 && document.querySelectorAll('[data-act=toggle-round]').length===2"))
+    check("履歴は年月の下に日と曜日を横並びで表示",pg.evaluate("""document.querySelector('.month') && [...document.querySelectorAll('.rcard .day')].every(e=>/^[0-9]{1,2}$/.test(e.querySelector('b').innerText) && e.querySelector('small').innerText.length===1 && getComputedStyle(e).display==='flex')"""))
     C(pg, "nav.tabs [data-tab=stats]"); C(pg, "[data-act=stat-tab][data-v=shot]"); pg.wait_for_timeout(300)
     check("分析: プレーヤーの切りかえなし", pg.evaluate("document.querySelectorAll('.who-pick').length===0"))
     st = pg.evaluate("""(()=>{ const f=k=>document.querySelector('.heat.p3 .ht[data-k="'+k+'"]'); const L=f('left'), O=f('long');
@@ -748,7 +751,10 @@ with sync_playwright() as pw:
     C(pg, "[data-act=ask-discard]"); pg.wait_for_timeout(150)
     check("途中で終わる: 「ここまで（2ホール）を保存して終わる」が出る", pg.query_selector("[data-act=finish-early]") is not None and "2ホール" in pg.inner_text("[data-act=finish-early]"))
     ss = pg.inner_text(".sheet")
-    check("ラウンドメニュー: 続ける×、中断・再開の説明、保存するホール数、削除が1画面に収まる", all(x in ss for x in ["ラウンドメニュー","中断してホームへ","「記録」から再開できます","2ホールで終了して履歴に残す","このラウンドを削除"]) and pg.query_selector('.rm-x[aria-label="記録を続ける"]') is not None and "（" not in ss and pg.evaluate("document.querySelector('.sheet').getBoundingClientRect().height") < 568 and pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join()") == "cancel-confirm,pause,finish-early,check-discard")
+    check("ラウンドメニュー: 続ける×、中断・再開の説明、保存するホール数、削除が1画面に収まる", all(x in ss for x in ["ラウンドメニュー","中断してホームへ","「記録」から再開できます","記録を続ける","ここまでで終了","2ホール分を履歴に残します","このラウンドを削除"]) and pg.query_selector('.rm-x[aria-label="記録を続ける"]') is not None and "（" not in ss and pg.evaluate("document.querySelector('.sheet').getBoundingClientRect().height") < 568 and pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join()") == "cancel-confirm,cancel-confirm,pause,finish-early,check-discard")
+    C(pg, ".round-menu .rm-main")
+    check("記録を続けると2ホール分が残る", not pg.query_selector(".round-menu") and pg.evaluate("state.draft.holes.filter(h=>h.sT).length") == 2)
+    C(pg, "[data-act=ask-discard]")
     C(pg, "[data-act=finish-early]"); pg.wait_for_timeout(900)
     r0 = pg.evaluate("state.rounds[state.rounds.length-1]")
     check("途中で終わる: 入れた2ホールだけ（1番と6番）がホール番号つきで保存される", len(r0["holes"]) == 2 and r0.get("nos") == [1, 6])
@@ -799,9 +805,9 @@ with sync_playwright() as pw:
     check("パット: 6H完走だけの平均は11、途中の6Hは含めない",pg.inner_text(".putts .eyebrow")=="1R平均" and pg.inner_text(".putts .num")=="11.0" and pg.evaluate("trendTest()")==["r1"])
     pg.select_option("#f-range","1")
     C(pg,"[data-act=stat-tab][data-v=score]")
-    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .mk4").count()==6)
+    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .rh .mk4").count()==6 and pg.locator(".recent .older:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==6+6)
     pg.select_option("#f-holes","7")
-    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .mk4").count()==7)
+    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .rh .mk4").count()==7 and pg.locator(".recent .older:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==7+6)
     C(pg,"[data-act=stat-tab][data-v=shot]")
     check("ショット: パット未記録しかなければパーオン推移を出さない",not pg.query_selector("#ch-on"))
     pg.select_option("#f-course","B")
@@ -818,8 +824,12 @@ with sync_playwright() as pw:
     check("ホール別: 全コースでは表示しない",not pg.query_selector(".hole-analysis"))
     pg.select_option("#f-course","丘")
     check("ホール別: 最初は1行、7Hの直近10回が対象",pg.locator(".hole-analysis:not([open])").count()==1 and pg.locator("[data-ha]").count()==7)
+    check("ホール別: 個人の平均を上回る6ホールだけ着色し、色見本は置かない", pg.locator(".ha-avg").text_content()=="平均対パー +0.96" and pg.locator(".ha-high").count()==6 and not pg.locator('[data-ha="6"] .ha-high, .ha-key').count())
     pg.click(".hole-analysis summary"); pg.click('[data-ha="6"]')
     check("ホール別: 7番の平均3.7打、パー以内3回、3パットなし",all(v in pg.inner_text(".ha-box:not([hidden])") for v in ["平均 3.7打","3 / 10 回","0 / 10 回"]))
+    check("ホール別: 7Hは横一段でPARと平均を比較でき、詳細に対パーも出る",pg.locator(".ha-grid").count()==1 and pg.locator('[data-ha="6"] > *').all_text_contents()==["7","3","3.7","+0.7"] and "（+0.7）" in pg.inner_text("#ha-6"))
+    pg.click('[data-ha="6"]')
+    check("ホール別: 同じ列で閉じる",pg.locator(".hole-analysis .ha-box:not([hidden])").count()==0 and not errs)
     C(pg,"[data-act=stat-tab][data-v=shot]")
     pg.locator(".club-info summary").first.click()
     check("クラブ別: 8Iの左右のミスと試行数",all(v in pg.inner_text(".club-info[open]") for v in ["30回中0回","右","10回","左","20回"]))
@@ -890,8 +900,23 @@ with sync_playwright() as pw:
     old2 = [{"id": "o2", "player": "たろう", "courseId": "c1", "courseName": "C1", "date": "2026-09-01", "createdAt": 1, "holes": [{"par": 3, "strokes": 3, "putts": 2, "club": "8I"}] * 9}]
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.mates": [], "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.rounds": old2, "sc.fields": ALL}, offline=True)
     C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
-    check("前に回ったホールは、前回のクラブが最初から入っている（点線の枠）", pg.inner_text('.fc[data-k="c"]').strip() == "8I" and pg.evaluate("document.querySelector('.fc[data-k=c]').classList.contains('auto')"))
+    check("前に回ったホールも「選ぶ」で始まる",pg.inner_text('.fc[data-k="c"]').strip()=="選ぶ" and not pg.locator(".fc.auto").count())
     check("記録画面は上下に動かない（1画面に収まるとき）", pg.evaluate("document.documentElement.classList.contains('noscroll')"))
+    check("クラブ: 候補だけでは入力済みにならない",pg.evaluate("!state.draft.holes[0].club && !document.querySelector('.fc[data-k=c]').classList.contains('set')"))
+    cell=pg.locator('.fc[data-k="c"]').bounding_box()
+    pg.mouse.move(cell["x"]+cell["width"]/2,cell["y"]+cell["height"]/2); pg.mouse.down();pg.wait_for_timeout(100)
+    check("クラブ: 押している間は前回の8Iが候補でまだ未確定",pg.locator(".fpop .fpc.on").inner_text()=="8I" and not pg.evaluate("state.draft.holes[0].club"))
+    pg.mouse.up();pg.wait_for_timeout(100)
+    check("クラブ: そのまま離すと8Iを確定",pg.evaluate("state.draft.holes[0].club")=="8I" and pg.inner_text('.fc[data-k="c"].set')=="8I")
+    check("選んだクラブだけにチェックが付く",pg.evaluate("""[...document.querySelectorAll('.rowb .fb')].filter(e=>getComputedStyle(e.previousElementSibling,'::before').content==='""').map(e=>e.dataset.k).join()==='c'"""))
+    flick(pg,"c",0,6)
+    picked=pg.evaluate("state.draft.holes[0].club")
+    pg.evaluate("Object.assign(state.draft.holes[1],{club:'8I',clubAuto:true})")
+    walk(pg)
+    C(pg,"[data-act=finish]");pg.wait_for_timeout(350)
+    check("クラブ: 選択分のみ保存し、旧版の自動入力と未選択は空欄。過去の記録は保持",bool(picked) and pg.evaluate("state.result.holes.map(h=>h.club)")==[picked]+[None]*8 and pg.evaluate("state.rounds.find(r=>r.id==='o2').holes.every(h=>h.club==='8I')") and not errs)
+    pg.evaluate("state.rounds=[state.result];state.result=null;state.tab='stats';state.statTab='shot';state.rounds[0].holes.forEach(h=>h.club=null); render()")
+    check("クラブ: 未選択のときは空のクラブ別パネルを出さない",pg.query_selector(".clubPanel") is None and not errs)
     pg.context.close()
     for nm, m in (("2人", ["はなこ"]), ("3人", ["はなこ","じろう"]), ("4人", ["はなこ", "じろう", "さぶろう"])):
         pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.inputMode": "\"card\"", "sc.mates": m, "sc.courses": c1, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\""}, offline=True)
@@ -1005,7 +1030,13 @@ with sync_playwright() as pw:
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.tab": "\"stats\"", "sc.statTab": "\"shot\""}, offline=True)
     C(pg, "[data-act=demo-on]"); pg.wait_for_timeout(500)
     ttl = pg.evaluate("[...document.querySelectorAll('#main .panel .sec em')].map(e=>e.textContent.trim()).join()")
-    check("ショット分析は3つのまとまり（SHOTS・TEE SHOT・CLUB）、弱点分析はない、分析のタブは3つ", ttl == "SHOTS,TEE SHOT,CLUB" and pg.query_selector(".wk") is None and pg.evaluate("[...document.querySelectorAll('.stat-tabs button')].map(b=>b.textContent.replace(/[A-Z]/g,'')).join()") == "スコア,ショット,パット")
+    check("分析の指標は押して説明を開き、もう一度押して閉じる", pg.evaluate("""(()=>{
+        const g=document.querySelector('.gauges .gauge'), note=document.querySelector('.statExplain');
+        if(!g || !note || !note.hidden)return false;
+        g.click(); const shown=!note.hidden && note.textContent.includes('パーオン率') && g.getAttribute('aria-expanded')==='true';
+        g.click();return shown && note.hidden && g.getAttribute('aria-expanded')==='false';
+    })()"""))
+    check("ショット分析は3つのまとまり（SHOTS・CLUB・TEE SHOT）、弱点分析はない、分析のタブは3つ", ttl == "SHOTS,CLUB,TEE SHOT" and pg.query_selector(".wk") is None and pg.evaluate("[...document.querySelectorAll('.stat-tabs button')].map(b=>b.textContent.replace(/[A-Z]/g,'')).join()") == "スコア,ショット,パット")
     pg.context.close()
 
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.tab": "\"stats\"", "sc.statTab": "\"shot\""}, offline=True)
@@ -1153,12 +1184,17 @@ with sync_playwright() as pw:
     start_preset(pg, "firtree"); flick(pg, "s", 0, 4); C(pg, "[data-act=ask-discard]"); pg.wait_for_timeout(150)
     order = pg.evaluate("[...document.querySelectorAll('.sheet button')].map(e=>e.dataset.act).join(',')")
     dq = pg.evaluate("(()=>{const e=document.querySelector('.sheet button.danger'); const c=getComputedStyle(e); return [e.classList.contains('quiet'), c.backgroundColor, c.color]})()")
-    check("中断のシート: 破棄は一番下に離れて、赤い塗りではなく赤い文字だけ（緑・赤が灰色をはさまない）", order == "cancel-confirm,pause,finish-early,check-discard" and dq[0] and dq[1] in ("rgba(0, 0, 0, 0)", "transparent") and not errs)
+    check("中断メニューの×に線があり、44px以上のボタンで記録に戻れる", pg.evaluate("""(()=>{
+        const b=document.querySelector('.round-menu .rm-x'), svg=b.querySelector('svg'), c=getComputedStyle(svg);
+        return b.dataset.act==='cancel-confirm' && b.offsetWidth>=44 && b.offsetHeight>=44 &&
+               svg.getBBox().width>0 && c.stroke!=='none' && c.stroke!==getComputedStyle(b).backgroundColor && parseFloat(c.strokeWidth)>=2;
+    })()"""))
+    check("中断のシート: 破棄は一番下に離れて、赤い塗りではなく赤い文字だけ（緑・赤が灰色をはさまない）", order == "cancel-confirm,cancel-confirm,pause,finish-early,check-discard" and dq[0] and dq[1] in ("rgba(0, 0, 0, 0)", "transparent") and not errs)
     pg.context.close()
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [bk_round(0, "たろう")], "sc.courses": bk_course, "sc.v2": 1})
     C(pg, "nav.tabs [data-tab=stats]"); pg.wait_for_timeout(200)
-    st = pg.evaluate("(()=>{const e=document.querySelector('.stat-tabs button[aria-selected=true]'), c=getComputedStyle(e); return [c.backgroundImage, c.borderTopColor]})()")
-    check("分析のタブ: 選んだタブは青いグラデーションではなく、ほかの切りかえと同じ緑の枠", st[0] == "none" and st[1] == "rgb(14, 159, 98)" and not errs)
+    st = pg.evaluate("(()=>{const e=document.querySelector('.stat-tabs button[aria-selected=true]'), c=getComputedStyle(e); return [c.backgroundImage, c.boxShadow]})()")
+    check("分析のタブ: 選んだタブは背景のグラデーションなし、緑の下線", st[0] == "none" and st[1] == "rgb(0, 132, 90) 0px -3px 0px 0px inset" and not errs)
     pg.context.close()
 
     # 19v. 履歴の数字の列・（±X）はグレー・コースの絞り込み（分析と共通）・名前の欄の枠・一緒に回る人のシート（下から）
