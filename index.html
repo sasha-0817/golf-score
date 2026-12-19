@@ -782,13 +782,7 @@ table.sc tr.hn td{background:var(--soft);color:var(--muted);font-size:13px}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
 /* course editor */
-.par-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.par-cell{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
-.par-cell .h{font-family:var(--f-num);font-weight:700;font-size:16px}
-.par-cell .pars{display:flex;gap:3px}
-.par-cell .pars button{flex:1;font-family:var(--f-num);font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--fg);padding:4px 0;cursor:pointer}
-.par-cell .pars button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.par-cell input{font-size:14px;padding:5px 6px}
+
 
 
 
@@ -1613,8 +1607,9 @@ nav.tabs button{font-size:12px!important}
 .fpop{position:fixed;z-index:500;pointer-events:none}
 .fprow{display:flex;background:var(--rec-surface);border:1.5px solid var(--rec-line);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.3);padding:4px}
 .fpc{height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--rec-fg);font:700 20px/1 var(--f-num)}
-.fpc.on{background:var(--sel);color:#fff}.fpc.on.t-hio{color:#3A2600}
-.fpc.t-hio{--sel:var(--q-hio)}.fpc.t-eagle{--sel:var(--q-eagle)}.fpc.t-birdie{--sel:var(--q-birdie)}.fpc.t-par{--sel:var(--q-par)}.fpc.t-bogey{--sel:var(--q-bogey)}.fpc.t-double{--sel:var(--q-double)}.fpc.t-triple{--sel:var(--q-triple)}
+.fpop.k-s .fpc.on{background:#087858;color:white}
+.fpop.k-p .fpc.on{background:#52615f;color:white}
+
 .rec2.multi .fc{height:42px}.rec2.multi .fc b{font-size:24px}.rec2.multi .frow{padding:2px 0}
 .frow .pt{display:flex;align-items:center;justify-content:flex-start;min-width:0}
 /* ---- 表（2026-10-27）: 1段目=全員（打数・パット・メダル・ポイント）、2段目=自分だけ（方向・クラブ・OB/ペナ・バンカー） ---- */
@@ -1931,7 +1926,8 @@ header.top .sync[hidden]{display:none}
 .sl-v{flex:1;min-width:0;text-align:right;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl-v.sl-none{color:var(--muted);opacity:.75;font-weight:500}
 .sl-v small{display:block;font-size:13px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.sl-row>i{font-style:normal;color:var(--muted);font-size:20px;line-height:1;flex:0 0 auto}
+.sl-row>i{color:var(--muted);font-size:0;display:flex;align-items:center;justify-content:center;flex:0 0 9px;height:18px}
+.sl-row>i::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
 .sl-in{flex:1;min-width:0;height:46px;border:0;border-radius:0;background:transparent;text-align:right;font:inherit;font-size:16px;font-weight:700;color:var(--fg);padding:0;-webkit-appearance:none;appearance:none;outline:none;box-shadow:none}
 .sl-in::-webkit-date-and-time-value{text-align:right}
 .sl-in::placeholder{color:var(--muted);opacity:.6;font-weight:500}
@@ -2255,6 +2251,8 @@ select.sl-in option{direction:ltr}
 
 /* 2026-12-18: 3パットのチェック・スネークの結果・履歴の同伴者とメモ・クラブ別の棒 */
 .fc.fn .tick{display:block;margin:auto}
+.frow .fc.fn[data-act=mark-q]:has(.tick:not(.on)){background:white}
+.frow .fc.fn .tick:not(.on){visibility:hidden}
 .rs-lose{display:flex;align-items:center;gap:12px;padding:6px 2px 8px}
 .rs-lose img{flex:none;display:block}
 .rs-lose b{display:block;font-size:17px;font-weight:900;line-height:1.3}
@@ -2463,8 +2461,9 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 }
 .rec2 .hc2{background:#115b42;box-shadow:none}
 .hc2:before,.hc2:after,.hc2 .confetti{display:none!important}
-.frow .fc:is([data-k=s],[data-k=p]):not(.un){color:#102c21;background:#f3f7f5;border:1.5px solid #bdd0c6;box-shadow:none}
-.frow .fc[data-k=s]:not(.un){background:#eaf5ee;border-color:#86b39c}
+.frow .fc:is([data-k=s],[data-k=p]):not(.un){color:#102c21;background:#eaf5ee;border:1.5px solid #83ad99;box-shadow:none}
+.frow .fc[data-k=s]:not(.un){background:#d9f3e7;border-color:#529879}
+.frow .fc[data-k=p]:not(.un){background:#f1f3f3;border-color:#c6cdcc;color:#45514f}
 .frow .fc.un{background:#fff;border-color:#abbcb4}
 .rcard .sc-tot small{font-size:14px}
 .frow .mn span,.rec-who b,.cdt th.nm,.cname{font-family:var(--f-body)!important;font-weight:700}
@@ -2684,7 +2683,8 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .sl-prac[aria-checked=false] small{visibility:hidden}
 .sl-prac[aria-checked=false] .sl-l>span{grid-area:1/1/3/2;align-self:center}
 .sl-prac[aria-checked=false] .sl-l:before{content:"";grid-area:1/1;min-height:1.35em}
-:root .sl-pill-y{border:0;background:#fff2cd;color:#77520c;height:26px;padding:0 10px}
+:root .start-list [data-act=open-game] .sl-v:not(.sl-none){display:flex;justify-content:flex-end;align-items:center}
+:root .sl-pill-y{line-height:1;border:0;background:#fff2cd;color:#77520c;height:26px;padding:0 10px}
 :root .sl-go.sl-go-g{margin-top:19px;background:linear-gradient(105deg,#078659,#0d9479);border-radius:15px;box-shadow:0 5px 12px #0d775319}
 :root body[data-tab=stats] section.view{gap:11px;padding-top:6px}
 :root body[data-tab=stats] .panel{border-radius:17px;box-shadow:0 3px 9px #18382706;padding:14px}
@@ -2710,7 +2710,13 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .latestPanel .olderRows .rh:before,.latestPanel .olderRows .rh:after{display:none}
 .latestPanel .guide summary{color:var(--muted);font-weight:500}
 .latestPanel .guide[open]{padding-bottom:10px}
-.latestPanel .guide .mk-legend{margin-top:2px}
+.latestPanel .guide .mk-legend{margin-top:2px;gap:2px;flex-wrap:nowrap}
+.latestPanel .mk-legend span:first-child{gap:4px}
+@media(max-width:360px){
+ .latestPanel .mk-legend span{gap:1px;letter-spacing:-.04em}
+ .latestPanel .mk-legend .mk4{margin-inline:-1px;transform:scale(.7)}
+}
+
 :root .latestPanel .rh.twoSets{margin-left:38px!important;position:relative}
 .twoSets:before,.twoSets:after{position:absolute;left:-38px;font-size:10px;font-weight:700;color:#64776d}
 .rh.twoSets{grid-template-rows:repeat(2,minmax(14px,auto))}
@@ -2808,10 +2814,10 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 :root :is(.rc-sc,.lc-t,.cdt) span.mk3:is(.m-double,.m-triple){border-radius:2px!important}
 :root :is(.rc-sc,.lc-t,.cdt) span.mk3.m-bogey{
  border-radius:0!important;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffdfb8' d='M12 0 24 23H0Z'/%3E%3C/svg%3E") center/contain no-repeat!important
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffdfb8' d='M12 0 24 23H0Z'/%3E%3C/svg%3E") center/contain no-repeat!important
 }
 :root :is(.rc-sc,.lc-t,.cdt) span.mk3.m-triple{
- background:#f5cdd0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='1' fill='none' stroke='%23c47880'/%3E%3C/svg%3E") center/100% 100% no-repeat!important
+ background:#f5cdd0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='1' fill='none' stroke='%23c47880'/%3E%3C/svg%3E") center/100% 100% no-repeat!important
 }
 .rcard .hist-paper .rc-sc table.half td{border-color:#dae4df}
 .rcard .hist-paper .rc-sc table.half tr:not(:last-child) td{background:#f1f6f3}
@@ -2915,8 +2921,20 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-view .rc-actions .more-result{flex:0 0 48px;background:white;color:#164936}
 .result-card:not(.export) :is(.rc-brand,.rc-url){display:none}
 .group-view .rc-close{display:none}
-.grp-card .snake-summary{border:0;border-bottom:1px solid #dae5dd;background:white;color:#1a3027;display:flex;align-items:center;gap:6px;width:100%;padding:6px 3px;font:700 14px var(--f-body)}
-.snake-summary b{margin-left:auto}
+.grp-card .rc-game.snake-game{background:#f3f7f5;border:0;border-radius:12px;padding:0 10px;margin-top:14px;color:#142b21}
+.snake-summary.rs-lose{display:grid;grid-template-columns:28px minmax(0,1fr) 10px;align-items:center;gap:8px;width:100%;padding:12px 0;border:none;background:none;color:inherit;font:700 14px/1.35 var(--f-body);text-align:left}
+.snake-summary .sn-title{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.snake-summary .sn-title b{font-size:14px;overflow-wrap:anywhere}
+.snake-summary small{display:block;color:#496257;font-size:12px;margin-top:3px}
+.snake-summary .sn-chevron{width:7px;height:7px;border:solid #456055;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.snake-summary[aria-expanded=true] .sn-chevron{transform:rotate(225deg)}
+.sn-counts{padding:0 0 10px}
+.group-view .grp-card .breakdown.single{margin:0}
+.group-view .grp-card .rc-sc table.breakdown.single tbody td{height:30px}
+.group-view .grp-card .rc-sc .summary .v1head :is(.v1h,.v1p){color:#34544a;opacity:1}
+.group-view .grp-card .rc-sc .summary-names :is(.v1h,.v1p){color:#576c62;opacity:1}
+.group-view .snake-game{scroll-margin-bottom:calc(72px + env(safe-area-inset-bottom))}
+.group-view .grp-card:has(.single) .snake-game{margin-top:10px}
 .paper.grp-card .rc-sc table.summary .summary-names td{padding:2px 0 5px;line-height:1.2}
 .paper.grp-card .rc-sc table.summary .summary-names .v1n{display:block;height:auto;max-height:none;overflow-wrap:anywhere;font-size:14px}
 .paper.grp-card .rc-sc table.summary .half-total td{height:21px;background:white;color:#496256}
@@ -2943,7 +2961,7 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-view .grp-card .rc-sc .summary tr.v1head .rc-rk{margin:0}
 .group-view .rc-who.open,.group-view .rc-sub.open{z-index:60}
 .group-view .grp-card.export .rc-rk{position:static;clip-path:none;width:18px;height:18px;margin:3px auto}
-.grp-card.export .summary{margin-bottom:12px}
+.grp-card.export .summary:not(:has(+.single)){margin-bottom:12px}
 .group-view .grp-card.export .rc-sc .summary tr.v1head .rc-rk{margin:3px auto}
 @media(max-height:680px){
  .group-heading{height:40px}
@@ -2952,26 +2970,71 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
  .group-view .grp-card .rc-in{padding-top:4px}
 }
 .rec2 .rec-bar .go.review-next{background:#fff;color:#18583f;border-color:#c5d8ce;font-size:14px;gap:1px}
-.rec2 .rec-bar .review-next+.save{flex:1.4;font-size:15px;padding-inline:2px}
+.rec2 .rec-bar:has(.review-next) .go{white-space:nowrap;letter-spacing:0;padding-inline:2px}
+.rec2 .rec-bar .review-next+.save{flex:1.15;font-size:15px}
+@media(max-width:400px){.rec2 .rec-bar .review-next svg{display:none}}
 @media(max-width:360px){
  .rec2 .rec-bar:has(.review-next){gap:5px}
  .rec2 .rec-bar:has(.review-next) .back{flex-basis:44px}
- .rec2 .rec-bar .review-next svg{display:none}
  .rec2 .rec-bar .review-next+.save{font-size:14px}
 }
 .cd .cd-tabs .has-gap{box-shadow:inset 0 -3px var(--gap-focus)}
 .cd .cd-keys button,.cd .cdt .cp{font-variant-numeric:tabular-nums}
 .cd .cdt col.h{width:32px}
 .cd .cdt .hbtn.has{padding-left:3px}
-.group-view .grp-card .summary:has(.v1c:nth-child(5)) .v1c small{display:block;margin:0 auto 3px;line-height:1.1}
-.group-view .grp-card .summary:has(.v1c:nth-child(5)) .v1c b{font-size:19px}
-.group-view .grp-card .summary:has(.v1c:nth-child(5)) .v1c{vertical-align:top}
+.group-view .grp-card .summary:has(.v1c:nth-child(6)) .v1c small{display:block;margin:0 auto 3px;line-height:1.1}
+.group-view .grp-card .summary:has(.v1c:nth-child(6)) .v1c b{font-size:19px}
+.group-view .grp-card .summary:has(.v1c:nth-child(6)) .v1c{vertical-align:top}
 .group-view .grp-card .breakdown thead td,.group-view .grp-card .summary .v1n{word-break:break-all;text-wrap:balance}
 
 .fields-sheet>button{flex-shrink:0}
 @media(max-width:365px){.game-sheet .gm-h b{white-space:normal;line-height:1.25;text-wrap:balance}}
 [data-tab=courses] .navrow [data-act=save-course]{background:#087858}
 .cd .cd-pad.cd-complete{background:none;border:0;padding:9px 0;font-size:13px;font-weight:600;text-align:center;color:#42645a}
+/* 手入力と写真の確認で同じホール表を使う */
+.course-form .panel{padding:13px;border-radius:16px;margin:12px 0}
+.course-form h2{margin:6px 0 10px;font-size:19px}
+.course-form .ocr-btn{background:#124b3b;border:0;color:white;margin-top:0}
+.course-form .ocr-btn svg{stroke:white}
+.course-form .ocr-btn small{color:#d8eee5;opacity:1}
+.course-form .ocr-note{font-size:14px;color:#265645;line-height:1.55;margin:8px 0}
+.course-form .fnh{background:none;justify-content:end;height:44px;gap:4px;border:0}
+.course-form .fnh b,.course-form .fnh small{font-size:15px;color:#124b3b}
+.course-form .field label,.course-form .course-size{color:#486156;font-size:14px;font-weight:700}
+.course-form .course-size{display:flex;align-items:center;margin:6px 0 10px;padding-bottom:3px;border-bottom:1px solid var(--line);white-space:nowrap}
+.course-form .np-field{margin:0}
+.course-form .np-field small{display:block;margin:1px 0 5px;font-size:13px}
+.course-form .gnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}
+.course-form .gnames .field{min-width:0}
+.course-form .gnames input,.course-form #c-name{width:100%;background:#f5f8f6;font-size:16px}
+.course-form .npseg,.par-cell .pars{display:flex;gap:1px;background:#edf3f0;border-radius:9px;padding:2px}
+.course-form .npseg button,.par-cell .pars button{flex:1;min-width:0;background:transparent;border:0;color:#4c645a;font:700 15px var(--f-num);padding:0;height:36px;border-radius:7px}
+.course-form .npseg button[aria-pressed=true],.par-cell .pars button[aria-pressed=true]{background:#12533f;color:white}
+.course-form .hole-panel{padding:10px 8px 6px;--par-width:clamp(110px,42%,210px)}
+.course-form .cols-2{--par-width:35%}
+.course-form .cols-3,.course-form .cols-4{--par-width:30%}
+.course-form .par-actions{margin:0 2px 9px;display:flex;align-items:center;justify-content:space-between}
+.course-form .par-actions .btn{background:#e8f3ec;color:#106345;border:none;min-height:36px;padding:5px 8px}
+.par-grid{display:block}
+.par-cell,.yard-line{display:grid;grid-template-columns:26px var(--par-width) repeat(var(--yards),minmax(0,1fr));align-items:center;text-align:center;gap:5px}
+.yard-line{font-size:13px;font-weight:700;color:#486156;line-height:1.25;background:#edf4f0;min-height:36px;padding:5px 0;overflow-wrap:anywhere}
+.cols-4 .yard-head [data-yt]{font:700 12px/1.25 Arial,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.yard-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:2}
+.par-cell{min-height:50px;border-top:1px solid var(--line);scroll-margin-block:65px 105px}
+.par-cell .h,.yard-totals{font:700 15px var(--f-num)}
+.par-cell input[type=number]{width:100%;min-width:0;height:38px;background:#f5f8f6;font:600 16px var(--f-num);border-radius:8px;padding:0;text-align:center;margin:0;appearance:textfield;-moz-appearance:textfield}
+.par-cell input::-webkit-inner-spin-button,.par-cell input::-webkit-outer-spin-button{appearance:none;margin:0}
+.par-cell input[type=number].need,.par-cell.need .pars{background:#ffeded;border:1px solid #d75555}
+.course-form .par-cell.need{outline:0}
+.par-cell input:focus{outline:2px solid #087858}
+.course-form .navrow .primary{background:#087858;color:white}
+@media(max-width:360px){
+ .course-form .hole-panel{padding-inline:4px}
+ .par-cell,.yard-line{grid-template-columns:21px var(--par-width) repeat(var(--yards),minmax(0,1fr));gap:3px}
+ .course-form .cols-4{--par-width:29%}
+ .course-form .par-actions .btn{padding-inline:6px}
+ .yard-totals{font-size:13px}
+}
 </style>
 
 </head>
@@ -3124,7 +3187,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-106-1000";
+const BUILD = "2026-12-113-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3937,16 +4000,15 @@ function groupCard(g){
     idx.forEach(h=>rows.push(`<tr><td class="v1h ${hid(h)}">${holeNo(r0,h)}</td><td class="v1p">${r0.holes[h].par}</td>${order.map(k=>`<td>${mark(g[k].holes[h])}</td>`).join("")}</tr>`));
     if(N>9) rows.push(`<tr class="v1s"><td class="v1h">${lab}</td><td class="v1p">${sum(idx,h=>r0.holes[h].par)}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`); rows.push("</tbody>"); }
   const cols=`<colgroup><col class="ch"><col class="cp">${order.map(()=>"<col>").join("")}</colgroup>`;
-  const snake=state.resultGame==="snake"?marksCalc(state.resultEx?.marks,g.length,r0.holes.map(h=>h.par),false,state.resultEx?.start||0):null;
-  const snakeLine=snake?`<button class="snake-summary" data-act="snake-detail">${SNAKE(true,24)}スネーク<b>${snake.holder<0?"引き分け":esc(dupLabel(nm,snake.holder))+" の負け"}</b> ›</button>`:"";
+  const single=sections.length===1;
   const table=`<table class="v1 summary">${cols}
-      <tr class="summary-names"><td colspan="2"></td>${order.map(k=>`<td><span class="v1n">${esc(dupLabel(nm,k))}</span></td>`).join("")}</tr>
+      <tr class="summary-names">${single?'<td class="v1h">H</td><td class="v1p">PAR</td>':'<td colspan="2"></td>'}${order.map(k=>`<td><span class="v1n">${esc(dupLabel(nm,k))}</span></td>`).join("")}</tr>
       ${sections.length>1?sections.map(({idx,lab})=>`<tr class="half-total"><td colspan="2">${lab}</td>${order.map(k=>`<td>${sum(idx,h=>g[k].holes[h].strokes)}</td>`).join("")}</tr>`).join(""):""}
-      <tr class="v1head"><td colspan="2">合計</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<b>${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
-      </table>${snakeLine}${tabs}
-      <table class="v1 breakdown">${cols}<thead><tr><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td>${esc(dupLabel(nm,k))}</td>`).join("")}</tr></thead>
+      <tr class="v1head"><td class="v1h">計</td><td class="v1p">${sum(r0.holes,h=>h.par)}</td>${order.map(k=>`<td class="v1c ${rank(k)===1?"win":""}">${rk(k)}<b>${tots[k].score}</b><small>${toPar(tots[k].diff)}</small></td>`).join("")}</tr>
+      </table>${tabs}
+      <table class="v1 breakdown ${single?"single":""}">${cols}${single?"":`<thead><tr><td class="v1h">H</td><td class="v1p">PAR</td>${order.map(k=>`<td>${esc(dupLabel(nm,k))}</td>`).join("")}</tr></thead>`}
       ${rows.join("")}
-      <tfoot><tr class="v1t"><td class="v1h">計</td><td class="v1p">${sum(r0.holes,h=>h.par)}</td>${order.map(k=>`<td><b>${tots[k].score}</b></td>`).join("")}</tr></tfoot></table>`;
+      </table>`;
   const gameBox = `${state.resultGame==="skins"?(()=>{ const sk=skinsCalc(g.map(r=>r.holes.map(h=>h.strokes)), N, !!state.resultCarry, (state.resultEx&&state.resultEx.start)||0), mx=Math.max(...sk.won);
       return `<div class="rc-skins"><div class="rs-h"><span>SKINS</span>スキンズ${sk.carry?`<em>持ち越し${sk.carry}枚は決着なし</em>`:""}</div>${order.map(k=>`<div class="rs-row ${mx>0&&sk.won[k]===mx?"top":""}"><span class="rs-n">${esc(dupLabel(nm,k))}</span><span class="rs-c">${Array.from({length:sk.won[k]>6?5:sk.won[k]},()=>coinSVG(24)).join("")}${sk.won[k]>6?`<i class="rs-more">…</i>`:""}</span><b><i class="rs-num">${sk.won[k]}</i></b></div>`).join("")}</div>`; })():""}
     ${state.resultGame && state.resultGame!=="skins" ? gameResult(state.resultGame, g.map(r=>r.holes.map(h=>h.strokes)), r0.holes.map(h=>h.par), N, g.map((x,k)=>esc(dupLabel(nm,k))), order, state.resultEx||{}) : ""}`;
@@ -4830,7 +4892,7 @@ function viewStats(){
       return `${i===1?'<details class="statFold older"><summary>'+(rs.length>2?'前の2ラウンドと比べる':'前回と比べる')+'</summary><div class="olderRows">':""}<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}${i===0?`<i>${toPar(t.diff)}</i>`:""}</b>${!i&&!showCourse?`<i class="holesTag">${r.holes.length}H</i>`:""}${delta}</div><div class="rh${r.holes.length>9||r.nos?.some(n=>n>9)?" twoSets":""}">${r.holes.map((h,j)=>`<span class="mk4 m-${TONEH(h)}" ${r.nos?`style="grid-area:${holeNo(r,j)>9?2:1}/${(holeNo(r,j)-1)%9+1}"`:""} title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}
     ${rs.length>1?"</div></details>":""}
     <details class="statFold guide"><summary>記号の見方</summary>
-    <div class="mk-legend"><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></details></div></div>
+    <div class="mk-legend"><span title="ホールインワン" aria-label="ホールインワン"><i class="mk4 m-hio"></i>HIO</span><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></details></div></div>
   ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません（${trendOther()}回）</p>`:""}</div>`}
   ${holeAnalysis(rs)}
   ${state.oneRound || !trend.length?"":allDots()}
@@ -5172,7 +5234,7 @@ function viewHistory(){
     return `${mh}<div class="rcard">
       <button data-act="toggle-round" data-id="${esc(r.id)}" aria-expanded="${open}">
         <div class="day" aria-label="${+y}年${+m}月${+d}日 ${wd}曜日"><b>${+d}</b><small>${wd}</small></div>
-        <div class="mid"><div class="course-line"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div>${best && best.count>1 && best.score===t.score ? `<span class="medalBest" title="ベスト"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#c08c1a"><path d="M2 6l5.6 4.2L12 3l4.4 7.2L22 6l-2.1 11H4.1zM4 19h16v2H4z"/></svg>ベスト</span>` : ""}</div>${historyStrip(r)}</div>
+        <div class="mid"><div class="course-line"><div class="cname">${r.practice?`<i class="prac-tag">練習</i>`:""}${esc(r.courseName)}</div>${best && best.count>1 && best.score===t.score ? `<span class="medalBest" title="同じコース・同じホール数での自己ベスト"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#c08c1a"><path d="M2 6l5.6 4.2L12 3l4.4 7.2L22 6l-2.1 11H4.1zM4 19h16v2H4z"/></svg>ベスト</span>` : ""}</div>${historyStrip(r)}</div>
         <div class="sc-tot"><b><span class="st-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>
       </button>
       ${open?`<div class="detail"><div class="paper hist-paper"><div class="rc-sc">${paperHalves(r)}</div></div>${puttsOn(r)||hasTr?`<div class="hist-extra">${puttsOn(r)?`<span>パット <b>${t.putts}</b></span>`:""}${hasTr?`<span>${[hasOb?"OB":"",hasPen?"1P":"",hasB?"バンカー":""].filter(Boolean).join("・")}</span>`:""}</div>`:""}${roundMates(r)}${state.demo?"":`<div class="memo-box">${r.memo?`<p class="memo-t">${esc(r.memo)}</p>`:""}<button class="memo-btn" data-act="memo-open" data-id="${esc(r.id)}">${r.memo?"メモを直す":"＋ メモを書く"}</button></div>
@@ -5188,14 +5250,63 @@ function viewHistory(){
 /* ----- スコアカードの写真から読み取り（サーバーの functions/ocr.js。AI がつながっているときだけボタンを出す） ----- */
 async function ocrCheck(){ if(!ON_CF || state.ocrReady!=null) return; state.ocrReady=false;
   try{ const r=await fetch("/ocr",{cache:"no-store"}); const j=await r.json(); state.ocrReady=!!(j&&j.ready); if(state.ocrReady && (state.courseEdit || (state.tab==="record" && !state.draft && !state.cdraft && !pickableCourses().length))) render(); }catch(e){} }
-function ocrPrep(file){ return new Promise((ok,ng)=>{ const url=URL.createObjectURL(file), img=new Image();
-  img.onload=()=>{ const M=1600, k=Math.min(1,M/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",.85)); };
-  img.onerror=()=>{ URL.revokeObjectURL(url); ng(new Error("img")); }; img.src=url; }); }
+// 小さい写真だけ、文字の周囲との明るさの差を強める。元のファイルは変更しない。
+function ocrDetail(c){
+ const x=c.getContext("2d"),w=c.width,h=c.height;
+ const raw=x.getImageData(0,0,w,h), a=raw.data;
+ const sat=new Uint32Array((w+1)*(h+1)),s=w+1;
+ for(let j=0;j<h;j++){
+   let sum=0;
+   for(let i=0;i<w;i++){
+     const k=(j*w+i)*4;
+     sum+=(a[k]+2*a[k+1]+a[k+2])>>2;
+     sat[(j+1)*s+i+1]=sat[j*s+i+1]+sum;
+   }
+ }
+ for(let j=0;j<h;j++){
+   const t=Math.max(0,j-12),b=Math.min(h,j+13);
+   for(let i=0;i<w;i++){
+     const l=Math.max(0,i-12),r=Math.min(w,i+13),k=(j*w+i)*4;
+     const bg=(sat[b*s+r]-sat[b*s+l]-sat[t*s+r]+sat[t*s+l])/((r-l)*(b-t));
+     const d=(a[k]+2*a[k+1]+a[k+2])/4-bg;
+     const delta=d*.65+(215-bg)*.32;
+     for(let z=k;z<k+3;z++) a[z]+=delta;
+   }
+ }
+ x.putImageData(raw,0,0);
+}
+function ocrPrep(file){ return new Promise((ok,ng)=>{
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{
+    URL.revokeObjectURL(url);
+    const side=Math.max(img.width,img.height);
+    function renderPhoto(detail){
+      const k=detail?2:Math.min(1,1600/side), c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      if(detail) ocrDetail(c);
+      const data=c.toDataURL("image/jpeg",detail ? .93 : .85);
+      if(!data.startsWith("data:image/jpeg;")) throw new Error("img");
+      return data;
+    }
+    if(side<800){
+      try{
+        const data=renderPhoto(true);
+        if(data.length<=2500000) return ok(data);
+      }catch(e){ /* 補正できない端末は従来の方法で続ける */ }
+    }
+    try{ok(renderPhoto(false));}catch(e){ng(e);}
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); ng(new Error("img")); }; img.src=url;
+}); }
 /* 写真を90°ずつ回す（q=1: 右に90°、3: 左に90°） */
-function ocrTurn(src,q){ return new Promise((ok,ng)=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"), sw=q%2===1; c.width=sw?img.height:img.width; c.height=sw?img.width:img.height;
-    const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(q*Math.PI/2); x.drawImage(img,-img.width/2,-img.height/2); ok(c.toDataURL("image/jpeg",.85)); }; img.onerror=()=>ng(new Error("img")); img.src=src; }); }
-const OCR_ERR = { unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
+function ocrTurn(src,q){ return new Promise((ok,ng)=>{ const img=new Image(); img.onload=()=>{ try{ const c=document.createElement("canvas"), sw=q%2===1; c.width=sw?img.height:img.width; c.height=sw?img.width:img.height;
+    const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(q*Math.PI/2); x.drawImage(img,-img.width/2,-img.height/2); ok(c.toDataURL("image/jpeg",.85)); }catch(e){ng(e);} }; img.onerror=()=>ng(new Error("img")); img.src=src; }); }
+const OCR_ERR = {
+  quota:"読み取りの利用上限です。日本時間の午前9時以降にお試しください。",
+  busy:"読み取りが混み合っています。少し待ってお試しください。",
+  unavailable:"今は写真を読み取れません。時間をおいてお試しください。",
+  unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
 // サーバーがホールを振り直すため、OUTの行が混ざった兆候も端末でチェックする。
 function ocrProblem(r, expected){
   const hs=r?.holes, n=hs?.length;
@@ -5242,6 +5353,31 @@ function ocrJoin(a,b){
   // 別々の小計から算出した値を独立した総計として使わない。
   return {cols:a.cols.slice(),holes,totals:{first,second,yards:[]},yardsSkipped:!a.cols.length};
 }
+// 横長の表で数字が欠けたときは、周囲に余白を足してもう一度だけ読む。
+function ocrMargin(src){return new Promise((ok,ng)=>{
+  const im=new Image();
+  im.onerror=()=>ng(new Error("img"));
+  im.onload=()=>{ try{
+    const c=document.createElement("canvas"),w=im.width,h=im.height;
+    if(w<=3*h) return ok(null);
+    c.width=w; c.height=Math.max(h,Math.ceil(w/3));
+    const ctx=c.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,c.height);
+    ctx.drawImage(im,0,Math.floor((c.height-h)/2));
+    ok(c.toDataURL("image/jpeg",.9));
+  }catch(e){ng(e);} };
+  im.src=src;
+});}
+
+// 読み直した値は、元のパーと既知の距離を保ち、列別の合計まで一致するときだけ採用する。
+function ocrRetryMatches(a,b){
+  if(ocrProblem(b,a.holes.length) || !b.cols.length || !b.parOk || b.holes.some(h=>h.par==null)) return false;
+  if(a.cols.length && (a.cols.length!==b.cols.length || (a.cols.length>1 && a.cols.some((c,k)=>c!==b.cols[k])))) return false;
+  if(!a.holes.every((h,i)=>h.par===b.holes[i].par && h.yards.every((v,k)=>v==null||v===b.holes[i].yards[k]))) return false;
+  return b.cols.every((_,k)=>b.holes.every(h=>h.yards[k]!=null) &&
+    sum(b.holes,h=>h.yards[k])===b.totals?.yards?.[k] &&
+    (!a.cols.length || !a.holes.some(h=>h.yards[k]==null) || a.totals?.yards?.[k]==null || a.totals.yards[k]===b.totals.yards[k]));
+}
 async function ocrRun(file){
   const edit=state.courseEdit, mode=state.ocr?.mode||"auto", front=state.ocr?.front;
   if(!edit||state.ocr?.busy) return;
@@ -5250,13 +5386,14 @@ async function ocrRun(file){
   let job;
   const current=()=>state.courseEdit===edit&&state.ocr===job;
   const busy=turn=>{state.ocr=job={busy:true,turn};render();};
-  let parsOnly=null, conflict=false;
+  let parsOnly=null, conflict=false, previousColumns=0;
   const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err,parsOnly:conflict?null:parsOnly};render();}};
   busy(false);
   try{
     const img=await ocrPrep(file); let j={},issue="";
     if(front&&firstImage===img) return fail("前半と同じ写真です。10〜18番の写真を選んでください。");
-    for(const q of [0,3,1]){
+    const turns=[0,3,1];
+    for(const q of turns){
       if(!current()) return;
       if(q) busy(true);
       const image=q?await ocrTurn(img,q):img;
@@ -5266,10 +5403,49 @@ async function ocrRun(file){
       if(!current()) return;
       if(!j.ok){ if(!["unsure","unreadable"].includes(j.error)) return fail(OCR_ERR[j.error]||"読み取れませんでした。"); continue; }
       issue=ocrProblem(j.result,expected);
+      // 回転でティーの列が消えても、残った列の合計だけは合う場合がある。
+      if(q && !issue && j.result.cols.length && j.result.cols.length<previousColumns){
+        parsOnly=null;
+        return fail("距離の列数が一致しません。使う列と合計を一緒に写してください。");
+      }
+      if(issue==="row" || issue==="half" || issue==="par"){
+        previousColumns=Math.max(previousColumns,j.result.cols.length);
+      }
+      const first=j.result;
+      if(!q && mode==="auto" && (!issue||issue==="half") && first.holes.length===9 && first.parOk &&
+          (!first.cols.length || issue || first.holes.some(h=>h.yards.includes(null)))){
+        const padded=await ocrMargin(img).catch(()=>null);
+        if(!current()) return;
+        if(padded){
+          turns.pop(); // 向きの変更を含め、最大3回のまま。
+          busy("margin");
+          let extra;
+          try{
+            const reply=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:padded})});
+            extra=await reply.json();
+          }catch{} // 通信できなくても、最初の結果を失わない。
+          if(!current()) return;
+          if(extra?.ok && ocrRetryMatches(first,extra.result)){ j=extra; issue=""; }
+          else if(issue && ["limit","quota","busy","unavailable","server","not_ready"].includes(extra?.error)) return fail(OCR_ERR[extra.error]);
+        }
+      }
       if(mode!=="split" && (issue==="half"||issue==="row") && j.result.cols.length){
         const candidate=ocrParsOnly(j.result);
         if(candidate && parsOnly && JSON.stringify(candidate.holes)!==JSON.stringify(parsOnly.holes)) conflict=true;
         if(candidate) parsOnly=candidate;
+      }
+      if(!issue && j.result.cols.length){
+        const {holes,cols}=j.result;
+        // 実写で全18ホール104yd、合計も一致する誤読があった。
+        if(holes.length>=6 && holes.every(h=>h.yards.every((y,k)=>y!=null && y===holes[0].yards[k]))){
+          parsOnly=null;
+          return fail("全ホールが同じ距離に見えます。表を大きく撮り直すか、手で入力してください。");
+        }
+        const labels=cols.map(c=>String(c).trim().toLowerCase());
+        if(j.result.parOk===false && new Set(labels).size<labels.length){
+          parsOnly=null;
+          return fail("同じ列名があり、パーを確認できません。使うコースの表だけを撮ってください。");
+        }
       }
       if(!issue && front){
         const joined=ocrJoin(front,j.result);
@@ -5279,6 +5455,15 @@ async function ocrRun(file){
       }
       if(issue) continue;
       if(mode==="split"&&!front){ state.ocr={mode,front:j.result,firstImage:img}; render(); return; }
+      if(!j.result.cols.length && j.result.holes.some(h=>h.par==null)){
+        parsOnly=null;
+        return fail("パーに読めない箇所があります。表を正面から大きく撮ってください。");
+      }
+      if(q && mode!=="split" && !j.result.cols.length){
+        const r=j.result;
+        state.ocr={mode,parsOnly:r,verifyPar:true,err:`${r.holes.length}H・パー${sum(r.holes,h=>h.par||0)}と読み取りました。カードと違う場合は、表だけを大きく撮り直してください。`};
+        render(); return;
+      }
       ocrApplyRes(j.result,mode!=="auto"); return;
     }
     fail(({length:expected===18?"18ホール全部を確認できません。前半と後半を別々に撮ることもできます。":"9ホール分だけを大きく写してください。",half:mode==="split"?"距離と小計が一致しません。9ホール分とその小計だけを写してください。":"距離と合計が一致しません。合計欄を含めて撮り直してください。",row:"後半の並びや距離を確認できません。OUT・INの行も含めて撮り直してください。",par:"パーの数字が一致しません。表を大きく写してください。",cols:"前半と後半の距離の列が違います。同じ列が入るように撮ってください。",same:"前半と後半が同じです。10〜18番の写真を選んでください。"})[issue]||OCR_ERR[j.error]||OCR_ERR.unsure);
@@ -5320,8 +5505,8 @@ function ocrSheet(){
       <div class="ocr-modes" role="group" aria-label="撮り方">${[["auto","自動"],["full","18H 全体"],["split","18H 分割"]].map(([v,t])=>`<button data-act="ocr-mode" data-v="${v}" aria-pressed="${(o.mode||"auto")===v}">${t}</button>`).join("")}</div>
       ${o.mode==="split"?"<p class='ocr-msg'>まず1〜9番とOUTの小計を写してください。次に後半を撮ります。</p>":""}
       <button class="primary" data-act="ocr-go">${o.mode==="split"?"前半を撮る・選ぶ":"写真を撮る・選ぶ"}</button><button data-act="ocr-close">閉じる</button>`; }
-  else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else body=`<p>${o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.holes.length}Hのパーだけ入力する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
+  else if(o.busy) body=`<p>${o.turn==="margin"?"距離をもう一度確認しています":o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
+  else body=`<p>${o.verifyPar?"パーを確認してください":o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.holes.length}Hのパーだけ入力する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
@@ -5333,7 +5518,9 @@ function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; 
 function ocrApplyRes(res,keep18=false){
   const e=state.courseEdit; if(!e) return; const half=!keep18&&ocrHalf({res}), N=half?res.holes.length/2:res.holes.length;
   if(N<1||N>18){ state.ocr={err:`ホール数が${N}になっています。表の全体が写るように撮り直してください。`}; render(); return; }
-  const use=res.cols.map((_,k)=>k).slice(0,4), names=res.cols.map((c,k)=>c||GN_DEF[k]), T=res.totals||{};
+  // 距離がヤードとメートルの併記なら、メートルの列を別ティーとして保存しない。
+  const metric=c=>/^(?:met(?:er|re)s?|メートル)$/i.test(String(c).normalize("NFKC").trim());
+  const use=res.cols.map((_,k)=>k).filter(k=>!metric(res.cols[k])).slice(0,4), names=res.cols.map((c,k)=>c||GN_DEF[k]), T=res.totals||{};
   const fillOne=(vals, lo, hi, total)=>{ const ids=[]; for(let i=lo;i<hi;i++) ids.push(i); const nulls=ids.filter(i=>vals[i]==null); if(nulls.length!==1||total==null) return;
     const v=total-ids.reduce((a,i)=>a+(vals[i]||0),0); if(v>=15&&v<=700) vals[nulls[0]]=v; };
   const cols=use.map(k=>{ const vals=res.holes.map(h=>h.yards[k]), was=vals.map(v=>v==null), sure=vals.map(()=>false);
@@ -5344,34 +5531,47 @@ function ocrApplyRes(res,keep18=false){
       vals.forEach((v,i)=>{ if(v!=null) return; const a=byHalf[i], b=byTot[i]; if(a!=null&&b!=null){ if(a===b){ vals[i]=a; sure[i]=true; } } else if(a!=null||b!=null) vals[i]=a!=null?a:b; }); }
     return {vals, was, sure}; });
   const full=res.holes.map((h,i)=>{ const x={par:h.par||3, yards:null, _n:{p:h.par==null, y:[]}}; cols.forEach((c,j)=>{ x[YK[j]]=c.vals[i]||null; x._n.y[j]=c.was[i]&&!c.sure[i]; }); return x; });   // 全ホール分を覚えておく（あとでホール数を増やすと戻る）
+  // 登録済みの距離が空欄になる写真は反映しない。
+  if(!e.isNew && e.holes.some((h,i)=>YK.slice(0,e.np||1).some(k=>h[k]>0 && (i>=N || !full[i][k])))){
+    state.ocr={err:"登録済みの距離をすべて読み取れませんでした。元の入力を残しました。"};
+    render(); return;
+  }
   e.holes=full.slice(0,N); e.np=Math.max(1,use.length); e.two=e.np>1; e.gn=gnFull(use.map(k=>names[k])); e.all=full; e.warned=false;
   const sl=e.holes;
-  e.ocrNote={ repeat:half, blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
+  e.ocrNote={ metric:res.cols.some(metric), readCols:use.length, repeat:half, blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
   state.ocr=null; render(); window.scrollTo({top:0}); }
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
-const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.noYards?"<br>パーだけを入れました（ヤードは入れていません）。ヤードは記録画面に出すための数字で、入れなくても記録と分析はできます。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
+const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>${e.ocrNote.metric?"メートルの列は除きました。":""}スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.noYards?"<br>パーだけを入れました（ヤードは入れていません）。ヤードは記録画面に出すための数字で、入れなくても記録と分析はできます。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
 
 /* ----- コース ----- */
+function yardTotal(e,key){
+  return e.holes.every(h=>h[key]>0)?sum(e.holes,h=>h[key]):"—";
+}
 function viewCourses(){
   const e = state.courseEdit;
   if(e){
-    return `<div class="panel">
+    const keys=YK.slice(0,e.np||1);
+    return `<div class="course-form">
       <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
       ${e.ocrNote?ocrNoteHTML(e):""}
       ${state.ocrReady?`<button class="ocr-btn" data-act="ocr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span><b>スコアカードの写真から入れる</b><small>表を撮ると、パーとヤードが入ります</small></span></button><input type="file" id="ocr-file" accept="image/*" hidden>`:""}
-      <div class="row" style="margin-top:12px">
+      <div class="panel">
         <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ"></div>
-        <div class="field" style="flex:0 1 150px"><label>ホール数</label><button class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}</b><small>ホール ›</small></button></div>
-      </div>
-      <div class="row" style="margin:12px 0 8px;justify-content:space-between;align-items:center"><span class="muted" style="font-size:13px">合計パー <b class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
-        <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
-      <div class="field np-field"><label>ヤードのパターン<small>（グリーンやティーが複数あるとき）</small></label><div class="npseg" role="group" aria-label="ヤードのパターン数">${[1,2,3,4].map(n=>`<button data-act="set-np" data-n="${n}" aria-pressed="${(e.np||1)===n}">${n===1?"なし":n+"つ"}</button>`).join("")}</div></div>
+        <div class="course-size">ホール数<button class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}</b><small>ホール ›</small></button></div>
+      <div class="field np-field"><label>ヤードのパターン<small>${e.ocrNote?.readCols?`写真から${e.ocrNote.readCols}列を読み取りました。列名と数を確認してください。`:"ティーやグリーンが複数あるときに選択"}</small></label><div class="npseg" role="group" aria-label="ヤードのパターン数">${[1,2,3,4].map(n=>`<button data-act="set-np" data-n="${n}" aria-pressed="${(e.np||1)===n}">${n+"つ"}</button>`).join("")}</div></div>
       ${(e.np||1)>1?`<div class="row gnames">${Array.from({length:e.np},(_,k)=>`<div class="field"><label for="c-g${k}">${k+1}つ目の名前</label><input id="c-g${k}" maxlength="6" value="${esc(e.gn[k])}"></div>`).join("")}</div>`:""}
+      </div>
+      <div class="panel hole-panel cols-${keys.length}" style="--yards:${keys.length}">
+      <div class="par-actions"><span class="muted" style="font-size:13px">合計パー <b class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
+        <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
       ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、うまく読めなかったところです。スコアカードを見て確かめてください。合っていればそのまま保存できます。</p>`:""}
-      <div class="par-grid">${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}H</div>
-        <div class="pars">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
-        <input type="number" inputmode="numeric" class="${needY(h,0)?"need":""}" id="yd-${i}" data-yd="${i}" value="${h.yards||""}" placeholder="${(e.np||1)>1?esc(e.gn[0])+" ヤード":"ヤード"}" aria-label="${i+1}番ホールのヤード">
-        ${Array.from({length:(e.np||1)-1},(_,j)=>`<input type="number" inputmode="numeric" class="${needY(h,j+1)?"need":""}" data-ydk="${i},${j+1}" value="${h[YK[j+1]]||""}" placeholder="${esc(e.gn[j+1])} ヤード" aria-label="${i+1}番ホールの${esc(e.gn[j+1])}のヤード">`).join("")}</div>`).join("")}</div>
+      <div class="par-grid">
+        <div class="yard-line yard-head"><span>H</span><span>パー</span>${keys.map((_,k)=>`<span data-yt="${k}">${keys.length===1?"ヤード":esc(e.gn[k])}</span>`).join("")}</div>
+        ${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}</div>
+          <div class="pars" role="group" aria-label="${i+1}Hのパー">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
+          ${keys.map((key,k)=>`<input type="number" inputmode="numeric" class="${needY(h,k)?"need":""}" ${k?`data-ydk="${i},${k}"`:`id="yd-${i}" data-yd="${i}"`} value="${h[key]??""}" placeholder="—" aria-label="${i+1}番ホールの${keys.length===1?"":esc(e.gn[k])+"の"}ヤード">`).join("")}</div>`).join("")}
+        <div class="yard-line yard-totals"><span>計</span><span>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
+      </div></div>
       <div class="err" id="c-err"></div>
       <div class="navrow"><button class="btn" data-act="cancel-course">キャンセル</button><button class="btn primary" data-act="save-course">保存する</button></div>
       ${ocrSheet()}
@@ -5392,11 +5592,18 @@ after.courses = () => {
   ocrCheck();
   const of=$("#ocr-file"); if(of) of.onchange=()=>{ const f=of.files&&of.files[0]; of.value=""; if(f) ocrRun(f); };
   const nm=$("#c-name"); nm.oninput=()=>{ e.name=nm.value; };
-  document.querySelectorAll("[data-yd]").forEach(inp=>inp.oninput=()=>{ const v=parseInt(inp.value,10), h=e.holes[+inp.dataset.yd]; h.yards = isNaN(v)?null:v; if(h._n){ h._n.y[0]=false; inp.classList.remove("need"); } });
-  document.querySelectorAll("[data-ydk]").forEach(inp=>inp.oninput=()=>{ const [i,k]=inp.dataset.ydk.split(",").map(Number), v=parseInt(inp.value,10), h=e.holes[i]; h[YK[k]] = isNaN(v)?null:v; if(h._n){ h._n.y[k]=false; inp.classList.remove("need"); } });
+  document.querySelectorAll("[data-yd],[data-ydk]").forEach(inp=>inp.oninput=()=>{
+    const [i,k]=inp.dataset.ydk?inp.dataset.ydk.split(",").map(Number):[+inp.dataset.yd,0];
+    const h=e.holes[i], key=YK[k], v=parseInt(inp.value,10);
+    h[key]=isNaN(v)?null:v;
+    if(h._n){ h._n.y[k]=false; inp.classList.remove("need"); }
+    $(`[data-total="${key}"]`).textContent=yardTotal(e,key);
+  });
   const cp=$("#c-pref"); if(cp) cp.onchange=()=>{ e.pref=cp.value; LS.set("sc.pref",cp.value); };
   const ca=$("#c-area"); if(ca) ca.oninput=()=>{ e.area=ca.value.trim(); };
-  [0,1,2,3].forEach(i=>{ const el=$("#c-g"+i); if(el) el.oninput=()=>{ e.gn[i]=el.value.trim()||GN_DEF[i]; }; });
+  [0,1,2,3].forEach(i=>{ const el=$("#c-g"+i); if(el) el.oninput=()=>{ e.gn[i]=el.value.trim()||GN_DEF[i];
+    $(`[data-yt="${i}"]`).textContent=e.gn[i];
+    document.querySelectorAll(".par-cell").forEach((row,h)=>row.querySelectorAll("input")[i].setAttribute("aria-label",`${h+1}番ホールの${e.gn[i]}のヤード`)); }; });
 };
 
 /* リザルトカードを画像にする（アニメーションを止め、記号の中の数字のずれを直して写す） */
@@ -5409,7 +5616,8 @@ async function shotCard(card){
       doc.querySelectorAll(".result-card,.result-card *").forEach(el=>{ el.style.animation="none"; }); // キラキラは同じ位置のまま止めて写す
       // 画面で選んでいるハーフにかかわらず、共有は全ホール。
       doc.querySelectorAll(".grp-card .half-rows").forEach(el=>el.hidden=false);
-      doc.querySelectorAll(".grp-card .half-switch,.grp-card .snake-summary").forEach(el=>el.remove());
+      doc.querySelectorAll(".grp-card .half-switch,.grp-card .sn-chevron").forEach(el=>el.remove());
+      doc.querySelectorAll(".grp-card .sn-counts").forEach(el=>el.hidden=false);
       doc.querySelectorAll(".result-card").forEach(el=>el.classList.add("export"));
       // html2canvas は SVG に「写した瞬間の見た目」（動きの途中の大きさ・うすさ・光）を直接書きこむので、星は直接もとの形に戻す（光の filter は四角く切れて写るので外す）
       doc.querySelectorAll(".rc-stars svg").forEach(el=>{ el.style.transform="none"; el.style.opacity="1"; el.style.filter="none"; });
@@ -5604,7 +5812,13 @@ function gameResult(game, rows, pars, N, names, order, ex={}){
   if(game==="oneon"){ const x=marksCalc(ex.marks, rows.length, pars, true, ex.start||0), mx=Math.max(...x.n), top=x.n.filter(v=>v===mx).length;
     return box([...order].sort((a,b)=>x.n[b]-x.n[a]).map(k=>line(names[k], `${x.n[k]}点`, mx>0&&x.n[k]===mx)).join("") + `<div class="rs-sum">${mx<=0?"ワンオンなし（引き分け）":top>1?"引き分け":`${names[x.n.indexOf(mx)]} の勝ち`}</div>`); }
   if(game==="snake"){ const x=marksCalc(ex.marks, rows.length, pars, false, ex.start||0);
-    return box((x.holder<0 ? `<div class="rs-lose none">3パットなし（引き分け）</div>` : `<div class="rs-lose">${SNAKE(true,40)}<div><b>${names[x.holder]} の負け</b><small>${holeNo(state.resultGroup?.[0]||{},x.lastHole)}Hで最後にヘビを受け取りました</small></div></div>`) + `<div class="rs-cap">ヘビを受け取った回数</div>` + order.map(k=>line(names[k], `${x.n[k]}回`, false, "")).join("")); }
+    const detail=x.holder<0?"3パットなし":`${holeNo(state.resultGroup?.[0]||{},x.lastHole)}Hで最後にヘビを受け取りました`;
+    return `<div class="rc-skins rc-game snake-game">
+      <button type="button" class="snake-summary rs-lose" data-act="snake-detail" aria-expanded="false">
+        ${SNAKE(true,28)}<span><span class="sn-title">スネーク<b>${x.holder<0?"引き分け":names[x.holder]+" の負け"}</b></span><small>${detail}</small></span><i class="sn-chevron" aria-hidden="true"></i>
+      </button>
+      <div class="sn-counts" hidden><div class="rs-cap">ヘビを受け取った回数</div>${order.map(k=>line(names[k], `${x.n[k]}回`, false, "")).join("")}</div>
+    </div>`; }
   if(game==="nearpin"){ const x=pinCalc(ex.pins, rows.length, pars), mx=Math.max(...x.won);
     return box([...order].sort((a,b)=>x.won[b]-x.won[a]).map(k=>line(names[k], `${x.won[k]}枚`, mx>0&&x.won[k]===mx, Array.from({length:x.won[k]>8?7:x.won[k]},()=>coinSVG(15)).join("")+(x.won[k]>8?`<i class="rs-more">…</i>`:""))).join("")); }
   if(game==="olympicteam" && rows.length===4){ const x=olympicCalc(ex.medals, 4), t=[x.pts[0]+x.pts[1], x.pts[2]+x.pts[3]], w=t[0]===t[1]?-1:t[0]>t[1]?0:1;
@@ -5939,7 +6153,17 @@ document.addEventListener("click", async ev => {
     case "cd-finish": await cardFinish(b); break;
     case "cd-finish-early": await cardFinish(b, true); break;
     case "result-pick": { const g=state.resultGroup||[]; const r=g.find(x=>x.id===b.dataset.id); if(r){ state.result=r; state.resultAll=false; state.fPlayer=r.player; state.openRound=r.id; render(); } break; }
-    case "snake-detail": $(".grp-card .rc-game")?.scrollIntoView({block:"center"}); break;
+    case "snake-detail": {
+      const panel=b.closest(".snake-game").querySelector(".sn-counts");
+      panel.hidden=!panel.hidden;
+      b.setAttribute("aria-expanded",String(!panel.hidden));
+      if(!panel.hidden){
+        const view=b.closest(".group-view");
+        const covered=panel.getBoundingClientRect().bottom-view.querySelector(".rc-actions:not(.rc-sub)").getBoundingClientRect().top+15;
+        if(covered>0) view.scrollTop+=covered;
+      }
+      break;
+    }
     case "result-menu": {
       const panel=b.closest(".result-wrap").querySelector(b.dataset.panel==="who"?".rc-who":".rc-sub");
       const opening=!panel.classList.contains("open");
@@ -6128,7 +6352,6 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
 (function flick(){
   let st=null, pop=null;
   const FSTEP=26;   // 打数・パット・クラブは、となりへ移る指の動きを同じにする（1つぶん26px。画面の端が近いときは、端まで届くように縮む）
-  const toneS=(v,par)=>v===1?"hio":TONE(v-par), toneP=v=>v<=1?"birdie":v===2?"par":v===3?"bogey":"double";
   // 入力の相手: くわしく記録の下書き、またはスコアカード入力の下書き（こちらはメダルだけ）
   function fctx(){ if(state.draft) return {d:state.draft, hole:state.hole, card:false}; const cd=state.cdraft; return cd&&!cd.paused ? {d:cd, hole:cdHole(cd), card:true} : null; }
   function cfg(kind,who){ const X=fctx(), d=X.d, h=d.holes[X.hole], par=h.par; const medalOf0=()=>((((d.medals||{})[X.hole])||[])[who||0])||0;
@@ -6144,7 +6367,6 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
       return { type:"row", prop:true, vals:[1,2,3,4,5,6,7,8,9,10], def:tch ? Math.max(0,Math.min(9,cur-1)) : Math.min(9,par-1), cw:34, min:34, par }; }   // 打数は10まで（ショートコースなので）。選択肢の幅はいつも同じ（指の動きを画面の端までの距離に割り当てる）
   }
   const cellHTML=(kind,v,par)=>kind==="m"?(v?medalSVG(v,29):"—"):kind==="c"?esc(v):kind==="o"?["なし","OB","ペナ"][v]:kind==="b"?["なし","あり"][v]:v;
-  const cellTone=(kind,v,par)=>kind==="s"?"t-"+toneS(v,par):kind==="p"?"t-"+toneP(v):"nt";
   function build(){
     const c=st.cfg, W=document.documentElement.clientWidth;
     pop=document.createElement("div");
@@ -6155,13 +6377,13 @@ if(state.draft){ const i=state.draft.holes.findIndex(x=>!sOf(x)); state.hole = i
       document.body.appendChild(pop); st.idx="C"; mark("C"); return; }
     const n=c.vals.length, M=10; let step=c.cw, left;
     if(c.wide){ step=Math.max(c.min,Math.floor((W-24)/n)); left=8; }   // クラブ: 画面の幅いっぱいに並べ、指のいる場所の番手を選ぶ
-    else if(c.prop){ left=st.x-(c.def*step+step/2)-4; left=Math.max(8,Math.min(W-8-(n*step+8),left)); }
+    else if(c.prop){ step=Math.min(step,Math.floor((W-28)/n)); left=st.x-(c.def*step+step/2)-4; left=Math.max(8,Math.min(W-8-(n*step+8),left)); }
     else { const rs=n-1-c.def, ls=c.def;
       if(rs>0) step=Math.min(step,(W-M-st.x)/rs); if(ls>0) step=Math.min(step,(st.x-M)/ls); step=Math.max(c.min,Math.floor(step));
       left=st.x-(c.def*step+step/2)-4; left=Math.max(8,Math.min(W-8-(n*step+8),left)); }
     st.step=step; st.left=left;
     pop.className="fpop k-"+st.kind+(st.kind==="c"?" clubs":""); pop.style.left=left+"px"; pop.style.top=Math.max(8,st.y-100-20)+"px";
-    pop.innerHTML=`<div class="fprow">${c.vals.map((v,k)=>`<div class="fpc ${cellTone(st.kind,v,c.par)} ${st.kind==="m"?"med":""}" data-k="${k}" data-v="${v}" style="width:${step}px">${cellHTML(st.kind,v,c.par)}</div>`).join("")}</div>`;
+    pop.innerHTML=`<div class="fprow">${c.vals.map((v,k)=>`<div class="fpc ${["s","p"].includes(st.kind)?"":"nt"} ${st.kind==="m"?"med":""}" data-k="${k}" data-v="${v}" style="width:${step}px">${cellHTML(st.kind,v,c.par)}</div>`).join("")}</div>`;
     document.body.appendChild(pop); mark(st.idx);
   }
   function mark(i){ st.idx=i; pop.querySelectorAll(".fpc").forEach(e=>e.classList.toggle("on",e.dataset.k==String(i))); }

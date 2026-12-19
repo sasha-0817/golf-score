@@ -134,11 +134,36 @@ export function trustOnly(r) {
   return { ...out, ...c, compared: r.compared || 0, parTrust, yardsSkipped: useIdx.length === 0 };
 }
 
+// 写真や応答本文をログに残さず、読み取り先の障害と表の判読失敗を分ける。
+function serviceError(err) {
+  const msg = [err?.code, err?.status, err?.message, typeof err === "string" ? err : ""].join(" ");
+  if (/\b3036\b|daily free allocation/i.test(msg)) return "quota";
+  if (/\b(3040|429)\b|capacity temporarily exceeded/i.test(msg)) return "busy";
+  return "unavailable";
+}
+async function readPair(AI, image, read, failures) {
+  const responses = await Promise.allSettled(MODELS.map(model => read(AI, model, image)));
+  const valid = [];
+  responses.forEach((reply, i) => {
+    if (reply.status === "rejected") {
+      const reason = serviceError(reply.reason);
+      failures.add(reason);
+      console.warn("ocr", MODELS[i], read === ask ? "full" : "par", reason);
+    } else if (reply.value) valid.push(reply.value);
+  });
+  return valid;
+}
+function unavailable(failures) {
+  const error = failures.has("quota") ? "quota" : failures.has("busy") ? "busy" : "unavailable";
+  return json({ ok: false, error }, error === "quota" ? 429 : 503);
+}
+
 async function ask(AI, model, image) {
   const out = await AI.run(model, {
     messages: [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url: image } }] }],
     max_tokens: 3000, temperature: 0,
   });
+  if (out?.success === false || out?.errors?.length || out?.error) throw out.errors?.[0] ?? out.error ?? out;
   const r = parseAnswer(out);
   return r ? { model, ...r, ...checkResult(r) } : null;
 }
@@ -148,6 +173,7 @@ async function askPars(AI, model, image) {
     messages: [{ role: "user", content: [{ type: "text", text: PAR_PROMPT }, { type: "image_url", image_url: { url: image } }] }],
     max_tokens: 400, temperature: 0,
   });
+  if (out?.success === false || out?.errors?.length || out?.error) throw out.errors?.[0] ?? out.error ?? out;
   const r = parsePars(out);
   return r ? { model, ...r, ...checkResult(r) } : null;
 }
@@ -182,7 +208,9 @@ export async function onRequestPost({ request, env }) {
     const image = body && body.image;
     if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_BYTES) return json({ ok: false, error: "bad_image" }, 400);
     if (!(await underLimit(env.DB))) return json({ ok: false, error: "limit" }, 429);
-    const results = (await Promise.allSettled(MODELS.map((m) => ask(env.AI, m, image)))).map((x) => (x.status === "fulfilled" ? x.value : null)).filter(Boolean);
+    const failures = new Set();
+    const results = await readPair(env.AI, image, ask, failures);
+    if (!results.length && failures.size) return unavailable(failures);
     let best = null;
     if (results.length) {
       const top = results.reduce((a, b) => (b.score > a.score ? b : a));
@@ -190,7 +218,8 @@ export async function onRequestPost({ request, env }) {
     }
     // パーが確かめられなかった（本コースのカードなど、数字が多すぎて答えが壊れた・作られた）→ パーだけを読み直す
     if (!best || !best.parTrust) {
-      const ps = (await Promise.allSettled(MODELS.map((m) => askPars(env.AI, m, image)))).map((x) => (x.status === "fulfilled" ? x.value : null)).filter(Boolean);
+      if (failures.size) return unavailable(failures);
+      const ps = await readPair(env.AI, image, askPars, failures);
       const p = ps.length ? mergePars(ps) : null;
       // パーだけ読み直した答えが確かめられ、もとの答えとホール数が同じなら、確かめられたヤードは残す
       if (p && p.parTrust) best = best && !best.yardsSkipped && best.holes.length === p.holes.length
@@ -198,6 +227,7 @@ export async function onRequestPost({ request, env }) {
         : { ...p, yardsSkipped: true };
     }
     // 確かめられないときは、入れない（でたらめな数字を入れるより、撮り直し・手入力の方がよい）
+    if (!best?.parTrust && failures.size) return unavailable(failures);
     if (!best) return json({ ok: false, error: "unreadable" }, 422);
     if (!best.parTrust) return json({ ok: false, error: "unsure" }, 422);
     return json({ ok: true, model: best.model, result: { cols: best.cols, holes: best.holes, totals: best.totals, checks: best.checks, parSum: best.parSum, parOk: best.parOk, yardsSkipped: !!best.yardsSkipped } });

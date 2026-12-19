@@ -806,9 +806,9 @@ with sync_playwright() as pw:
     check("パット: 6H完走だけの平均は11、途中の6Hは含めない",pg.inner_text(".putts .eyebrow")=="1R平均" and pg.inner_text(".putts .num")=="11.0" and pg.evaluate("trendTest()")==["r1"])
     pg.select_option("#f-range","1")
     C(pg,"[data-act=stat-tab][data-v=score]")
-    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .rh .mk4").count()==6 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==6+6)
+    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .rh .mk4").count()==6 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==7 and pg.locator(".recent .mk4").count()==6+7)
     pg.select_option("#f-holes","7")
-    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .rh .mk4").count()==7 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==7+6)
+    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .rh .mk4").count()==7 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==7 and pg.locator(".recent .mk4").count()==7+7)
     C(pg,"[data-act=stat-tab][data-v=shot]")
     check("ショット: パット未記録しかなければパーオン推移を出さない",not pg.query_selector("#ch-on"))
     pg.select_option("#f-course","B")
@@ -1831,7 +1831,7 @@ with sync_playwright() as pw:
         src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         src = (src.replace("setTimeout(checkUpdate, 1500);", "").replace("setTimeout(maybeShowA2HS, 2500);", "").replace("const state = {", "const state = window.state = {")
                   .replace("async function connect(){", "window.connect=async()=>{ await backup(); await legacyPull(); }; window.realConnect=()=>connect(); window.backup=()=>backup(); window.pendN=()=>pendN(); async function connect(){")
-                  .replace("function ocrApplyRes(", "window.ocrParsOnly=ocrParsOnly; window.ocrProblem=ocrProblem; window.ocrJoin=ocrJoin; window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
+                  .replace("function ocrApplyRes(", "window.ocrPrep=ocrPrep; window.ocrParsOnly=ocrParsOnly; window.ocrProblem=ocrProblem; window.ocrJoin=ocrJoin; window.ocrApplyRes=ocrApplyRes; function ocrApplyRes("))
         src = src.replace("<body>", "<body><script>if(!sessionStorage.t){sessionStorage.t=1;localStorage.clear();localStorage.setItem('sc.player',JSON.stringify('たろう'));localStorage.setItem('sc.flickTip','true');localStorage.setItem('sc.presets','1');localStorage.setItem('sc.tapSel','0');localStorage.setItem('sc.fields',JSON.stringify(%s));}</script>" % json.dumps(ALL), 1)
         open(os.path.join(ROOT, "_test_cf.html"), "w", encoding="utf-8").write(src)
         ctx = b.new_context(viewport={"width": 375, "height": 667}, service_workers="block"); pg = ctx.new_page(); errs = []
@@ -1861,6 +1861,18 @@ with sync_playwright() as pw:
         rid = pg.evaluate("state.rounds[0].id")
         pg.evaluate(f"fetch('/api',{{method:'POST',body:JSON.stringify({{action:'deleteRound',id:'{rid}'}})}})"); pg.wait_for_timeout(200)
         check("Web版: 削除できる", len(pg.evaluate("fetch('/api').then(r=>r.json())")["rounds"]) == 0)
+        # 写真の補正対象と出力サイズを確認。外部へ送信しない。
+        photo_sizes = pg.evaluate("""async()=>{
+          const sizes=[];
+          for(const w of [400,799,800,2400]){
+            const c=document.createElement("canvas"); c.width=w; c.height=200;
+            const src=await ocrPrep(await new Promise(resolve=>c.toBlob(resolve)));
+            const img=new Image(); img.src=src; await img.decode();
+            sizes.push([img.width,img.height]);
+          }
+          return sizes;
+        }""")
+        check("写真読み取り: 小さい写真だけを2倍に拡大し、長辺は1600まで", photo_sizes==[[800,400],[1598,400],[800,200],[1600,133]])
         # 写真からコースを読み取る: 確認画面なしで、そのままコース編集に入る（偽のAI: 1つ目は3番のLを177と答え、2つ目は117と答える → 割れた数字は空欄・赤い枠）
         import base64
         png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
@@ -1957,6 +1969,8 @@ with sync_playwright() as pw:
         check("分割の小計が違うときは読み直す", cases82["wrong"]=="half")
         check("前半と後半で距離の列が違えば結合しない", cases82["cols"])
         oc = json.loads(subprocess.run(["node", os.path.join(ROOT, "tests", "ocr-check.mjs")], capture_output=True, text=True).stdout.strip().splitlines()[-1])
+        for key in ["quota","busy","outage","returnedError","parQuota","stillReads"]:
+            check("写真読み取り（サーバー）: "+key,oc.get(key) is True)
         check("写真読み取り（サーバー）: 答えが途中で切れたら、パーだけを読み直す（合計と合う方を使う）", oc.get("broken") is True)
         check("写真読み取り（サーバー）: ヤードが5列以上なら、ヤードを捨ててパーだけ", oc.get("many") is True)
         check("写真読み取り（サーバー）: ふつうのカードは、今までどおりヤードも入る", oc.get("normal") is True)
@@ -2219,7 +2233,9 @@ with sync_playwright() as pw:
             })"""))
         ok = (pg.query_selector(".result-card.paper.grp-card") is not None and pg.query_selector(".rc-rank") is None and pg.query_selector(".rc-top") is None
               and pg.evaluate("document.querySelectorAll('table.v1 .v1c').length") == 4 and pg.evaluate("document.querySelectorAll('table.v1 .mk3').length") == 4 * n
-              and pg.evaluate("[...document.querySelectorAll('table.v1 tr.v1t td b')].map(e=>e.textContent).join()") == pg.evaluate("[...document.querySelectorAll('table.v1 .v1c b')].map(e=>e.textContent).join()")
+              and not pg.locator("table.v1 tr.v1t").count()
+              and pg.evaluate("""()=>[...document.querySelectorAll('.summary .v1c b')].every((el,i)=>
+                +el.textContent===[...document.querySelectorAll('.breakdown .half-rows tr:not(.v1s)')].reduce((total,row)=>total+Number(row.cells[i+2].textContent),0))""")
               and pg.evaluate("document.querySelectorAll('table.v1 tr.v1s').length") == (2 if n == 18 else 0))
         check(f"みんなの結果・{n}H: 紙のカードの縦の表（人が横・順位と合計は見出し）・表がカードからはみ出さない・ゲームの欄もある", ok and fit and pg.query_selector(".grp-card .rc-skins") is not None and pg.evaluate("state.rounds.length") == 0 and not errs)
         if n == 9:
@@ -2488,6 +2504,14 @@ with sync_playwright() as pw:
     }""")
     check("比較を開いても記号の説明は閉じたまま、過去の合計は2件だけ",pg.locator(".olderRows .rd b").count()==2 and not pg.locator(".olderRows .rd b i").count() and not pg.locator(".guide .mk-legend").is_visible())
     pg.locator(".guide summary").click()
+    for w in (320,360,375,430):
+        pg.set_viewport_size(dict(width=w,height=667))
+        pg.wait_for_timeout(150)
+        check(f"記号の見方はHIOを含め7個で1行 {w}px",pg.evaluate("""()=>{
+          const el=document.querySelector('.guide .mk-legend');
+          return el.children.length===7 && el.firstElementChild.textContent==='HIO' && !!el.querySelector('.m-hio')
+            && el.scrollWidth<=el.clientWidth+1 && new Set([...el.children].map(x=>x.offsetTop)).size===1;
+        }"""))
     check("記号の見方は比較とは別に開ける",pg.locator(".guide .mk-legend").is_visible() and pg.locator(".olderRows").is_visible())
     pg.locator(".guide summary").click()
     for w in [320,375,430]:
@@ -2685,6 +2709,163 @@ with sync_playwright() as pw:
             }""") and not errs)
     pg.context.close()
 
+    # 12-107 全員の打数入力後に戻ると、次へと保存が並ぶ。横幅だけでは改行を検出できない。
+    pg,errs=open_page(b,{"sc.player":'"たろう"',"sc.fields":ALL,"sc.v2":1},offline=True)
+    for width in (320,360,361,375,390,401,430):
+        pg.set_viewport_size(dict(width=width,height=568 if width==320 else 667))
+        pg.wait_for_timeout(120)
+        check(f"全員入力後の訂正で次へと保存が1行に収まる {width}px", pg.evaluate("""()=>{
+          for(const [n,i] of [[9,5],[18,8],[18,16]]){
+            state.tab='record';state.draft={id:'d107',player:'たろう',courseName:'丘',courseId:'c1',date:'2026-12-19',game:'snake',marks:{},
+              holes:Array.from({length:n},()=>({par:3,strokes:3,putts:2,sT:true,pT:true})),
+              mates:['はなこ','じろう'].map(name=>({name,s:Array(n).fill(3),t:Array(n).fill(true)}))};
+            state.hole=i;render();
+            const buttons=[...document.querySelectorAll('.rec-bar .go')];
+            if(buttons.length!==2 || buttons[0].textContent.trim()!==(i+2)+'番ホールへ') return false;
+            for(const el of buttons){
+              const r=document.createRange();r.selectNodeContents(el.firstChild);
+              const box=el.getBoundingClientRect(), line=r.getBoundingClientRect();
+              if(r.getClientRects().length!==1 || line.left<box.left || line.right>box.right || box.right>innerWidth || box.bottom>innerHeight+1 || el.scrollWidth>el.clientWidth+1) return false;
+            }
+          }
+          return true
+        }""") and not errs)
+    pg.locator('[data-act=next]').click()
+    check("全員入力後に18Hへ進んでも保存できる",pg.evaluate("state.hole===17 && !document.querySelector('.review-next') && !!document.querySelector('.rec-bar .save')") and not errs)
+    pg.context.close()
+
+    # 12-108 スネークは一か所。内訳は開閉でき、画像では全員分を表示する。
+    for n,w in [(9,320),(9,375),(18,375),(18,430)]:
+        pg,errs=open_page(b,{"sc.v2":1},offline=True,query=f"?show={n}&game=snake")
+        pg.set_viewport_size(dict(width=w,height=568 if w==320 else 667))
+        pg.evaluate("""n=>{state.resultGame='snake';state.resultEx={marks:{[n-1]:[1]}};render()}""",n)
+        pg.wait_for_timeout(350)
+        summary=pg.locator(".snake-summary")
+        check(f"スネークと合計は各1回 {n}H {w}px",summary.count()==1 and f"{n}H" in summary.inner_text() and not pg.locator(".sn-counts").is_visible() and pg.locator(".grp-card .v1head").count()==1 and pg.locator(".breakdown thead").count()==int(n>9))
+        if n==18: C(pg,'[data-act=result-half][data-i="1"]')
+        summary.click()
+        pg.wait_for_timeout(250)
+        check(f"内訳を開くと4人目まで保存ボタンの上に見える {n}H {w}px",pg.locator(".sn-counts .rs-row:visible").count()==4 and pg.evaluate("""()=>document.querySelector('.sn-counts').getBoundingClientRect().bottom<=document.querySelector('.rc-actions:not(.rc-sub)').getBoundingClientRect().top+1"""))
+        summary.click()
+        check(f"閉じても選んだハーフを維持 {n}H {w}px",not pg.locator(".sn-counts").is_visible() and pg.locator(".half-rows:not([hidden]) .v1h").first.inner_text()==("10" if n==18 else "1") and not errs)
+        pg.evaluate("state.resultEx.marks={};render()")
+        check(f"ヘビなしは引き分け {n}H {w}px","引き分け" in summary.inner_text() and "3パットなし" in summary.inner_text() and not errs)
+        pg.context.close()
+
+    # フリックの色は打数とパットで固定。幅320でも10打の端まで見える。
+    pg,errs=open_page(b,{"sc.player":'"たろう"',"sc.fields":ALL,"sc.v2":1},offline=True)
+    for width in (320,375):
+        pg.set_viewport_size(dict(width=width,height=667))
+        pg.evaluate("""()=>{
+          state.tab='record';state.draft={id:'d108',player:'たろう',courseName:'丘',courseId:'c1',date:'2026-12-19',
+          holes:Array.from({length:9},()=>({par:3,strokes:4,putts:2,sT:true,pT:true})),mates:[]};state.hole=0;render()
+        }""")
+        pg.wait_for_timeout(240)
+        for kind,col in [('s','rgb(8, 120, 88)'),('p','rgb(82, 97, 95)')]:
+            r=pg.locator(f'.fc[data-k="{kind}"]').first.bounding_box()
+            x,y=r['x']+r['width']/2,r['y']+r['height']/2
+            pg.mouse.move(x,y);pg.mouse.down()
+            for shift in (0,26):
+                pg.mouse.move(x+shift,y)
+                check(f"フリック {width}px {kind} 移動{shift}px",pg.evaluate("""([color,v])=>{
+                  const c=document.querySelector('.fpop .on'),b=document.querySelector('.fpop').getBoundingClientRect();
+                  return Number(c.dataset.v)===v && getComputedStyle(c).backgroundColor===color && b.left>=0 && b.right<=innerWidth;
+                }""",[col,(4 if kind=='s' else 2)+int(shift>0)]) and not errs)
+            pg.mouse.up()
+        pg.wait_for_timeout(100)
+        check(f"打数とパットをフリックで確定 {width}px",pg.evaluate("state.draft.holes[0].strokes===5 && state.draft.holes[0].putts===3") and not errs)
+    pg.context.close()
+
+
+    # 手入力と写真の両方で、列とホールの対応を保つ
+    pg,errs=open_page(b,{"sc.v2":1,"sc.tab":'"courses"',"sc.player":'"たろう"'},offline=True,repl={"function ocrApplyRes(":"window.applyOCR=ocrApplyRes;function ocrApplyRes(","async function ocrRun(":"window.readCard=ocrRun;async function ocrRun("})
+    C(pg,'[data-act=new-course]')
+    pg.fill('#c-name','テストコース')
+    pg.fill('#yd-0','150')
+    check("縦型の表: 手入力では未完成の列を合計しない",pg.inner_text('[data-total=yards]')=='—')
+    for err,label in [("quota","午前9時"),("busy","混み合っています"),("unavailable","時間をおいて")]:
+        calls=pg.evaluate("""async error=>{
+            const old=window.fetch;let n=0;
+            window.fetch=async()=>{n++;return {json:async()=>({ok:false,error})}};
+            try{await readCard(await new Promise(r=>document.createElement('canvas').toBlob(r)));return n}finally{window.fetch=old}
+        }""",err)
+        check("写真: "+err+"なら再送せず入力を保つ",calls==1 and label in pg.inner_text("body") and pg.input_value("#yd-0")=="150")
+    for labels,msg in [([],"パーに読めない箇所"),(["1"],"全ホールが同じ距離"),(["Yards","Yards"],"同じ列名")]:
+        pg.evaluate("""async (cols)=>{
+          const old=window.fetch;
+          const holes=Array.from({length:18},(_,i)=>({hole:i+1,par:!cols.length && i===5?null:3,yards:!cols.length?[]:cols.length===1?[104]:[100+i,80+i]}));
+          window.fetch=async()=>({json:async()=>({ok:true,result:{cols,holes,totals:cols.length===1?{par:54,yards:[1872]}:{},parOk:cols.length===1}})});
+          try{await readCard(await new Promise(r=>document.createElement('canvas').toBlob(r)))}finally{window.fetch=old}
+        }""",labels)
+        check("写真: "+msg+"のときは上書きしない",msg in pg.inner_text("body") and pg.input_value("#yd-0")=="150" and not pg.locator("[data-act=ocr-pars]").count())
+    pg.evaluate('''async ()=>{
+      const old=window.fetch; let trial=0;
+      window.fetch=async()=>({json:async()=>++trial===1?{ok:false,error:"unsure"}:{ok:true,result:{cols:[],holes:Array.from({length:18},(_,i)=>({hole:i+1,par:4,yards:[]})),totals:{par:72},yardsSkipped:true}}});
+      try{await readCard(await new Promise(r=>document.createElement('canvas').toBlob(r)))}finally{window.fetch=old}
+    }''')
+    check("写真: 回転後にパーだけ読めたときは入力を上書きする前に確認",pg.input_value('#yd-0')=='150' and pg.locator('[data-act=ocr-pars]').count()==1 and 'パー72' in pg.inner_text('body'))
+    C(pg,'[data-act=ocr-pars]')
+    pg.evaluate("applyOCR({cols:['METERS','YARDS'],holes:[53,72,77,85,68,72,49,72,55].map(y=>({par:3,yards:[Math.round(y*.9144),y]})),totals:{yards:[551,603]}})")
+    check("写真: メートル併記でもヤード列だけを取り込む",pg.locator('.par-cell input').count()==9 and pg.input_value('#yd-0')=='53' and pg.inner_text('[data-total=yards]')=='603' and "メートル" in pg.inner_text('.ocr-note'))
+    pg.evaluate("state.courseEdit.isNew=false;applyOCR({cols:[],holes:Array.from({length:9},()=>({par:4,yards:[]})),yardsSkipped:true})")
+    check("写真: パーだけの結果で登録済みの距離を消さない",pg.input_value('#yd-0')=='53' and pg.inner_text('[data-total=yards]')=='603' and "元の入力を残しました" in pg.inner_text("body"))
+    C(pg,'[data-act=ocr-close]')
+    pg.evaluate("state.courseEdit.isNew=true")
+    pg.evaluate("applyOCR({cols:['メートル'],holes:Array.from({length:9},()=>({par:4,yards:[105]}))})")
+    check("写真: メートルだけならパーを残して距離は空欄",pg.input_value('#yd-0')=='' and pg.inner_text('.yard-totals span:nth-child(2)')=='36')
+    pg.evaluate("applyOCR({cols:['MG','SG'],holes:Array.from({length:9},()=>({par:3,yards:[110,98]}))})")
+    check("写真: MG・SGはグリーン名として維持",pg.locator('.par-cell input').count()==18 and pg.input_value('#c-g0')=='MG')
+
+    # 読み直しても元の値や列を失わないこと。実データや外部通信を使わない。
+    for case,expected in [("complete",[1,100,108]),("recover",[2,100,108]),("missing",[2,100,108]),("conflict",[2,100,None]),("wrongTotal",[2,None,None]),("offline",[2,100,None]),("cancel",[2,100,None])]:
+        got=pg.evaluate("""async test=>{
+          state.ocr=null;
+          state.courseEdit.ocrNote=null;
+          const old=window.fetch;let n=0;
+          const full=()=>({cols:['A'],holes:Array.from({length:9},(_,i)=>({hole:i+1,par:3,yards:[100+i]})),parOk:true,totals:{par:27,yards:[936]}});
+          window.fetch=async()=>{
+            const r=full();
+            if(++n===1){
+              if(['recover','wrongTotal'].includes(test)){r.cols=[];r.holes.forEach(h=>h.yards=[]);r.totals.yards=[];}
+              else if(test!=='complete'){r.holes[8].yards=[null];r.totals.yards=[];}
+            }else{
+              if(test==='offline')throw Error("offline");
+              if(test==='cancel')state.ocr=null;
+              if(test==='wrongTotal')r.totals.yards=[935];
+              if(test==='conflict'){r.holes[0].yards=[101];r.holes[1].yards=[100];}
+            }
+            return {json:async()=>({ok:true,result:r})};
+          };
+          const c=document.createElement("canvas");c.width=900;c.height=180;
+          try{await readCard(await new Promise(r=>c.toBlob(r)))}finally{window.fetch=old}
+          const hs=state.courseEdit.holes;
+          return [n,hs[0].yards,hs[8].yards];
+        }""",case)
+        check("写真の再確認: "+case,got==expected)
+    pg.evaluate("""async ()=>{
+      state.ocr=null;
+      const old=window.fetch;let n=0;
+      window.fetch=async()=>({json:async()=>{
+        const second=++n>1;
+        return {ok:true,result:{cols:second?['A']:['A','B'],holes:Array.from({length:9},(_,i)=>({par:3,yards:second?[100+i]:[100+i,120+i]})),totals:{par:27,yards:second?[936]:[936,999]}}};
+      }});
+      try{await readCard(await new Promise(r=>document.createElement('canvas').toBlob(r)))}finally{window.fetch=old}
+    }""")
+    check("写真: 回転後に距離の列が減ったら反映しない","距離の列数が一致しません" in pg.inner_text("body") and pg.input_value("#yd-0")=="100")
+    for n in range(1,5):
+        pg.evaluate("n=>applyOCR({cols:['BLACK','BLUE','WHITE','RED'].slice(0,n),holes:Array.from({length:18},(_,i)=>({par:3,yards:Array.from({length:n},(_,k)=>101+i+k)})),totals:{}})",n)
+        for w in [320,375,430]:
+            pg.set_viewport_size(dict(width=w,height=568 if w==320 else 667))
+            check(f"縦型の表: 幅{w}・{n}列で18ホールの見出しと数字が揃う",pg.evaluate('''n=>{
+              const rows=[...document.querySelectorAll('.par-cell')], head=[...document.querySelectorAll('[data-yt]')];
+              return document.body.scrollWidth<=innerWidth && rows.length===18 && head.length===n && rows.every((r,i)=>r.querySelector('.h').textContent==i+1 && r.scrollWidth<=r.clientWidth && r.querySelectorAll('input').length===n && [...r.querySelectorAll('input')].every((el,k)=>el.value==101+i+k && Math.abs(el.getBoundingClientRect().left-head[k].getBoundingClientRect().left)<1))
+            }''',n))
+    pg.fill('#c-g0','A')
+    pg.fill('#yd-0','150')
+    check("縦型の表: 列名と合計をすぐに更新",pg.inner_text('[data-yt="0"]')=='A' and pg.inner_text('[data-total=yards]')=='2020')
+    C(pg,'[data-act=save-course]'); pg.wait_for_timeout(400)
+    check("縦型の表: 修正後の4列を保存",pg.evaluate("state.courses.some(c=>c.name==='テストコース' && c.holes.length===18 && c.holes[0].yards===150 && c.holes[17].yards4===121 && courseGreens(c)[0]==='A')") and not errs)
+    pg.context.close()
     b.close()
 
 try: os.remove(os.path.join(ROOT, "_test.html"))
