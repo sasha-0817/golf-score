@@ -2262,7 +2262,6 @@ select.sl-in option{direction:ltr}
 .rs-lose.none{font-size:15px;font-weight:700;justify-content:center}
 .rs-cap{font-size:13px;color:#5B665F;border-top:1px solid rgba(0,0,0,.1);padding-top:8px;margin-top:2px}
 .rmates{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.rm-h{font-size:13px;color:var(--muted);margin-bottom:4px}
 .rm-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;font-size:15px}
 .rm-row b{font:700 18px var(--f-num)}.rm-row b small{font:500 13px var(--f-num);color:var(--muted);margin-left:3px}
 .memo-box{display:flex;flex-direction:column;gap:6px}
@@ -2663,12 +2662,13 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 :root .start-list .sl-ic{height:20px;width:20px;stroke:#177755}
 :root .start-list .sl-l{color:#496557;font-size:14px}
 :root .start-list .sl-v{font-size:15px}
-:root .start-list [data-act=open-pick]{min-height:76px;padding:12px 14px;gap:9px;background:linear-gradient(110deg,#eff8f1,#fff)}
+:root .start-list [data-act=open-pick]{min-height:76px;padding:12px 14px;gap:9px;background:#124b3b;color:white}
+:root .start-list [data-act=open-pick] :is(.sl-none,i){color:white;opacity:1}
 :root .start-list [data-act=open-pick] .sl-l{display:none}
-:root .start-list [data-act=open-pick] .sl-ic{height:30px;width:30px;stroke-width:1.6}
-:root .start-list [data-act=open-pick] .sl-name{text-align:left;color:#123e2f;font-size:18px}
+:root .start-list [data-act=open-pick] .sl-ic{height:30px;width:30px;stroke-width:1.6;stroke:#cfede1}
+:root .start-list [data-act=open-pick] .sl-name{text-align:left;color:white;font-size:18px}
 :root .start-list .sl-cn{font-size:17px}
-:root .start-list .sl-name small{margin-top:5px;color:#587363}
+:root .start-list .sl-name small{margin-top:5px;color:#d1e8de}
 .metaPair{border-top:1px solid var(--line);display:grid;grid-template-columns:44% 56%;align-items:center}
 .metaPair .sl-row{border:none;min-width:0}
 .metaPair .sl-row:last-child{position:relative}
@@ -2676,8 +2676,14 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .srOnly,:root .filters label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root .metaPair .sl-in,:root .metaPair .sl-v{text-align:left;font-size:14px!important;height:auto;padding:0}
 :root .metaPair .sl-in{height:40px;font-size:16px!important}
-:root .sl-prac[aria-checked=false] small{display:none}
-:root .sl-prac[aria-checked=true]{padding-block:8px}
+/* 説明の高さを切り替え前から確保し、標準時は見出しを中央に置く。 */
+:root .start-list .sl-prac{padding-block:3px}
+.sl-prac .sl-l{display:grid;flex:1;min-width:0;line-height:1.35}
+.sl-prac .sl-v{flex:none}
+.sl-prac .sl-l small{grid-row:2;grid-column:1;color:#596f65}
+.sl-prac[aria-checked=false] small{visibility:hidden}
+.sl-prac[aria-checked=false] .sl-l>span{grid-area:1/1/3/2;align-self:center}
+.sl-prac[aria-checked=false] .sl-l:before{content:"";grid-area:1/1;min-height:1.35em}
 :root .sl-pill-y{border:0;background:#fff2cd;color:#77520c;height:26px;padding:0 10px}
 :root .sl-go.sl-go-g{margin-top:19px;background:linear-gradient(105deg,#078659,#0d9479);border-radius:15px;box-shadow:0 5px 12px #0d775319}
 :root body[data-tab=stats] section.view{gap:11px;padding-top:6px}
@@ -3118,7 +3124,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-105-1000";
+const BUILD = "2026-12-106-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3531,7 +3537,7 @@ function backupBar(){
 /* 新しいラウンドは共通の gid で結ぶ。昔のもの（gid なし）は、同じ日・同じコース・1分以内 */
 function roundGroup(r){ return state.rounds.filter(x=>x.id!==r.id && x.player && ((r.gid||x.gid) ? r.gid===x.gid : (x.date===r.date && x.courseId===r.courseId && Math.abs((x.createdAt||0)-(r.createdAt||0))<60000))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
 function roundMates(r){ const g=roundGroup(r); if(!g.length) return "";
-  return `<div class="rmates"><div class="rm-h">いっしょに回った人</div>${g.map(x=>{ const t=roundTotals(x); return `<div class="rm-row"><span>${esc(x.player)}</span><b><span class="rm-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>`; }).join("")}</div>`; }
+  return `<div class="rmates" role="group" aria-label="一緒に回った人">${g.map(x=>{ const t=roundTotals(x); return `<div class="rm-row"><span>${esc(x.player)}</span><b><span class="rm-n">${t.score}</span><small>(${toPar(t.diff)})</small></b></div>`; }).join("")}</div>`; }
 const MEMO_MAX = 200;
 function memoSheet(){ const r=state.rounds.find(x=>x.id===state.memoId); if(!r) return "";
   return `<div class="sheet-back memo-back" data-act="memo-close"><div class="sheet memo-sheet" data-stop="1"><p>メモ</p><textarea id="memo-in" maxlength="${MEMO_MAX}" rows="4" placeholder="天気・調子・気づいたことなど">${esc(r.memo||"")}</textarea><button class="memo-ok" data-act="memo-save">保存する</button><button data-act="memo-close">やめる</button></div></div>`; }
@@ -4173,7 +4179,7 @@ function viewRecord(){
       <div class="sl-group">
         <button class="sl-row sl-btn" data-act="open-mates">${slIc("m")}<span class="sl-l">一緒に回る</span><span class="sl-v ${mlist.length?"":"sl-none"}">${mlist.length?esc(mlist.join("・")):"なし"}</span><i aria-hidden="true">›</i></button>
         <button class="sl-row sl-btn" data-act="open-game">${slIc("t")}<span class="sl-l">ゲーム</span><span class="sl-v ${state.game?"":"sl-none"}">${state.game?`<span class="sl-pill-y">${esc(GAMES[state.game].name)}</span>`:"なし"}</span><i aria-hidden="true">›</i></button>
-        <button class="sl-row sl-btn sl-prac" data-act="prac-next" role="switch" aria-checked="${!!state.pracNext}">${slIc("r")}<span class="sl-l">練習として回る<small>分析・自己ベストに入れません</small></span><span class="sl-v"><i class="sl-sw ${state.pracNext?"on":""}" aria-hidden="true"></i></span></button>
+        <button class="sl-row sl-btn sl-prac" data-act="prac-next" role="switch" aria-checked="${!!state.pracNext}">${slIc("r")}<span class="sl-l"><span>練習として回る</span><small>分析・自己ベストに入れません</small></span><span class="sl-v"><i class="sl-sw ${state.pracNext?"on":""}" aria-hidden="true"></i></span></button>
       </div>
       <div class="err" id="r-err"></div>
       <button class="sl-go sl-go-g" data-act="start">${state.pracNext?"練習":"ラウンド"}を始める <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>

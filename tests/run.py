@@ -1447,7 +1447,7 @@ with sync_playwright() as pw:
     C(pg, "[data-act=close-result]"); pg.wait_for_timeout(300)
     hist = pg.inner_text(".rcard .detail") if pg.query_selector(".rcard .detail") else ""
     check("結果のスネークは、負けた人を大きく1つ（名前の行にヘビは置かない）。メモは自分のラウンドに付き、履歴に出る。履歴に、いっしょに回った人と打数",
-          tick == [True, 0] and memo1 == "たろう" and "風が強かった" in hist and "いっしょに回った人" in hist and "はなこ" in hist and "メモを直す" in hist and not errs)
+          tick == [True, 0] and memo1 == "たろう" and "風が強かった" in hist and "いっしょに回った人" not in hist and pg.locator('.rmates[aria-label="一緒に回った人"] .rm-row',has_text="はなこ").locator(".rm-n").inner_text().isdigit() and "メモを直す" in hist and not errs)
     check("スネーク: どのホールでも押せて、3パットした人にヘビが移る（同じホールはあとに押した人）。結果に「たろう の負け」と回数",
           n4 == 3 and h1 == 1 and h2 == 0 and "スネーク" in res and "たろう の負け" in res and pg.evaluate("marksCalc({0:[1],1:[2,0]},3,[3,4,3],false).holder") == 0 and pg.evaluate("marksCalc({},3,[3,4,3],false).holder") == -1 and not errs)
     pg.context.close()
@@ -1519,6 +1519,16 @@ with sync_playwright() as pw:
     pg.context.close()
     # 開始画面の「練習として回る」: ONで始めると練習ラウンドとして保存され、分析に入らない。次のラウンドではOFFに戻る
     pg, errs = open_page(b, {"sc.player": "\"たろう\"", "sc.rounds": [], "sc.courses": c93, "sc.favs": ["c1"], "sc.lastCourse": "\"c1\"", "sc.inputMode": "\"card\"", "sc.fields": {"putts": False}, "sc.v2": 1}, offline=True, repl={"function ghostBest(": "window.filteredRounds=filteredRounds; function ghostBest("})
+    for width,height in [(320,568),(375,667),(430,860)]:
+        pg.set_viewport_size(dict(width=width,height=height)); pg.wait_for_timeout(150)
+        def practice_layout():
+            return pg.evaluate("""()=>['.sl-prac','.sl-sw','[data-act=start]'].map(s=>{
+              const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height]})""")
+        before=practice_layout()
+        C(pg,"[data-act=prac-next]")
+        stable=before==practice_layout() and pg.locator(".sl-prac small").is_visible() and "練習を始める" in pg.inner_text("[data-act=start]")
+        C(pg,"[data-act=prac-next]")
+        check(f"練習を切り替えても枠、スイッチ、開始ボタンが動かない {width}px",stable and before==practice_layout() and not pg.locator(".sl-prac small").is_visible() and not errs)
     C(pg, "[data-act=prac-next]"); sw = pg.evaluate("document.querySelector('.sl-sw').classList.contains('on')")
     pg.set_viewport_size({"width": 375, "height": 627}); pg.wait_for_timeout(200)
     fit = pg.evaluate("document.querySelector('[data-act=start]').getBoundingClientRect().bottom <= document.querySelector('nav.tabs').getBoundingClientRect().top")
