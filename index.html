@@ -238,11 +238,9 @@ if(/^preview\./.test(location.hostname)){ document.title="preview"; var _m=docum
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-synthesis:none;font-size:15px;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(96px + env(safe-area-inset-bottom,0px))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:14px 4px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand img{width:44px;height:44px;flex:0 0 44px;object-fit:contain}
-.brand .wm{display:flex;flex-direction:column;line-height:1}
-.brand .wm b{font-family:var(--f-num);font-size:26px;font-weight:700;letter-spacing:.04em}
-.brand .wm small{font-size:8.5px;font-weight:700;letter-spacing:.24em;color:var(--muted);margin-top:3px;white-space:nowrap}
+/* 元画像の余白だけを表示枠の外に置き、縦横比を保つ */
+.brand{position:relative;width:clamp(164px,46vw,184px);aspect-ratio:1350/376;overflow:hidden;mix-blend-mode:multiply}
+.brand img{position:absolute;top:-18.6%;left:-25.85%;width:151.7%;max-width:none;height:auto;filter:brightness(1.09)}
 .sync{font-size:11px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sync b{color:var(--turf);font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
@@ -2655,10 +2653,7 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 
 /* 記録開始と分析のレイアウト */
 :root body:not(.recording) header.top{padding:10px 1px 2px}
-:root .brand img{width:36px;height:36px;flex-basis:36px}
-:root .brand .wm b{font-size:21px;letter-spacing:.02em}
-:root .brand .wm small{font-size:7px;letter-spacing:.21em}
-:root .brand{gap:7px}
+
 :root .sl-h,:root .sl-sec,:root .stat-tabs em{display:none}
 :root .start-list .sl-seg{margin:2px 0 14px;background:#dfe9e4;border-radius:14px;padding:4px}
 :root .start-list .sl-seg button{height:41px;font-size:14px}
@@ -2698,11 +2693,18 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 :root .filters .field:last-child select{text-align:right;text-align-last:right}
 :root .latestPanel .placeName{margin-bottom:6px}
 :root .latestPanel .recent > .rr:first-child{padding-bottom:10px;gap:10px}
-/* 日付と打数は記号の上。前の記録を開いても同じホールは同じ列に置く。 */
-.latestPanel .olderRows .rr{display:flex;flex-direction:column;align-items:stretch;gap:7px}
-.latestPanel .olderRows .rd{display:flex;align-items:center;gap:10px}
+/* 前の記録の左に日付と合計を置き、最新と同じ列で比較する。 */
+.latestPanel .olderRows .rr{grid-template-columns:38px minmax(0,1fr)!important;gap:0;padding:5px 0 12px}
+.latestPanel .olderRows .rr:last-child{padding-bottom:3px}
+.latestPanel .olderRows .rd small{font-size:11px}
+.latestPanel .olderRows .rd b{font-size:18px!important;margin-top:3px}
 .latestPanel .rh{padding:0 2px;row-gap:9px}
-.latestPanel .recent:has(.twoSets) .rh{margin-left:38px}
+.latestPanel .recent.multi-round>.rr .rh{margin-left:38px}
+:root .latestPanel .olderRows .rr .rh{margin-left:0!important}
+.latestPanel .olderRows .rh:before,.latestPanel .olderRows .rh:after{display:none}
+.latestPanel .guide summary{color:var(--muted);font-weight:500}
+.latestPanel .guide[open]{padding-bottom:10px}
+.latestPanel .guide .mk-legend{margin-top:2px}
 :root .latestPanel .rh.twoSets{margin-left:38px!important;position:relative}
 .twoSets:before,.twoSets:after{position:absolute;left:-38px;font-size:10px;font-weight:700;color:#64776d}
 .rh.twoSets{grid-template-rows:repeat(2,minmax(14px,auto))}
@@ -2795,12 +2797,15 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 /* 行の文字のベースラインに左右されず、打数の背景をセル中央に置く。 */
 .rc-sc table.half td:has(>.mk3),.lc-t td:has(>.mk3),.rc-sc table.v1 td:has(>.mk3){vertical-align:middle;line-height:1}
 .rc-sc table.half td>.mk3,.lc-t td>.mk3,.rc-sc table.v1 td>.mk3{display:flex;margin:auto;padding:0!important;box-sizing:border-box}
-/* 履歴の数字をクリップせず、背景だけを記号の形にする。 */
-.hist-paper .rc-sc .mk3:is(.m-birdie,.m-eagle,.m-hio){border-radius:50%!important}
-.hist-paper .rc-sc .mk3:is(.m-double,.m-triple){border-radius:2px!important}
-.hist-paper .rc-sc .mk3.m-bogey{
+/* 打数の数字をクリップせず、背景だけを記号の形にする。 */
+:root :is(.rc-sc,.lc-t,.cdt) span.mk3:is(.m-birdie,.m-eagle,.m-hio){border-radius:50%!important}
+:root :is(.rc-sc,.lc-t,.cdt) span.mk3:is(.m-double,.m-triple){border-radius:2px!important}
+:root :is(.rc-sc,.lc-t,.cdt) span.mk3.m-bogey{
  border-radius:0!important;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffdfb8' d='M12 0 24 23H0Z'/%3E%3C/svg%3E") center/contain no-repeat!important
+}
+:root :is(.rc-sc,.lc-t,.cdt) span.mk3.m-triple{
+ background:#f5cdd0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='1' fill='none' stroke='%23c47880'/%3E%3C/svg%3E") center/100% 100% no-repeat!important
 }
 .rcard .hist-paper .rc-sc table.half td{border-color:#dae4df}
 .rcard .hist-paper .rc-sc table.half tr:not(:last-child) td{background:#f1f6f3}
@@ -2821,10 +2826,16 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .club-map .target-grid span{border-color:#192e2414}
 .club-map .target-grid .center{border-color:#899b93;color:#192e24}
 .rec2 .frow .fc.un{border:1px dashed #96ada2}
-.rec2 .dots button.gap-hole,.cdt tbody td.hn.gap-hole,.rec2 .frow .fc.un.gap-cell,.cdt tbody td.gap-cell button{background:#fff0d5;color:#884005;border-color:#dd8a31}
-.rec2 .dots button.gap-hole{box-shadow:inset 0 -3px #dc8021}
-.gap-tip,.rec-who b.key-error{color:#944005;font-weight:700;font-size:14px}
-.gap-tip{padding:6px;text-align:center;background:#fff0d5;border-radius:9px}
+:root{--gap-bg:#ffeded;--gap-text:#9d343b;--gap-line:#edb6b8;--gap-focus:#bc5056}
+.rec2 .dots button.gap-hole,.cdt tbody td.hn.gap-hole,.rec2 .frow .fc.un.gap-cell,.cdt tbody td.gap-cell button,.gap-tip,.rec-who b.key-error{
+ background:var(--gap-bg);color:var(--gap-text);border-color:var(--gap-line)
+}
+.rec2 .dots button.gap-hole.cur{outline:2px solid var(--gap-focus);outline-offset:-2px}
+.rec2 .dots button.gap-hole:focus-visible{outline:2px solid var(--rec-fg);outline-offset:1px}
+.cdt tbody td.gap-cell.sel button{box-shadow:inset 0 0 0 2px var(--gap-focus)}
+.gap-tip,.rec-who b.key-error{font-weight:700;font-size:14px;border-radius:8px}
+.gap-tip{padding:6px;text-align:center}
+.rec-top .gap-tip{font-size:13px;line-height:1.25;padding:3px 1px;overflow-wrap:anywhere}
 .holder-now{display:flex;align-items:center;justify-content:center;gap:1px}
 .holder-now small,.snake-at{font:700 13px var(--f-num)}
 .snake-at{margin-left:3px}
@@ -2869,8 +2880,8 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-view .rc-close{color:#14583e}
 .cd .cd-tabs .cd-save{background:#087858;color:white;border:0;max-width:72px;height:32px;font-size:14px}
 .cd .rec-who:has(.key-error) b{font-size:13px!important;letter-spacing:-.03em;white-space:normal;line-height:1.2}
-.cd .rec-who:has(.key-error)+.cd-save+.cd-rule{display:none}
-.cd .cdt tbody td.hn.gap-hole,.cd .cdt tbody td.hn.gap-hole button{color:#884005}
+.cd .rec-who:has(.key-error):has(~.cd-save)+.cd-rule{display:none}
+.cd .cdt tbody td.hn.gap-hole,.cd .cdt tbody td.hn.gap-hole button{color:var(--gap-text)}
 @media(max-height:600px){
  .cd.wg .cd-scroll .cdt tfoot td{height:27px;font-size:15px}
  .cd.wg .cd-scroll .cdt tfoot td.c-s small{display:inline;margin-left:2px;font-size:12px}
@@ -2884,12 +2895,19 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-view .rc-who.open,.group-view .rc-sub.open{position:fixed;display:grid;left:50%;transform:translateX(-50%);width:min(94%,365px);border-radius:16px;background:white;padding:10px;box-shadow:0 6px 26px #10251f42;z-index:5}
 .group-view .rc-who.open{top:calc(48px + env(safe-area-inset-top))}
 .group-view .rc-who button{height:42px;border-radius:10px}
-.group-view .rc-sub.open{bottom:calc(88px + env(safe-area-inset-bottom))}
+.group-view .rc-sub.open button{min-height:46px}
 .group-view .rc-who.open,.group-view .rc-sub.open{max-height:calc(100dvh - 115px - env(safe-area-inset-bottom));overflow:auto}
 .group-view:has(.open){cursor:pointer;overflow:hidden}
+.group-view .group-heading{position:sticky;top:env(safe-area-inset-top);z-index:56;flex-shrink:0;background:#edf3f0}
+.group-heading [data-panel=who]{max-width:calc(50% - 62px);display:flex;align-items:center;gap:3px;padding-inline:5px}
+.group-heading [data-panel=who] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group-view .rc-who.open{margin-top:0;width:min(90%,320px);gap:5px;justify-content:stretch}
+.group-view .rc-who button{overflow-wrap:anywhere;height:auto;min-height:44px}
+.group-view .rc-sub.open{bottom:calc(92px + env(safe-area-inset-bottom))}
 .group-view .rc-actions:not(.rc-sub){position:sticky;bottom:0;order:5;background:#edf3f0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:8px 0 0;z-index:3}
 .group-view .rc-actions button{height:44px;border-radius:12px}
 .group-view .rc-actions .more-result{flex:0 0 48px;background:white;color:#164936}
+.result-card:not(.export) :is(.rc-brand,.rc-url){display:none}
 .group-view .rc-close{display:none}
 .grp-card .snake-summary{border:0;border-bottom:1px solid #dae5dd;background:white;color:#1a3027;display:flex;align-items:center;gap:6px;width:100%;padding:6px 3px;font:700 14px var(--f-body)}
 .snake-summary b{margin-left:auto}
@@ -2935,7 +2953,7 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
  .rec2 .rec-bar .review-next svg{display:none}
  .rec2 .rec-bar .review-next+.save{font-size:14px}
 }
-.cd .cd-tabs .has-gap{box-shadow:inset 0 -3px #df8422}
+.cd .cd-tabs .has-gap{box-shadow:inset 0 -3px var(--gap-focus)}
 .cd .cd-keys button,.cd .cdt .cp{font-variant-numeric:tabular-nums}
 .cd .cdt col.h{width:32px}
 .cd .cdt .hbtn.has{padding-left:3px}
@@ -2944,13 +2962,17 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .group-view .grp-card .summary:has(.v1c:nth-child(5)) .v1c{vertical-align:top}
 .group-view .grp-card .breakdown thead td,.group-view .grp-card .summary .v1n{word-break:break-all;text-wrap:balance}
 
+.fields-sheet>button{flex-shrink:0}
+@media(max-width:365px){.game-sheet .gm-h b{white-space:normal;line-height:1.25;text-wrap:balance}}
+[data-tab=courses] .navrow [data-act=save-course]{background:#087858}
+.cd .cd-pad.cd-complete{background:none;border:0;padding:9px 0;font-size:13px;font-weight:600;text-align:center;color:#42645a}
 </style>
 
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><img src="mark.png" alt=""><div class="wm"><b>GOLF SC.</b><small>SHORT COURSE SCORECARD</small></div></div>
+    <div class="brand"><img src="brand-header.png" width="2048" height="512" alt="GOLF SC. — SHORT COURSE SCORECARD"></div>
     <div class="hd-r"><div class="sync" id="sync" hidden></div><button class="menu-btn" data-act="menu-open" aria-label="メニュー（問い合わせ・規約など）"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
   </header>
   <nav class="tabs" role="tablist">
@@ -3096,7 +3118,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-99-1000";
+const BUILD = "2026-12-105-1000";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -3630,10 +3652,13 @@ function render(){
   document.body.dataset.tab=state.tab;
   const m=$("#main");
   const view = {record:viewRecord, stats:viewStats, history:viewHistory, courses:viewCourses}[state.tab] || viewRecord;
-  const keepScroll=[".game-sheet",".rp",".ocr-sheet",".ocr-scroll"].map(q=>{ const e=document.querySelector(q); return e?e.scrollTop:0; });
+  // メモを開閉しても、結果画面で読んでいた位置を維持する。
+  const memoScroll=state.result && (state.memoId || $(".memo-back")) ? $(".result-back")?.scrollTop : 0;
+  const scrollAreas=[".game-sheet",".rp",".ocr-sheet",".ocr-scroll",".fields-sheet",".clubs-sheet"];
+  const keepScroll=scrollAreas.map(q=>{ const e=document.querySelector(q); return e?e.scrollTop:0; });
   const moveBar = ((!ON_CF || OLD_CF) && CF_URL && !document.body.classList.contains("recording")) ? `<div class="move-bar"><b>GOLF SC. は新しいアドレスに引っ越しました</b><small>この端末の記録（クラブ・方向なども）を送ってから、新しいアプリを開きます。何回押しても大丈夫です。</small><button data-act="migrate" ${state.migrating?"disabled":""}>${state.migrating?"送っています…":"記録を送って新しいアプリへ"}</button>${LS.get("sc.migrated","")?`<a href="${CF_URL}">送らずに新しいアプリを開く ›</a>`:""}</div>` : "";
   m.innerHTML = `${moveBar}<section class="view">${view()}</section>`;
-  [".game-sheet",".rp",".ocr-sheet",".ocr-scroll"].forEach((q,i)=>{ const e=document.querySelector(q); if(e&&keepScroll[i]) e.scrollTop=keepScroll[i]; });
+  scrollAreas.forEach((q,i)=>{ const e=document.querySelector(q); if(e&&keepScroll[i]) e.scrollTop=keepScroll[i]; });
   if(state.bkMenu && state.tab==="history" && !state.dataAsk) m.insertAdjacentHTML("beforeend", bkSheet());
   if(state.menu && !document.body.classList.contains("recording")) m.insertAdjacentHTML("beforeend", menuSheet());
   if(state.dataAsk) m.insertAdjacentHTML("beforeend", dataSheet());
@@ -3644,6 +3669,7 @@ function render(){
     if(state.tab==="record" && !cut && de.scrollHeight-window.innerHeight<=110) de.classList.add("noscroll"); }
   if(state.result){ m.insertAdjacentHTML("beforeend", resultOverlay(state.result)); if(state.resultOpen) m.querySelector(".result-back").classList.add("still"); state.resultOpen=true; fillStars(); }
   else { state.resultOpen=false; state.resultHalf=0; } // 描き直すたびに出てくるアニメーションをくり返すと点滅して見えるので、2回目からは止める
+  if(memoScroll) $(".result-back").scrollTop=memoScroll;
   if(state.memoId) m.insertAdjacentHTML("beforeend", memoSheet());
 }
 // COURSE BEST のキラキラ（金と白の4つ角の星）。文字のない空き（大きなスコアの右〜スコアカードの上）に置き、画面ではゆっくり点滅させる。
@@ -3859,8 +3885,10 @@ function resultOverlay(r){
   const [y,m,d] = r.date.split("-");
   const best = flag==="COURSE BEST!";
   const conf = best ? `<div class="rc-stars" aria-hidden="true"></div>` : "";
-  return `<div class="result-back ${state.resultAll?"group-view":""}" role="dialog" aria-label="ラウンド結果"><div class="result-wrap">
-    ${state.resultAll?`<div class="group-heading"><button data-act="result-menu" data-panel="who" aria-expanded="false">みんな ▾</button><b>ラウンド結果</b><button class="rc-close" data-act="close-result">完了</button></div>`:""}
+  const hasGroup=(state.resultGroup||[]).length>1;
+  const whoLabel=state.resultAll?"みんな":"個人";
+  return `<div class="result-back group-view" role="dialog" aria-label="ラウンド結果"><div class="result-wrap">
+    <div class="group-heading">${hasGroup?`<button data-act="result-menu" data-panel="who" aria-expanded="false"><span>${esc(whoLabel)}</span> ▾</button>`:""}<b>ラウンド結果</b><button class="rc-close" data-act="close-result">完了</button></div>
     ${state.resultAll&&(state.resultGroup||[]).length>1?groupCard(state.resultGroup):`<div class="result-card paper ${best?"best":""}">${conf}<div class="rc-band"><b>${esc(r.courseName)}</b><span class="rc-date">${y}.${m}.${d}</span></div><div class="rc-in">
       <div class="rc-who2"><div class="rc-pl"><small>PLAYER</small><span>${esc(r.player)}</span>${flag?`<em class="rc-flag">${flag}</em>`:""}</div><div class="rc-score ${t.diff>0?"up":t.diff<0?"down":"even"}"><b>${t.score}</b><span>${toPar(t.diff)}</span></div></div>
       <div class="rc-sc">${paperHalves(r)}</div>
@@ -3881,9 +3909,8 @@ function resultOverlay(r){
     ${(state.resultGroup||[]).length>1?(()=>{ const g=state.resultGroup, nm=g.map(x=>x.player);
       return `<div class="rc-who" role="group" aria-label="だれのリザルト"><button data-act="result-all" aria-pressed="${!!state.resultAll}">みんな</button>${g.map((x,k)=>`<button data-act="result-pick" data-id="${esc(x.id)}" aria-pressed="${!state.resultAll&&x.id===r.id}">${esc(dupLabel(nm,k))}</button>`).join("")}</div>`; })():""}
     ${state.resultAll?"":discovery(r)}
-    <div class="rc-actions"><button class="rc-save" data-act="save-card">画像を保存・送る</button>${state.resultAll?`<button class="more-result" data-act="result-menu" data-panel="more" aria-expanded="false" aria-label="その他">•••</button>`:""}</div>
+    <div class="rc-actions"><button class="rc-save" data-act="save-card">画像を保存・送る</button>${hasGroup||!state.resultTry?`<button class="more-result" data-act="result-menu" data-panel="more" aria-expanded="false" aria-label="その他">•••</button>`:""}</div>
     <div class="rc-actions rc-sub">${(state.resultGroup||[]).length>1?`<button class="rc-2nd" data-act="save-all">全員分をまとめて保存</button>`:""}${(state.resultAll&&(state.resultGroup||[]).length>1)||state.resultTry?"":`<button class="rc-2nd" data-act="back-to-input">スコア入力に戻る</button>`}${(()=>{ if(state.resultTry) return ""; const mr=(state.resultGroup||[r]).find(x=>x.player===me())||r, sv=state.rounds.find(x=>x.id===mr.id); return sv?`<button class="rc-2nd" data-act="memo-open" data-id="${esc(sv.id)}">${sv.memo?"メモを直す":"メモを書く"}</button>`:""; })()}</div>
-    ${state.resultAll?"":`<button class="rc-close" data-act="close-result">閉じる</button>`}
   </div></div>`;
 }
 /* 同じ名前が2人以上いるとき（ボール2個で2回分回る人など）は ①② を付けて見分ける。保存する名前はそのまま */
@@ -4200,6 +4227,15 @@ function flickTip(){ return `<div class="ftip" data-act="ftip-ok" role="dialog" 
   </svg></div></div></div>`; }
 // 警告は下書きに保存せず、入力と同時に更新する。
 const checkedDrafts=new WeakSet();
+// 途中終了では全員の打数が揃ったホールだけが保存対象。未プレーのホールには警告しない。
+const earlyChecks=new WeakMap();
+function earlyScopeFor(d, isMissing){
+  const scope=earlyChecks.get(d);
+  if(!scope) return null;
+  if(!checkedDrafts.has(d) && [...scope].some(isMissing)) return scope;
+  earlyChecks.delete(d);
+  return null;
+}
 function viewRecordDraft(d){
   const h = d.holes[state.hole];
   const N = d.holes.length;
@@ -4224,7 +4260,8 @@ function viewRecordDraft(d){
   const allScores=!gaps.some(g=>g?.kind==="s");
   const start=d.ord?.[0]??0;
   const playedBefore=i=>(i-start+N)%N<(state.hole-start+N)%N;
-  const showGap=i=>gaps[i] && (checkedDrafts.has(d) || allScores || (done.length>0 && playedBefore(i)) || sOf(d.holes[i]) && i!==state.hole);
+  const earlyScope=earlyScopeFor(d,i=>!allScores && gaps[i]?.kind==="p");
+  const showGap=i=>gaps[i] && (earlyScope ? earlyScope.has(i) : checkedDrafts.has(d) || allScores || (done.length>0 && playedBefore(i)) || sOf(d.holes[i]) && i!==state.hole);
   const dotCls = (x,i) => showGap(i) ? "gap-hole" : sOf(x) ? "r-done" : "";
   const slide = state.slide ? (state.slide==="l"?"slide-l":"slide-r") : ""; state.slide = null;
   queueMicrotask(()=>{ state.tap = null; });
@@ -4300,11 +4337,11 @@ function viewRecordDraft(d){
       <div class="scoreblock">${scoreBlock}</div>
       ${rowB}
     </div>
-    ${checkedDrafts.has(d) && gaps[state.hole]?`<div role="alert" class="gap-tip">${holeNo(d,state.hole)}H　${gaps[state.hole].kind==="p"?"パット":esc(pNames[gaps[state.hole].who])+"の打数"}がまだです</div>`:""}
+    ${(checkedDrafts.has(d) || earlyScope?.has(state.hole)) && gaps[state.hole]?`<div role="alert" class="gap-tip">${holeNo(d,state.hole)}H　${gaps[state.hole].kind==="p"?"パット":esc(pNames[gaps[state.hole].who])+"の打数"}がまだです</div>`:""}
     <div class="rec-bar">
       <button class="back" data-act="prev" ${state.hole===0?"disabled":""} aria-label="前のホール">${ICON.back}</button>
-      ${state.hole<N-1?`<button class="go ${allScores&&!d.editing?"review-next":""}" data-act="next">${holeNo(d,state.hole+1)}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:""}
-      ${state.hole===N-1||allScores&&!d.editing?`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`:""}
+      ${state.hole<N-1?`<button class="go ${allScores?"review-next":""}" data-act="next">${holeNo(d,state.hole+1)}番ホールへ<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:""}
+      ${state.hole===N-1||allScores?`<button class="go save ${state.saving?"busy":""}" data-act="finish" ${state.saving?"disabled":""}>${state.saving?`<i class="spin"></i>保存中…`:"ラウンドを保存"}</button>`:""}
     </div>
     ${roundMenu("", d.holes.map((_,i)=>i).filter(i=>Array.from({length:1+(d.mates||[]).length},(_,j)=>j).every(j=>touchedS(d,j,i))).length, d.holes.length, d.editing)}
     ${state.sheet==="fields"?fieldsSheet():""}
@@ -4397,13 +4434,27 @@ function openEdit(r,last){   // 編集: スコアカードで記録したラウ�
     toast("記録中のラウンドがあります。「記録」で続きを開いてください");
     return;
   }
-  const g=editGroup(r);
+  // 個人の結果を見た後も、自分のパット欄とゲームの参加順を保つ。
+  let g=editGroup(r), gameState={};
+  if(last && state.resultGroup?.length){
+    const saved=[r,...g], ordered=state.resultGroup.map(x=>saved.find(y=>y.id===x.id));
+    if(!ordered.every(Boolean) || ordered.length!==saved.length){
+      toast("記録が変わりました。履歴から開き直してください"); return;
+    }
+    g=ordered.slice(1);
+    if(state.resultGame){
+      const ex=JSON.parse(JSON.stringify(state.resultEx||{}));
+      gameState={game:state.resultGame,carry:!!state.resultCarry,ord:[ex.start??0],
+        marks:ex.marks||{},medals:ex.medals||{},pins:ex.pins||{},
+        ...(ex.hidden?{resultHidden:ex.hidden.slice()}: {})};
+    }
+  }
   if(r.card && !Array.isArray(r.nos)){
     state.result=null; const all=[r,...g];
-    state.cdraft={ id:r.id, card:true, editing:true, origs:JSON.parse(JSON.stringify(all)), courseId:r.courseId, courseName:r.courseName, date:r.date, holes:r.holes.map(h=>({par:h.par})), players:all.map((x,k)=>({name:x.player, s:x.holes.map(h=>h.strokes), p:x.holes.map(h=>(k===0&&puttsOn(x))?h.putts:null)})), sel:null, half:(last&&r.holes.length>9)?1:0, ...(r.practice?{practice:true}:{}) };
+    state.cdraft={ ...gameState, id:r.id, card:true, editing:true, origs:JSON.parse(JSON.stringify(all)), courseId:r.courseId, courseName:r.courseName, date:r.date, holes:r.holes.map(h=>({par:h.par})), players:all.map((x,k)=>({name:x.player, s:x.holes.map(h=>h.strokes), p:x.holes.map(h=>(k===0&&puttsOn(x))?h.putts:null)})), sel:null, half:(last&&r.holes.length>9)?1:0, ...(r.practice?{practice:true}:{}) };
     saveCDraft(); state.tab="record"; LS.set("sc.tab","record"); render(); return; }
   state.result=null;
-  state.draft={...JSON.parse(JSON.stringify(r)), editing:true}; state.draft.holes.forEach(x=>{ x.entered=true; x.sT=true; x.pT=true; });
+  state.draft={...JSON.parse(JSON.stringify(r)), ...gameState, editing:true}; state.draft.holes.forEach(x=>{ x.entered=true; x.sT=true; x.pT=true; });
   if(g.length){ state.draft.mates=g.map(x=>({name:x.player, s:x.holes.map(h=>h.strokes), p:x.holes.map(()=>2), t:[], pt:[]})); state.draft.mateIds=g.map(x=>x.id); }
   state.hole=last?r.holes.length-1:0; state.tab="record"; LS.set("sc.tab","record"); saveDraft(); render();
 }
@@ -4444,7 +4495,7 @@ async function cardFinish(b, early){
   const idxC = early ? cd.holes.map((_,i)=>i).filter(i=>cd.players.every(p=>p.s[i]!=null)) : cd.holes.map((_,i)=>i);   // ここまでを保存: 全員の打数が入っているホールだけ
   if(early && !idxC.length){ state.confirm=null; render(); toast("まだ打数が入っていません"); return; }
   const partial = idxC.length<cd.holes.length;
-  if(early){ for(let i=0;i<cd.players.length;i++){ if(!cdP(i)) continue; const pp=idxC.map(h=>cd.players[i].p[h]); if(pp.some(x=>x!=null) && pp.some(x=>x==null)){ const h=idxC[pp.findIndex(x=>x==null)]; checkedDrafts.add(cd); cd.sel={h,i,k:"p"}; if(cd.holes.length>9) cd.half=h<9?0:1; state.confirm=null; saveCDraft(); render();  return; } } }
+  if(early){ for(let i=0;i<cd.players.length;i++){ if(!cdP(i)) continue; const pp=idxC.map(h=>cd.players[i].p[h]); if(pp.some(x=>x!=null) && pp.some(x=>x==null)){ const h=idxC[pp.findIndex(x=>x==null)]; checkedDrafts.delete(cd); earlyChecks.set(cd,new Set(idxC)); cd.sel={h,i,k:"p"}; if(cd.holes.length>9) cd.half=h<9?0:1; state.confirm=null; saveCDraft(); render();  return; } } }
   const miss=early?null:cardMissing(cd); if(miss){ checkedDrafts.add(cd); cd.sel=miss.sel; if(cd.holes.length>9) cd.half=miss.sel.h<9?0:1; saveCDraft(); render();  return; }
   const pOn=fields().putts, now=Date.now();
   const rs=cd.players.map((pl,k)=>{ const withP = cdP(k) && idxC.every(h=>pl.p[h]!=null); // パットを書かなかった人は putts 0（＝記録なし）で送る
@@ -4469,7 +4520,7 @@ async function cardFinish(b, early){
   state.cdraft=null; saveCDraft(); state.confirm=null; state.tab="history"; LS.set("sc.tab","history");
   if(state.fCourse!==rs[0].courseId) state.fCourse="all";
   state.fHoles=0;
-  state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({start:startOf(cd.ord,cd.players.map(p=>p.s)), medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?peoriaHidden(idxC.length):null}, idxC); render();
+  state.fPlayer=rs[0].player; LS.set("sc.fPlayer",rs[0].player); state.openRound=rs[0].id; state.result=rs[0]; state.resultGroup=rs.length>1?rs:null; state.resultAll=rs.length>1; state.resultGame=rs.length>1?cd.game:null; state.resultCarry=!!cd.carry; state.resultEx=remapEx({start:startOf(cd.ord,cd.players.map(p=>p.s)), medals:cd.medals||{}, pins:cd.pins||{}, marks:cd.marks||{}, hidden:isPeoria(cd.game)?(cd.resultHidden||peoriaHidden(idxC.length)):null}, idxC); render();
 }
 function cdHole(cd){ if(Number.isInteger(cd.gh) && cd.gh>=0 && cd.gh<cd.holes.length) return cd.gh;   // 最後に数字を入れた（か、押した）ホール。4人目を入れて選択が次のホールへ進んでも、ゲームの行は今のホールのまま
   if(cd.sel) return cd.sel.h; let i=0; while(i<cd.holes.length && cd.players.every(p=>p.s[i]!=null)) i++; return Math.min(i,cd.holes.length-1); }   // 見ているホール（選択中のマス、なければ次に入れるホール）
@@ -4478,8 +4529,9 @@ function viewCard(cd){
   const rows=cd.holes.map((x,i)=>i).filter(i=>!two || (half?i>=9:i<9));
   const nameClass=name=>{ const len=[...String(name)].length; return len>=5?"long":len===4?"four":""; };
   const done=cd.players.every(p=>p.s.every(x=>x!=null));
-  const showMissing=checkedDrafts.has(cd) || done;
-  const missing=(h,i,k)=>k==="s"?cd.players[i].s[h]==null:cdP(i)&&cd.players[i].p[h]==null&&cd.players[i].p.some(x=>x!=null);
+  const earlyScope=earlyScopeFor(cd,h=>!done && cdP(0) && cd.players[0].p[h]==null && cd.players[0].p.some(x=>x!=null));
+  const showMissing=checkedDrafts.has(cd) || done || !!earlyScope;
+  const missing=(h,i,k)=>earlyScope && !earlyScope.has(h) ? false : k==="s"?cd.players[i].s[h]==null:cdP(i)&&cd.players[i].p[h]==null&&cd.players[i].p.some(x=>x!=null);
   const gapAt=h=>showMissing && cd.players.some((_,i)=>missing(h,i,"s")||missing(h,i,"p"));
   const isSel=(h,i,k)=>sel && sel.h===h && sel.i===i && sel.k===k;
   const teamG = cd.players.length===4 && GAMES[cd.game] && GAMES[cd.game].type==="team", tcl = i => teamG ? (i<2?"tA":"tB") : "";   // チーム戦: 1・2人目=A（紺）、3・4人目=B（金）の列を色で囲う
@@ -4535,30 +4587,30 @@ function viewCard(cd){
     const n = isOlympic(g) ? (((cd.medals||{})[h])||[]).filter(x=>x>0).length : g==="nearpin" ? ((cd.pins||{})[h]!=null?1:0) : (((cd.marks||{})[h])||[]).length;
     const title = isOlympic(g)?"メダル":g==="oneon"?"ワンオン":"ニアピン";
     return `<div class="gp-over" data-stop="1"><div class="gp-h"><span>${h+1}H ${title}</span></div><div class="cd-game"><table class="cdt cdg ${pOn?"wp":""}">${colg}<tfoot><tr class="gin"><td colspan="2" class="ft gp-hn">${h+1}H</td>${cells}${padSpB(0)}</tr></tfoot></table></div><button class="gp-ok" data-act="cd-gp-ok">${n?"決定":"なしで次へ"}</button></div>`; })();
-  const firstMissing=showMissing?cardMissing(cd):null;
+  const firstMissing=earlyScope ? cd.holes.map((_,h)=>({sel:{h,i:0,k:"p"}})).find(x=>missing(x.sel.h,0,"p")) : showMissing?cardMissing(cd):null;
   const key=(v,lab,dis)=>`<button data-act="cd-key" data-v="${v}" ${dis?"disabled":""} aria-label="${lab}">${lab}</button>`;
   const ks = sel ? sel.k : "s";
   const warn=sel && showMissing && missing(sel.h,sel.i,sel.k);
-  const saveButton=done?`<button class="cd-save ${state.saving?"busy":""}" data-act="cd-finish" ${gAsk!==null?"hidden":""} ${state.saving?"disabled":""}>${state.saving?"保存中…":sel?"保存":`ラウンドを保存${cd.players.length>1?`（${cd.players.length}人分）`:""}`}</button>`:"";
+  const complete=done && !sel && !firstMissing && gAsk===null;
+  const saveButton=done?`<button class="cd-save ${state.saving?"busy":""}" data-act="cd-finish" ${gAsk!==null?"hidden":""} ${state.saving?"disabled":""}>${state.saving?"保存中…":"保存"}</button>`:"";
   return `<div class="cd ${(inputRow||skinRow||gameRow||ghostRows)?"wg":""} ${cd.players.some(p=>[...String(p.name)].length>=5)?"hasl":""}">
     <div class="rec-top">
       <button class="icon-btn" data-act="ask-discard" aria-label="記録を閉じる">${ICON.x}</button>
-      <div class="rec-who">${warn?`<b role="alert" class="key-error">${sel.h+1}H　${sel.k==="p"?"パット":"打数"}未入力</b>`:`<b>${cd.practice?`<i class="prac-tag">練習</i>`:""}${esc(cd.courseName)}</b>`}</div>${sel&&!two?saveButton:""}
-      ${cd.game?`<button class="cd-pt cd-rule" data-act="open-rules" data-v="${cd.game}">ルール</button>`:""}<button class="cd-pt" data-act="cd-putts" aria-pressed="${pOn}">パット${pOn?"あり":"なし"}</button>
+      <div class="rec-who">${warn?`<b role="alert" class="key-error">${sel.h+1}H ${sel.k==="p"?"パット":"打数"}未入力</b>`:`<b>${cd.practice?`<i class="prac-tag">練習</i>`:""}${esc(cd.courseName)}</b>`}</div>
+      ${cd.game?`<button class="cd-pt cd-rule" data-act="open-rules" data-v="${cd.game}">ルール</button>`:""}<button class="cd-pt" data-act="cd-putts" aria-pressed="${pOn}">パット${pOn?"あり":"なし"}</button>${!two?saveButton:""}
     </div>
-    ${two?`<div class="cd-tabs" role="group" aria-label="前半・後半">${["OUT 1–9","IN 10–"+N].map((l,k)=>`<button class="${cd.holes.some((_,i)=>(i<9?0:1)===k&&gapAt(i))?"has-gap":""}" data-act="cd-half" data-v="${k}" aria-pressed="${half===k}">${l}</button>`).join("")}${sel?saveButton:""}</div>`:""}
+    ${two?`<div class="cd-tabs" role="group" aria-label="前半・後半">${["OUT 1–9","IN 10–"+N].map((l,k)=>`<button class="${cd.holes.some((_,i)=>(i<9?0:1)===k&&gapAt(i))?"has-gap":""}" data-act="cd-half" data-v="${k}" aria-pressed="${half===k}">${l}</button>`).join("")}${saveButton}</div>`:""}
     <div class="cd-scroll"><table class="cdt ${pOn?"wp":""}">${colg}
       <thead><tr><th rowspan="${pOn?2:1}">H</th><th rowspan="${pOn?2:1}">PAR</th>${cd.players.map((p,i)=>`<th class="nm ${tcl(i)} ${nameClass(dupLabel(cd.players.map(x=>x.name),i))}" colspan="${cwOf(i)}">${esc(dupLabel(cd.players.map(x=>x.name),i))}</th>`).join("")}${gTh}${padTh}</tr>
       ${pOn?`<tr class="sub">${cd.players.map((p,i)=>cdP(i)?`<th class="c-s ${tcl(i)}">打数</th><th class="ptl ${tcl(i)}">PUTT</th>`:`<th class="c-s ${tcl(i)}">打数</th>`).join("")}${gSub}${padSub}</tr>`:""}</thead>
       <tbody>${rows.map(h=>`<tr class="${hasGin&&gAsk!=null&&h===gAsk?"ghr":""}"><td class="hn ${gapAt(h)?"gap-hole":""}">${hasGin?`<button class="hbtn ${gDone(h)?"has":""}" data-act="cd-gh" data-h="${h}" aria-label="${h+1}番ホールのゲームを入れる">${h+1}</button>`:h+1}</td><td class="pr">${cd.holes[h].par}</td>${cd.players.map((p,i)=>cell(h,i,"s")+(cdP(i)?cell(h,i,"p"):"")).join("")}${gTd(h)}${padTd}</tr>`).join("")}</tbody>
       <tfoot>${two?foot(half?"IN":"OUT",rows,"",FH)+foot("計",all,"all",0):foot("計",all,"",0)}</tfoot></table></div>
     ${(inputRow||skinRow||gameRow||ghostRows)?`<div class="cd-game"><table class="cdt cdg ${pOn?"wp":""}">${colg}<tfoot>${inputRow}${skinRow}${gameRow}${ghostRows}</tfoot></table></div>`:""}
-    <div class="cd-pad ${gAsk!==null?"gp-on":""}">
+    <div class="cd-pad ${complete?"cd-complete":""} ${gAsk!==null?"gp-on":""}">
       ${gAsk!==null?`<button class="gp-scrim" data-act="cd-gp-ok" aria-label="閉じる"></button>`:""}
       ${gpOver}
-      ${`${sel?"":`<div class="cd-lbl"><span>${firstMissing?`${firstMissing.sel.h+1}H　${firstMissing.sel.k==="p"?"パット":"打数"}未入力`:done?"入力完了":"マスをタップして入力"}</span></div>`}
+      ${sel?"":complete?`<div role="status">✓　${cd.players.length>1?cd.players.length+"人分の":""}入力が完了しました</div>`:`<div class="cd-lbl"><span>${firstMissing?`${firstMissing.sel.h+1}H　${firstMissing.sel.k==="p"?"パット":"打数"}未入力`:"マスをタップして入力"}</span></div>`}
       ${sel||!done?`<div class="cd-keys">${[1,2,3,4,5,6,7,8,9].map(n=>key(n,String(n),!sel || (ks==="p" && n>9))).join("")}${key("10","10+",!sel||ks==="p")}${key("0","0",!sel||ks==="s")}${key("del","消す",!sel)}</div>`:""}
-      ${sel?"":saveButton}`}
     </div>
     ${state.rulesOpen?rulesPop(state.rulesOpen):""}
     ${roundMenu("cd-", cd.holes.filter((_,i)=>cd.players.every(p=>p.s[i]!=null)).length, cd.holes.length, cd.editing)}
@@ -4572,7 +4624,8 @@ function cardFit(){   // 9ホールは、画面が低くても上下に動かさ
   if(box.scrollHeight-box.clientHeight<=3) box.style.flexBasis=box.scrollHeight+2+"px";
   box.classList.toggle("still", box.scrollHeight-box.clientHeight<=1); }
 if(!window.__cdFitBound){ window.__cdFitBound=1; window.addEventListener("resize",()=>{ if(state.cdraft && !state.cdraft.paused) render(); }); }
-function cardAfter(){ cardFit(); const c=$(".cdt td.sel"), box=$(".cd-scroll"); if(!c||!box) return;
+function cardAfter(){ cardFit(); const c=$(".cdt td.sel"), box=$(".cd-scroll"); if(!box) return;
+  if(!c){ if($(".cd-complete")) box.scrollTop=box.scrollHeight; return; }
   const cb=c.getBoundingClientRect(), bb=box.getBoundingClientRect(), head=(box.querySelector("thead")||{}).offsetHeight||0, foot=0;
   if(cb.top<bb.top+head) box.scrollTop-= (bb.top+head-cb.top); else if(cb.bottom>bb.bottom-foot) box.scrollTop+= (cb.bottom-(bb.bottom-foot)); }
 /* くわしく記録の途中でも見られるスコアカード（自分＋同伴者、今のホールまで） */
@@ -4615,6 +4668,14 @@ function fieldsSheet(){
     ${FIELD_DEFS.map(d=>`${d.k==="advice"?`<div class="fs-sec">表示</div>`:""}<label class="fs-row ${d.k==="club"?"has-sub":""} ${d.sub?"is-sub":""} ${d.sub&&!F[d.sub]?"dim":""}"><span>${d.label}</span><input type="checkbox" id="fld-${d.k}" data-fld="${d.k}" ${F[d.k]?"checked":""}><i class="sw"></i></label>${d.k==="club"?`<button class="fs-sub" data-act="open-clubs"><span>マイクラブを編集</span><small>${myClubs().length}本 ›</small></button>`:""}`).join("")}
     <button data-act="close-sheet">閉じる</button></div></div>`;
 }
+// 小画面で下の移動ボタンに隠れるときだけ、入力案内を上の名前欄に移す。
+function fitGapTip(){
+  const tip=$(".rec2 > .gap-tip"), button=$(".rec2 .rec-bar button"), who=$(".rec2 .rec-top .rec-who");
+  if(tip && button && who && tip.getBoundingClientRect().bottom>button.getBoundingClientRect().top){
+    tip.textContent=tip.textContent.replace("　"," ");
+    who.replaceChildren(tip);
+  }
+}
 after.record = () => {
   const rp=$("#r-player"); if(rp) rp.oninput=()=>{ state.sp=rp.value; };
   if(!state.draft && !state.cdraft && state.tab==="record" && !pickableCourses().length) ocrCheck();   // コースがないときの案内に「写真から入れる」を出せるか調べる
@@ -4627,7 +4688,7 @@ after.record = () => {
   { const q=$("#mp-q"), ls=$(".mp-list"); if(q && ls){ const f=()=>{ state.mq=q.value; const k=kanaKey(q.value); ls.querySelectorAll(".mp-row").forEach(e=>{ e.hidden = !!k && !kanaKey(e.dataset.n).includes(k); }); ls.querySelectorAll(".mp-sec").forEach(e=>{ e.hidden=!!k; }); };
       q.oninput=f; f(); if(state.mpScroll) ls.scrollTop=state.mpScroll; } }
   { const bx=$("#mt-box"); if(bx && state.mtScroll) bx.scrollTop=state.mtScroll; }
-  cardAfter();
+  cardAfter(); fitGapTip();
   fitCourseName(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitCourseName);
   const rc=$("#r-course"), gw=$("#r-gwrap");
   if(rc && gw){
@@ -4753,15 +4814,16 @@ function viewStats(){
   ${ST==="score"?`
   <div class="panel latestPanel">
     ${showCourse?place(rs[rs.length-1]):""}
-    <div class="recent" role="group" aria-label="直近3ラウンド">${rs.slice(-3).reverse().map((r,i)=>{ const t=roundTotals(r); const [y,m,d]=r.date.split("-");
+    <div class="recent${rs.length>1?" multi-round":""}" role="group" aria-label="直近3ラウンド">${rs.slice(-3).reverse().map((r,i)=>{ const t=roundTotals(r); const [y,m,d]=r.date.split("-");
       const latest=i===0 && !state.oneRound, prev=latest && rs[rs.length-2];
       let delta="";
       if(prev && r.courseId && r.courseId===prev.courseId && !r.nos && !prev.nos && r.holes.length===prev.holes.length && r.holes.every((h,j)=>h.par===prev.holes[j].par)){
         const diff=t.score-roundTotals(prev).score;
         delta=`<span class="delta ${diff<0?"good":""}">${diff===0?"前回と同じ":`前回より${Math.abs(diff)}打${diff<0?"減":"増"}`}</span>`;
       }
-      return `${i===1?'<details class="statFold older"><summary>前の記録・記号の見方</summary><div class="olderRows">':""}<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}<i>${i===0?toPar(t.diff):"("+toPar(t.diff)+")"}</i></b>${!i&&!showCourse?`<i class="holesTag">${r.holes.length}H</i>`:""}${delta}</div><div class="rh${r.holes.length>9||r.nos?.some(n=>n>9)?" twoSets":""}">${r.holes.map((h,j)=>`<span class="mk4 m-${TONEH(h)}" ${r.nos?`style="grid-area:${holeNo(r,j)>9?2:1}/${(holeNo(r,j)-1)%9+1}"`:""} title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}
-    ${rs.length===1?'<details class="statFold older"><summary>記号の見方</summary>':"</div>"}
+      return `${i===1?'<details class="statFold older"><summary>'+(rs.length>2?'前の2ラウンドと比べる':'前回と比べる')+'</summary><div class="olderRows">':""}<div class="rr">${i && different ? place(r):""}<div class="rd"><small>${+m}/${+d}${latest?"<span>最新</span>":""}</small><b>${t.score}${i===0?`<i>${toPar(t.diff)}</i>`:""}</b>${!i&&!showCourse?`<i class="holesTag">${r.holes.length}H</i>`:""}${delta}</div><div class="rh${r.holes.length>9||r.nos?.some(n=>n>9)?" twoSets":""}">${r.holes.map((h,j)=>`<span class="mk4 m-${TONEH(h)}" ${r.nos?`style="grid-area:${holeNo(r,j)>9?2:1}/${(holeNo(r,j)-1)%9+1}"`:""} title="${h.strokes}"></span>`).join("")}</div></div>`; }).join("")}
+    ${rs.length>1?"</div></details>":""}
+    <details class="statFold guide"><summary>記号の見方</summary>
     <div class="mk-legend"><span><i class="mk4 m-eagle"></i>−2</span><span><i class="mk4 m-birdie"></i>−1</span><span><i class="mk4 m-par"></i>±0</span><span><i class="mk4 m-bogey"></i>+1</span><span><i class="mk4 m-double"></i>+2</span><span><i class="mk4 m-triple"></i>+3以上</span></div></details></div></div>
   ${state.oneRound || !trend.length?"":`<div class="panel"><div class="sec"><em>TREND</em><span>スコアの推移</span>${trendSameLen()?`<div class="seg2" role="group" aria-label="表示">${[["diff","対パー"],["total","打数"]].map(([k,l])=>`<button data-act="trend-mode" data-v="${k}" aria-pressed="${(k==="total")===trendTotalOn()}">${l}</button>`).join("")}</div>`:""}</div><p class="trend-cap"></p><div class="tbox"><div class="tbox-ax"><canvas id="ch-score-ax" aria-hidden="true"></canvas></div><div class="tbox-sc"><div class="tbox-in"><canvas id="ch-score" aria-label="スコア推移"></canvas></div></div><div class="tbox-ref"><canvas id="ch-score-ref" aria-hidden="true"></canvas></div></div>${s.nPartial?`<p class="muted note-partial">途中で終わった${s.nPartial}回は含めていません</p>`:""}${trendOther()?`<p class="muted note-partial">${trendLen()}H以外の結果はグラフに入れていません（${trendOther()}回）</p>`:""}</div>`}
   ${holeAnalysis(rs)}
@@ -4906,7 +4968,9 @@ after.stats = () => {
     });
   });
   document.querySelectorAll(".club-info").forEach(el=>el.ontoggle=()=>{
-    if(el.open) document.querySelectorAll(".club-info[open]").forEach(x=>{ if(x!==el) x.open=false; });
+    if(!el.open || !el.isConnected) return;
+    document.querySelectorAll(".club-info[open]").forEach(x=>{ if(x!==el) x.open=false; });
+    showOpenedDetail(el, $(".stat-tabs")?.offsetHeight || 0);
   });
   ["f-course","f-holes","f-range"].forEach(id=>{ const el=$("#"+id); if(el) el.onchange=()=>{ if(id==="f-player"){state.fPlayer=el.value; LS.set("sc.fPlayer",el.value);} if(id==="f-course"){ state.fCourse=el.value; state.fHoles=0; } if(id==="f-holes") state.fHoles=Number(el.value); if(id==="f-range") state.fRange=el.value; state.trendSel=null; render(); }; });
   if(!window.Chart) return;
@@ -5340,7 +5404,7 @@ async function shotCard(card){
       // 画面で選んでいるハーフにかかわらず、共有は全ホール。
       doc.querySelectorAll(".grp-card .half-rows").forEach(el=>el.hidden=false);
       doc.querySelectorAll(".grp-card .half-switch,.grp-card .snake-summary").forEach(el=>el.remove());
-      doc.querySelectorAll(".grp-card").forEach(el=>el.classList.add("export"));
+      doc.querySelectorAll(".result-card").forEach(el=>el.classList.add("export"));
       // html2canvas は SVG に「写した瞬間の見た目」（動きの途中の大きさ・うすさ・光）を直接書きこむので、星は直接もとの形に戻す（光の filter は四角く切れて写るので外す）
       doc.querySelectorAll(".rc-stars svg").forEach(el=>{ el.style.transform="none"; el.style.opacity="1"; el.style.filter="none"; });
       // 字間（letter-spacing）の広い英字の小さな文字（SHORT COURSE SCORECARD など）は、html2canvas が1文字ずつ置くときにずれることがあるので、1文字ずつの箱に分けて、同じ間隔で並べる
@@ -5646,6 +5710,11 @@ function rulesPop(k){
 }
 /* ---------- actions ---------- */
 // 外へのタップは閉じる操作だけにし、下のボタンを作動させない。
+function showOpenedDetail(el,top=0){
+  if(!el) return;
+  const r=el.getBoundingClientRect(), lo=top+8, hi=($("nav.tabs")?.getBoundingClientRect().top || innerHeight)-8;
+  if(r.top<lo || r.bottom>hi) window.scrollBy(0,Math.min(r.top-lo,r.bottom-hi));
+}
 function closeResultMenu(focus=false){
   const panel=$(".group-view .rc-who.open,.group-view .rc-sub.open");
   if(!panel) return false;
@@ -5659,7 +5728,7 @@ document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape" && closeResultMenu(true)) ev.preventDefault();
 });
 document.addEventListener("click",ev=>{
-  if(!state.resultAll || ev.target.closest('[data-act="result-menu"],.rc-sub.open,.rc-who.open')) return;
+  if(!state.result || ev.target.closest('[data-act="result-menu"],.rc-sub.open,.rc-who.open')) return;
   if(closeResultMenu()){ ev.preventDefault(); ev.stopPropagation(); }
 },true);
 function saveDraft(){ if(state.draft) state.draft.cur=state.hole; LS.set("sc.draft", state.draft); } // 今のホールも覚えておく（自動更新で読み直しても同じホールから）
@@ -5667,7 +5736,13 @@ document.addEventListener("click", ev => { if(state.trendSel!=null && !ev.target
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act], nav.tabs button, [data-stop], label.fs-row");
   if(!b || b.dataset.stop || b.classList.contains("fs-row")) return;
-  if(b.dataset.tab){ if(b.dataset.tab!==state.tab) state.oneRound=null; state.tab=b.dataset.tab; state.confirm=null; state.bkMenu=false; state.menu=false; LS.set("sc.tab",state.tab); render(); window.scrollTo({top:0}); return; }
+  if(b.dataset.tab){
+    const backToRound=b.dataset.tab==="history" && state.oneRound && state.oneRound===state.openRound;
+    if(b.dataset.tab!==state.tab) state.oneRound=null; state.tab=b.dataset.tab; state.confirm=null; state.bkMenu=false; state.menu=false; LS.set("sc.tab",state.tab); render();
+    const opened=backToRound && $(".hist-paper")?.closest(".rcard");
+    if(opened) opened.scrollIntoView({block:"start"}); else window.scrollTo({top:0});
+    return;
+  }
   const a=b.dataset.act, d=state.draft, h=d && d.holes[state.hole];
   state.tap = (a==="sv"||a==="pv"||a==="dir") ? a+b.dataset.v : null;
   switch(a){
@@ -5703,17 +5778,24 @@ document.addEventListener("click", async ev => {
       break;
     }
     case "back-to-input": {
-      const r=state.result; if(!r) { render(); break; }
+      const first=state.resultGroup?.[0]||state.result;
+      const r=state.rounds.find(x=>x.id===first?.id);
+      if(!r){ toast("記録が見つかりません。履歴をご確認ください"); break; }
       openEdit(r,true); break;
     }
     case "trend-mode": state.trendTotal = b.dataset.v==="total"; LS.set("sc.trendTotal", state.trendTotal); render(); break;
     case "close-result": state.resultTry=false; state.result=null; state.resultGroup=null; state.resultAll=false; state.resultGame=null; render(); break;
-    case "toggle-round": state.openRound = state.openRound===b.dataset.id ? null : b.dataset.id; state.confirm=null; render(); break;
+    case "toggle-round": state.openRound = state.openRound===b.dataset.id ? null : b.dataset.id; state.confirm=null; render();
+      if(state.openRound) showOpenedDetail($(".hist-paper")?.closest(".rcard"));
+      break;
     case "stat-tab": { const tb=$(".stat-tabs"), y0=tb?tb.getBoundingClientRect().top:0; state.statTab=b.dataset.v; LS.set("sc.statTab",b.dataset.v); state.trendSel=null; render();
       const t2=$(".stat-tabs"); if(t2) window.scrollBy(0, t2.getBoundingClientRect().top-y0); break; } // タブの位置を動かさない
     case "one-round": state.oneRound=b.dataset.id; state.trendSel=null; state.tab="stats"; LS.set("sc.tab","stats"); render(); window.scrollTo(0,0); break;
     case "one-off": { const id=state.oneRound; state.oneRound=null; state.trendSel=null; render(); window.scrollTo(0,0); break; }
-    case "demo-on": state.fHoles=0; state.demo=true; render(); break;
+    case "demo-on":
+      if(!state.demo) state.beforeDemo={fCourse:state.fCourse,fRange:state.fRange,fHoles:state.fHoles,openRound:state.openRound};
+      Object.assign(state,{demo:true,fHoles:0,fCourse:"all",fRange:"all",openRound:null});
+      render(); window.scrollTo(0,0); break;
     case "rename-yes": {
       const a=state.renameAsk;
       if(!a) break;
@@ -5724,7 +5806,9 @@ document.addEventListener("click", async ev => {
     }
     case "rename-other": { const a=state.renameAsk; state.renameAsk=null; if(!a) break; state.renameOk=a.to; render(); const st=$("[data-act=start]"); if(st) st.click(); break; }
     case "rename-no": { const a=state.renameAsk; state.renameAsk=null; if(a) state.sp=a.from; render(); break; }
-    case "demo-off": state.fHoles=0; state.demo=false; render(); break;
+    case "demo-off":
+      Object.assign(state,state.beforeDemo,{demo:false,beforeDemo:null,oneRound:null});
+      render(); window.scrollTo(0,0); break;
     case "prac-next": state.pracNext=!state.pracNext; render(); break;
     case "start": {
       const p=$("#r-player").value.trim(), cid=$("#r-course").value, dt=state.sd||today();
@@ -5774,7 +5858,7 @@ document.addEventListener("click", async ev => {
       const idxF = early ? d.holes.map((_,i)=>i).filter(i=>Array.from({length:nP},(_,j)=>j).every(j=>touchedS(d,j,i))) : d.holes.map((_,i)=>i);   // ここまでを保存: 全員の打数が入っているホールだけ
       if(early && !idxF.length){ state.confirm=null; render(); toast("まだ打数が入っていません"); break; }
       const partial = idxF.length<d.holes.length;
-      if(early){ const nPT=idxF.filter(i=>d.holes[i].pT===true).length; if(fields().putts && nPT && nPT<idxF.length){ const i=idxF.find(i=>d.holes[i].pT!==true); checkedDrafts.add(d); state.hole=i; state.confirm=null; saveDraft(); render(); break; } }
+      if(early){ const nPT=idxF.filter(i=>d.holes[i].pT===true).length; if(fields().putts && nPT && nPT<idxF.length){ const i=idxF.find(i=>d.holes[i].pT!==true); checkedDrafts.delete(d); earlyChecks.set(d,new Set(idxF)); state.hole=i; state.confirm=null; saveDraft(); render(); break; } }
       if(!d.editing && !early){ // 入力していない打数があれば、そのホールへ案内する（勝手にパーにしない）
         for(let i=0;i<d.holes.length;i++) for(let j=0;j<1+(d.mates||[]).length;j++) if(!touchedS(d,j,i)){ checkedDrafts.add(d); state.hole=i; saveDraft(); render(); return; }
         if(fields().putts && d.holes.some(x=>x.pT===true)){ const i=d.holes.findIndex(x=>x.pT!==true); if(i>=0){ checkedDrafts.add(d); state.hole=i; saveDraft(); render(); return; } } }
@@ -5799,14 +5883,14 @@ document.addEventListener("click", async ev => {
         saveDraft(); render();
         const tip=document.createElement("div"); tip.className="gap-tip"; tip.setAttribute("role","alert");
         tip.textContent=conflict.msg;
-        $(".rec-bar")?.before(tip);
+        $(".rec-bar")?.before(tip); fitGapTip();
         break;
       }
       state.saving=true; render(); rememberClubs(r);
       try{ await store.saveRounds([r,...mr]); state.saving=false;
         if(state.fCourse!==r.courseId) state.fCourse="all";
         state.fHoles=0;
-        state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({start:startOf(d.ord,[d.holes.map(x=>x.strokes),...(d.mates||[]).map(m=>m.s)]), medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?peoriaHidden(idxF.length):null}, idxF); render(); }
+        state.draft=null; saveDraft(); state.tab="history"; LS.set("sc.tab","history"); state.fPlayer=r.player; state.openRound=r.id; state.result=r; state.resultGroup=mr.length?[r,...mr]:null; state.resultAll=mr.length>0; state.resultGame=mr.length?d.game:null; state.resultGhost=d.game==="ghost"?(g=>g?{best:roundTotals(g).score}:null)(partial?null:ghostBest(d.player,d.courseId,d.holes.length,r.id)):null; state.resultCarry=!!d.carry; state.resultEx=remapEx({start:startOf(d.ord,[d.holes.map(x=>x.strokes),...(d.mates||[]).map(m=>m.s)]), medals:d.medals||{}, pins:d.pins||{}, marks:d.marks||{}, hidden:isPeoria(d.game)?(d.resultHidden||peoriaHidden(idxF.length)):null}, idxF); render(); }
       catch(e){ state.saving=false; render(); writeErr(e); }
       break;
     }
@@ -5901,8 +5985,8 @@ document.addEventListener("click", async ev => {
     case "ocr-close": state.ocr=null; render(); break;
     case "set-np": { const e=state.courseEdit; if(e){ e.np=+b.dataset.n; e.two=e.np>1; render(); } break; }
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
-    case "open-clubs": state.clubBack=state.sheet; state.clubEdit=myClubs(); state.sheet="clubs"; render(); break;
-    case "close-clubs": { const l=(state.clubEdit||[]).map(x=>String(x).trim()).filter(Boolean); setClubs(l.length?l:CLUBS); state.clubCustom=null; state.clubEdit=null; state.sheet=state.clubBack||null; state.clubBack=null; render(); break; }
+    case "open-clubs": state.clubScroll=$(".fields-sheet")?.scrollTop||0; state.clubBack=state.sheet; state.clubEdit=myClubs(); state.sheet="clubs"; render(); break;
+    case "close-clubs": { const l=(state.clubEdit||[]).map(x=>String(x).trim()).filter(Boolean); setClubs(l.length?l:CLUBS); state.clubCustom=null; state.clubEdit=null; state.sheet=state.clubBack||null; state.clubBack=null; render(); if($(".fields-sheet")) $(".fields-sheet").scrollTop=state.clubScroll||0; break; }
     case "club-out": state.clubEdit=state.clubEdit.filter(x=>x!==b.dataset.v); setClubs(state.clubEdit); render(); break;
     case "club-in": if(state.clubEdit.length>=CLUB_MAX){ toast(`クラブは${CLUB_MAX}本まで（パター除く）。左から外してください`); break; }
       state.clubEdit=sortClubs([...state.clubEdit, b.dataset.v]); setClubs(state.clubEdit); render(); break;

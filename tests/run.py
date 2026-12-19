@@ -806,9 +806,9 @@ with sync_playwright() as pw:
     check("パット: 6H完走だけの平均は11、途中の6Hは含めない",pg.inner_text(".putts .eyebrow")=="1R平均" and pg.inner_text(".putts .num")=="11.0" and pg.evaluate("trendTest()")==["r1"])
     pg.select_option("#f-range","1")
     C(pg,"[data-act=stat-tab][data-v=score]")
-    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .rh .mk4").count()==6 and pg.locator(".recent .older:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==6+6)
+    check("分析: 6H完走で絞ってから直近1回を選ぶ",pg.inner_text(".placeName span")=="A" and pg.locator(".recent .rh .mk4").count()==6 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==6+6)
     pg.select_option("#f-holes","7")
-    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .rh .mk4").count()==7 and pg.locator(".recent .older:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==7+6)
+    check("分析: 7Hを選ぶと7Hの推移",pg.evaluate("trendTest()")==["r3"] and pg.locator(".recent .rh .mk4").count()==7 and pg.locator(".recent .guide:not([open]) .mk-legend .mk4").count()==6 and pg.locator(".recent .mk4").count()==7+6)
     C(pg,"[data-act=stat-tab][data-v=shot]")
     check("ショット: パット未記録しかなければパーオン推移を出さない",not pg.query_selector("#ch-on"))
     pg.select_option("#f-course","B")
@@ -2198,7 +2198,15 @@ with sync_playwright() as pw:
             C(pg,'[data-act=result-half][data-i="1"]')
             fit=fit and result_fits()
             check("前半と後半を切替えても全員の合計が見える",first=="1" and pg.locator(".half-rows:not([hidden]) tr:first-child .v1h").inner_text()=="10" and pg.locator(".summary .v1c b:visible").count()==4)
-            check("みんなの結果はバーディ・ボギーとも薄い背景と数字",pg.evaluate("""['birdie','bogey'].every(k=>{const el=document.querySelector('.breakdown .m-'+k); if(!el)return false;const st=getComputedStyle(el);return st.backgroundImage==='none' && st.backgroundColor!=='rgba(0, 0, 0, 0)' && parseFloat(st.borderWidth)===0})"""))
+            check("みんなの結果は薄い青の丸とオレンジの三角に打数を表示",pg.evaluate("""['birdie','bogey'].every(k=>{
+              const el=document.querySelector('.breakdown .half-rows:not([hidden]) .m-'+k);
+              if(!el || !Number.isInteger(Number(el.textContent)) || Number(el.textContent)<1) return false;
+              const st=getComputedStyle(el);
+              if(parseFloat(st.borderWidth)!==0 || !el.offsetWidth || !el.offsetHeight) return false;
+              if(k==='birdie') return st.backgroundImage==='none' && st.backgroundColor==='rgb(222, 237, 255)' && st.borderRadius==='50%';
+              const bg=decodeURIComponent(st.backgroundImage);
+              return bg.includes('svg') && bg.includes('#ffdfb8') && bg.includes('M12 0 24 23H0Z');
+            })"""))
         ok = (pg.query_selector(".result-card.paper.grp-card") is not None and pg.query_selector(".rc-rank") is None and pg.query_selector(".rc-top") is None
               and pg.evaluate("document.querySelectorAll('table.v1 .v1c').length") == 4 and pg.evaluate("document.querySelectorAll('table.v1 .mk3').length") == 4 * n
               and pg.evaluate("[...document.querySelectorAll('table.v1 tr.v1t td b')].map(e=>e.textContent).join()") == pg.evaluate("[...document.querySelectorAll('table.v1 .v1c b')].map(e=>e.textContent).join()")
@@ -2394,7 +2402,7 @@ with sync_playwright() as pw:
     check("Escでも閉じてボタンに戻る",pg.evaluate("document.activeElement.dataset.panel==='who' && document.activeElement.getAttribute('aria-expanded')==='false'"))
     click98('[data-panel=more]');click98('.rc-sub [data-act=memo-open]');click98('.memo-sheet [data-act=memo-close]')
     check("メモから戻っても後半のまま",pg.locator('.half-rows:not([hidden]) tr:first-child .v1h').inner_text()=="10")
-    click98('[data-panel=who]');click98('.rc-who [data-act=result-pick]');click98('.rc-who [data-act=result-all]')
+    click98('[data-panel=who]');click98('.rc-who [data-act=result-pick]');click98('[data-panel=who]');click98('.rc-who [data-act=result-all]')
     check("個人とみんなを切り替えても後半のまま",pg.locator('.half-rows:not([hidden]) tr:first-child .v1h').inner_text()=="10")
     click98('.group-heading .rc-close')
     pg.evaluate("state.openRound='h980';render()")
@@ -2468,6 +2476,10 @@ with sync_playwright() as pw:
         holes:Array.from({length:18},()=>({par:4,strokes:2,putts:1}))}));
       state.tab='stats';state.statTab='score';render();document.querySelector('.older').open=true
     }""")
+    check("比較を開いても記号の説明は閉じたまま、過去の合計は2件だけ",pg.locator(".olderRows .rd b").count()==2 and not pg.locator(".olderRows .rd b i").count() and not pg.locator(".guide .mk-legend").is_visible())
+    pg.locator(".guide summary").click()
+    check("記号の見方は比較とは別に開ける",pg.locator(".guide .mk-legend").is_visible() and pg.locator(".olderRows").is_visible())
+    pg.locator(".guide summary").click()
     for w in [320,375,430]:
         pg.set_viewport_size({"width":w,"height":700})
         check(f"前の記録 {w}px: 二重丸が隣と上下で重ならない",pg.evaluate("""()=>{
@@ -2505,6 +2517,162 @@ with sync_playwright() as pw:
     pg.evaluate("document.querySelector('.group-heading .rc-close').click();window.testCard=async()=>new Blob(['test']);window.completeCard()")
     pg.wait_for_timeout(500)
     check("画像作成中の完了で結果が開き直らず共有も始まらない",pg.evaluate("!state.result && !state.resultGroup && !window.sent") and not errs)
+    pg.context.close()
+
+    # 「ここまでで終了」で未プレーのホールを警告しない。訂正後は通常の入力チェックに戻る。
+    pg,errs=open_page(b,{'sc.player':'"たろう"','sc.fields':ALL,'sc.v2':1},offline=True)
+    pg.set_viewport_size(dict(width=320,height=568))
+    pg.evaluate("""()=>{
+      const holes=Array.from({length:18},(_,i)=>({par:4,strokes:4,putts:2,sT:i>=9&&i<12,pT:i===9||i===11}));
+      window.partial={id:"p10",player:"たろう",courseId:"c1",courseName:"さくら",date:"2026-12-18",holes,ord:[9,10,11],game:"snake",marks:{}};
+      state.tab="record";state.cdraft={...partial,card:true,players:["たろう","はなこ","じろう","さぶろう"].map((name,i)=>({name,s:holes.map(x=>x.sT?4:null),p:holes.map(x=>!i&&x.pT?2:null)})),sel:{h:11,i:0,k:"s"},gh:11,half:1};render()
+    }""")
+    C(pg,'[data-act=ask-discard]');C(pg,'[data-act=cd-finish-early]')
+    check("途中終了のスコアカードは11Hのパットだけを示す",pg.evaluate("state.cdraft.sel.h===10 && state.cdraft.sel.k==='p' && document.querySelectorAll('.gap-cell').length===1 && document.querySelectorAll('.has-gap').length===1"))
+    check("スコアカードの未入力案内・番号・入力欄は同じ淡い赤",pg.evaluate("""()=>{
+        const a=[...document.querySelectorAll('.cdt .gap-hole,.cdt .gap-cell button,.rec-who .key-error')];
+        return a.length===3 && a.every(e=>getComputedStyle(e).backgroundColor==='rgb(255, 237, 237)');
+    }"""))
+    C(pg,'[data-act=cd-key][data-v="2"]')
+    check("途中終了のパットを埋めると色が消える",not pg.locator('.gap-cell,.has-gap').count())
+    pg.evaluate("""()=>{
+      state.cdraft=null;state.draft={...partial,mates:["はなこ","じろう","さぶろう"].map(name=>({name,s:Array(18).fill(4),t:partial.holes.map(x=>x.sT)}))};state.hole=11;render()
+    }""")
+    C(pg,'[data-act=ask-discard]');C(pg,'[data-act=finish-early]')
+    check("詳しく記録も途中終了の11Hだけを示す",pg.evaluate("state.hole===10 && document.querySelectorAll('.dots .gap-hole').length===1 && !!document.querySelector('.gap-tip')"))
+    check("詳しく記録の未入力案内・番号・入力欄は同じ淡い赤",pg.evaluate("""()=>{
+        const a=[...document.querySelectorAll('.dots .gap-hole,.fc.gap-cell,.gap-tip')];
+        return a.length===3 && a.every(e=>getComputedStyle(e).backgroundColor==='rgb(255, 237, 237)');
+    }"""))
+    check("320pxの入力案内は下のボタンと重ならない", pg.evaluate("document.querySelector('.gap-tip').getBoundingClientRect().bottom<=document.querySelector('.rec-bar button').getBoundingClientRect().top"))
+    flick(pg,"p",0,2)
+    C(pg,'[data-act=hole][data-i="13"]')
+    check("訂正後、飛ばした13Hに再び警告が出る",pg.locator('.dots .gap-hole[data-i="12"]').count()==1 and not errs)
+    pg.evaluate("""()=>{
+      const d={...partial,editing:true,holes:partial.holes.map(h=>({...h,sT:true,pT:true}))};
+      state.rounds=[JSON.parse(JSON.stringify(d))];state.draft=d;state.hole=10;render()
+    }""")
+    check("履歴の11Hを編集中も次へと保存の両方を表示",pg.evaluate("""()=>['next','finish'].every(k=>{
+      const e=document.querySelector('.rec-bar [data-act='+k+']');return e && e.offsetWidth>0 && e.scrollWidth<=e.clientWidth+1
+    })"""))
+    flick(pg,"s",0,4)
+    pg.locator('.rec-bar [data-act=finish]').click()
+    pg.wait_for_timeout(450)
+    check("11Hから訂正を保存しても全18Hが残り重複しない",pg.evaluate("state.rounds.length===1 && state.result?.holes.length===18 && state.result.holes[10].strokes===5") and not errs)
+    pg.context.close()
+
+    pg,err=open_page(b,{'sc.player':'"たろう"','sc.fields':ALL,'sc.v2':1},offline=True)
+    pg.evaluate("""()=>{state.rounds=Array.from({length:26},(_,i)=>({id:'z'+i,player:'たろう',courseId:i%4===2?'c2':'c1',courseName:i%4===2?'丘':'チェリー延岡ゴルフ倶楽部ショートコース',date:'2026-11-'+String(29-i).padStart(2,'0'),createdAt:70-i,holes:Array.from({length:i%3===1?9:18},(_,j)=>({par:3,strokes:[4,5,6,3,2,4,10,4,5][(j+i)%9],putts:2,dir:['left','right','short','on'][j%4],club:['5I','7I','8I'][j%3]}))}));state.tab='history';state.statTab='score';render()}""")
+    def tapStat101(sel):
+     l=pg.locator(sel).first
+     l.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+     l.click()
+     pg.wait_for_timeout(240)
+
+    pg.set_viewport_size({'width':320,'height':568})
+    tapStat101('[data-act=toggle-round][data-id=z12]')
+    tapStat101('[data-act=toggle-round][data-id=z13]')
+    check("履歴で次の記録を開いても見出しが画面内に残る",pg.locator('[data-act=toggle-round][aria-expanded=true]').bounding_box()['y']>=0)
+    tapStat101('[data-act=one-round]');tapStat101('nav [data-tab=history]')
+    check("個別分析から元の履歴が見える位置に戻る",0<=pg.locator('.hist-paper').bounding_box()['y']<300)
+    tapStat101('nav [data-tab=stats]')
+    pg.select_option('#f-course','c1');pg.select_option('#f-holes','18')
+    tapStat101('[data-act=demo-on]')
+    check("サンプルを開くと案内から表示",pg.evaluate('state.demo && scrollY===0'))
+    tapStat101('[data-act=demo-off]')
+    check("サンプルから戻ると自分の絞り込みを復元",pg.evaluate("state.fCourse==='c1' && state.fHoles===18 && !state.demo"))
+    tapStat101('[data-act=stat-tab][data-v=shot]')
+    tapStat101('.club-info summary');tapStat101('.club-info:nth-of-type(2) summary')
+    check("クラブを切り替えても見出しが隠れない",pg.locator('.club-info[open]').first.bounding_box()['y']>=pg.locator('.stat-tabs').bounding_box()['height'] and not err)
+    pg.context.close()
+
+    # 個人の結果から戻っても、自分の入力欄とゲームを保つ
+    for card in (True,False):
+        pg,errs=open_page(b,{'sc.player':json.dumps('たろう'),'sc.fields':ALL,'sc.v2':1},offline=True)
+        pg.set_viewport_size(dict(width=320,height=568))
+        pg.evaluate("""card=>{
+          state.rounds=['たろう','はなこ','じろう','四郎'].map((player,i)=>({id:'z'+i,player,courseId:'c1',courseName:'さくら',date:'2026-12-18',
+            createdAt:i+1,card,gid:'z0',pOn:i===0,holes:Array.from({length:18},()=>({par:3,strokes:5,putts:i?0:2}))}));
+          state.tab='history';state.resultGroup=state.rounds.slice();state.result=state.resultGroup[0];
+          state.resultAll=true;state.resultGame='snake';state.resultEx={marks:{17:[1]},start:9};render()
+        }""",card)
+        pg.locator('[data-panel=who]').click()
+        pg.locator('[data-act=result-pick]').nth(1).click()
+        check("個人結果の名前一覧と追加操作は初めは閉じている "+str(card),not pg.locator(".rc-who,.rc-sub").first.is_visible() and not pg.locator(".rc-sub").is_visible() and pg.locator(".more-result").is_visible())
+        pg.locator(".more-result").click()
+        check("個人結果の保存・戻る・メモの3ボタンに文字が収まる "+str(card),pg.evaluate("""()=>{
+          const a=[...document.querySelectorAll('.rc-sub button')];
+          return a.length===3 && a.every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight && e.clientHeight>=44)
+        }"""))
+        pg.locator(".group-heading .rc-close").click()
+        check("個人結果でメニュー外を押すとメニューだけ閉じる "+str(card),not pg.locator(".rc-sub").is_visible() and pg.locator(".result-back").is_visible())
+        # 短くなった個人画面でもスクロールできる高さで復帰を確認
+        pg.set_viewport_size(dict(width=320,height=440))
+        pg.locator(".result-back").evaluate("e=>e.scrollTop=e.scrollHeight")
+        scrollBefore=pg.locator(".result-back").evaluate("e=>e.scrollTop")
+        pg.locator(".more-result").click()
+        pg.locator(".rc-sub [data-act=memo-open]").click()
+        pg.locator(".memo-sheet [data-act=memo-close]").click()
+        check("個人結果からメモを閉じてもボタンの位置を保つ "+str(card),scrollBefore>0 and abs(pg.locator(".result-back").evaluate("e=>e.scrollTop")-scrollBefore)<2)
+        pg.locator('.more-result').click()
+        pg.locator('[data-act=back-to-input]').click()
+        check("同伴者の結果から戻っても自分のパットとスネークを表示 "+str(card),pg.evaluate("""()=>{
+          const d=state.cdraft||state.draft;
+          return (d.players?d.players[0].name==='たろう' && d.players[0].p[0]===2:d.player==='たろう' && d.holes[0].putts===2)
+            && d.game==='snake' && d.marks[17][0]===1 && d.ord[0]===9
+        }"""))
+        pg.locator('[data-act=cd-finish]' if card else '[data-act=finish]').first.click(timeout=4000)
+        pg.wait_for_timeout(550)
+        check("再保存後も4人の順番とゲーム結果を維持 "+str(card),pg.evaluate("""state.resultGroup?.map(r=>r.id).join()==='z0,z1,z2,z3'
+          && state.result?.holes[0].putts===2 && state.resultEx?.marks[17]?.[0]===1 && state.resultGame==='snake'
+          && !!document.querySelector('.snake-summary')""") and not errs)
+        pg.context.close()
+
+    pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう"),"sc.fields":ALL},offline=True)
+    pg.set_viewport_size(dict(width=320,height=568))
+    pg.evaluate("state.mates=['一郎','次郎','三郎'];render()")
+    C(pg,"[data-act=open-game]")
+    check("狭い画面でもゲーム名が切れない",pg.evaluate("""()=>{const labels=[...document.querySelectorAll('.game-sheet .gm-h b')];return labels.length>0 && labels.every(e=>e.scrollWidth<=e.clientWidth+1)}"""))
+    pg.evaluate("state.sheet=null;render()")
+    C(pg,"[data-act=start]")
+    C(pg,"[data-act=open-fields]")
+    pg.wait_for_timeout(330)
+    def settingsBottom():
+        return pg.evaluate("()=>{const e=document.querySelector('.sheet'); e.scrollTop=e.scrollHeight; return e.scrollTop}")
+    before=settingsBottom()
+    check("記録の設定でボタンの高さを保つ",pg.evaluate("[...document.querySelectorAll('.fields-sheet>button')].every(e=>e.offsetHeight>=44)"))
+    C(pg,"[data-act=open-clubs]")
+    pg.wait_for_timeout(330)
+    settingsBottom()
+    C(pg,"[data-act=close-clubs]")
+    pg.wait_for_timeout(330)
+    check("マイクラブから設定に戻っても位置を保つ",before>0 and pg.evaluate("document.querySelector('.fields-sheet').scrollTop")==before and not errs)
+    pg.context.close()
+
+    # 12-105 保存位置と背景記号。低い画面では表の中だけスクロールする。
+    pg,errs=open_page(b,{'sc.player':'"たろう"','sc.fields':ALL,'sc.v2':1},offline=True)
+    for n in (9,18):
+        for w,h in ((320,400),(320,568),(375,667)):
+            pg.set_viewport_size(dict(width=w,height=h))
+            pg.wait_for_timeout(150)
+            pg.evaluate("""n=>{
+              state.tab="record";state.cdraft={id:"cd105",card:true,courseName:"丘",courseId:"c",date:"2026-12-18",game:"snake",half:n===18?1:0,
+              holes:Array.from({length:n},()=>({par:4})),players:["たろう","はなこ","じろう","さぶろう"].map(name=>({name,s:Array.from({length:n},(_,i)=>5+i%3),p:Array(n).fill(2)})),
+              sel:null,marks:{}};render()
+            }""",n)
+            save=pg.locator('.cd-save')
+            pos=save.bounding_box()
+            check(f"{n}H {w}×{h} 完了時に合計と保存が見える",pg.evaluate("""()=>{
+              const q=s=>document.querySelector(s), box=q('.cd-scroll');
+              return q('.cd-complete') && !q('.cd-keys') && q('.cd-save').getBoundingClientRect().right<=innerWidth &&
+                q('.cd-scroll tfoot').getBoundingClientRect().bottom<=box.getBoundingClientRect().bottom+1 &&
+                (innerHeight<568 || box.scrollHeight<=box.clientHeight+1)
+            }"""))
+            C(pg,f'[data-act=cd-cell][data-h="{n-1}"][data-i="0"][data-k="s"]')
+            check(f"{n}H {w}×{h} 訂正中も保存の位置と記号を保つ",save.bounding_box()==pos and pg.evaluate("""()=>{
+              const bg=k=>getComputedStyle(document.querySelector('.cd-scroll .m-'+k)).backgroundImage;
+              return !!document.querySelector('.cd-keys') && bg('bogey').includes('svg') && bg('double')==='none' && bg('triple').includes('svg') && bg('triple')!==bg('bogey')
+            }""") and not errs)
     pg.context.close()
 
     b.close()
