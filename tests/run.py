@@ -84,8 +84,10 @@ def flick(pg, k, i, tgt):
         n = pg.evaluate("document.querySelectorAll('.fpop .fpc').length"); de = pg.evaluate("[...document.querySelectorAll('.fpop .fpc')].findIndex(e=>e.classList.contains('on'))")
         rs, ls = n - 1 - de, de
         cap = {"m": 36, "c": 26, "s": 26, "p": 26}[k]
-        st = min(cap, (375 - 10 - x) / rs) if tgt > de and rs else (min(cap, (x - 10) / ls) if ls else cap)
-        pg.mouse.move(x + (tgt - de) * max(8, st), y, steps=3)
+        room = pg.viewport_size["width"]-x if tgt>de else x
+        edge = min(32,room*.4) if k=="c" else 10
+        st = min(cap,(room-edge)/max(1,rs if tgt>de else ls))
+        pg.mouse.move(x + (tgt - de) * st, y, steps=3)
     else:
         pg.mouse.move(x + 12, y, steps=2)
         c = pg.evaluate("t=>{const e=document.querySelector('.fpop .fpc[data-k=\"'+t+'\"]'); if(!e) return null; const q=e.getBoundingClientRect(); return q.x+q.width/2}", str(tgt))
@@ -849,7 +851,7 @@ with sync_playwright() as pw:
     check("今日の発見: 同スコアで6Hパーオン増、必ず1件で共有画像の外",len(first94)==1 and "6ホール増" in first94[0] and not pg.query_selector(".result-card .discovery"))
     check("今日の発見: 再表示で内容が変わらない",first94==find94(now94,[prev94]))
     other94=[dict(prev94,player="別人"),dict(prev94,practice=True),dict(prev94,nos=list(range(1,7))),dict(prev94,courseId="他"),rnd(3,"丘",6,3,3),rnd(1,"丘",7,3,4),rnd(1,"丘",6,4,5)]
-    check("今日の発見: 他人・練習・途中終了・別コース・未来・違うホール構成の記録を混ぜない",not find94(now94,other94))
+    check("今日の発見: 他人・練習・途中終了・別コース・未来・違うホール構成の記録を混ぜない",find94(now94,other94)==find94(now94,[]) and "すべてパーで" in find94(now94,[])[0])
     check("今日の発見: 練習・途中終了・同伴者は非表示",all(not find94(r,[prev94]) for r in [dict(now94,practice=True),dict(now94,nos=[1,2,3,4,5,6]),dict(now94,player="別人")]))
     check("追加分析: エラーなし",not errs); pg.context.close()
     # 途中終了の9番までと10番以降を、入力した順番でなくホール番号で分ける。
@@ -1467,13 +1469,26 @@ with sync_playwright() as pw:
         C(pg,f'[data-act=cd-cell][data-h="{h}"][data-k="p"][data-i="0"]')
         C(pg,f'[data-act=cd-key][data-v="{v}"]')
     update_putt(0,2); update_putt(0,3)
-    check("スネーク: 自分のパット数を直しても手動で選んだ人は変わらない",pg.evaluate("state.cdraft.marks[0].join()==='1' && !state.cdraft.snAuto[0]"))
+    check("スネーク: 本人のパット訂正で同伴者の選択は変えない",pg.evaluate("state.cdraft.marks[0].join()==='1' && !state.cdraft.snAuto[0]"))
     C(pg,'[data-act=cd-cell][data-h="1"][data-k="s"][data-i="0"]')
     for v in "54": C(pg,f'[data-act=cd-key][data-v="{v}"]')
     check("スコアカードの4パットもグレー",pg.evaluate("getComputedStyle(document.querySelector('.cdt td.c-p .cp')).color==='rgb(104, 121, 112)' && new Set([...document.querySelectorAll('.cdt td.c-p .cp')].map(e=>getComputedStyle(e).color)).size===1"))
     check("スネーク: 4パットも自動選択",pg.evaluate("state.cdraft.marks[1].join()==='0'"))
     update_putt(1,2)
-    check("スネーク: パットを2に直すと自動分だけ解除",pg.evaluate("!state.cdraft.marks[1] && state.cdraft.marks[0].join()==='1'") and not errs)
+    check("スネーク: パットを2に直すと本人の自動選択を解除",pg.evaluate("!state.cdraft.marks[1] && state.cdraft.marks[0].join()==='1'") and not errs)
+    C(pg,'[data-act=cd-gh][data-h="0"]'); C(pg,'[data-act=cd-mark][data-i="0"]'); C(pg,".gp-ok")
+    check("スネーク: 本人を手動で選び直す",pg.evaluate("state.cdraft.marks[0]?.[0]===0 && !state.cdraft.snAuto[0]"))
+    update_putt(0,2)
+    check("スネーク: 3→2で本人の手動選択も解除",pg.evaluate("!state.cdraft.marks[0]") and not errs)
+    pg.context.close()
+    pg, errs = open_page(b, {**GM,"sc.game":json.dumps("snake"),"sc.inputMode":json.dumps("hole"),"sc.fields":ALL},offline=True)
+    C(pg,"[data-act=start]"); pg.wait_for_timeout(300); fill3(pg)
+    flick(pg,"p",0,3)
+    C(pg,'[data-act=mark-q][data-i="1"]'); C(pg,'[data-act=mark-q][data-i="0"]')
+    check("スネーク: 詳しく記録で3パットの本人を手動選択",pg.evaluate("state.draft.holes[0].putts===3 && state.draft.marks[0]?.[0]===0 && !state.draft.snAuto?.[0]"))
+    flick(pg,"p",0,2)
+    C(pg,"[data-act=finish]"); pg.wait_for_timeout(600)
+    check("スネーク: 詳しく記録で3→2に訂正した結果は引き分け",pg.evaluate("state.result.holes[0].putts===2 && !state.resultEx.marks[0]") and "引き分け" in pg.inner_text(".snake-summary") and not errs)
     pg.context.close()
     # スコアカード入力: ゲームの行がどのホールかを表の中で示し（ホール番号に色）、ホール番号を押すと前のホールのゲームを直せる。印は表の中にも小さく出る
     pg, errs = open_page(b, {**GM, "sc.game": "\"snake\"", "sc.inputMode": "\"card\"", "sc.fields": {"putts": False}}, offline=True); C(pg, "[data-act=start]"); pg.wait_for_timeout(300)
@@ -2145,6 +2160,13 @@ with sync_playwright() as pw:
     check("記念メダル: 9Hでの初めての30切り", "30切り" in "".join(award(ar)))
     ar["holes"][1]=dict(ar["holes"][1],strokes=1,putts=0)
     check("記念メダル: ホールインワンのホール番号が正しい", "2番ホール" in "".join(award(ar)) and not errs)
+    check("ベストとホールインワンの同時達成は王冠1個とホール番号",pg.locator(".rc-crown").count()==1 and "COURSE BEST" in pg.inner_text(".rc-flag"))
+    ace=dict(ar,courseId="new")
+    award(ace)
+    check("初コースでもホールインワンには金の王冠",pg.locator(".best .rc-crown").count()==1 and "HOLE IN ONE" in pg.inner_text(".rc-flag"))
+    for draft in [dict(ace,practice=True),dict(ace,nos=[1,2])]:
+        award(draft)
+        check("練習・途中終了に王冠なし",not pg.locator(".rc-crown").count())
     ar=lrd(2,4,"2026-12-02")
     ar["holes"][2]=dict(ar["holes"][2],strokes=2,putts=1)
     check("記念メダル: 初バーディー", "初バーディー" in "".join(award(ar)))
@@ -2621,25 +2643,25 @@ with sync_playwright() as pw:
     pg.context.close()
 
     # 個人の結果から戻っても、自分の入力欄とゲームを保つ
-    for card in (True,False):
+    for card,game in [(True,"snake"),(False,"snake"),(True,None),(False,None)]:
         pg,errs=open_page(b,{'sc.player':json.dumps('たろう'),'sc.fields':ALL,'sc.v2':1},offline=True)
         pg.set_viewport_size(dict(width=320,height=568))
-        pg.evaluate("""card=>{
+        pg.evaluate("""([card,game])=>{
           state.rounds=['たろう','はなこ','じろう','四郎'].map((player,i)=>({id:'z'+i,player,courseId:'c1',courseName:'さくら',date:'2026-12-18',
             createdAt:i+1,card,gid:'z0',pOn:i===0,holes:Array.from({length:18},()=>({par:3,strokes:5,putts:i?0:2}))}));
           state.tab='history';state.resultGroup=state.rounds.slice();state.result=state.resultGroup[0];
-          state.resultAll=true;state.resultGame='snake';state.resultEx={marks:{17:[1]},start:9};render()
-        }""",card)
+          state.resultAll=true;state.resultGame=game;state.resultEx=game?{marks:{17:[1]},start:9}:{start:9};render()
+        }""",[card,game])
         pg.locator('[data-panel=who]').click()
         pg.locator('[data-act=result-pick]').nth(1).click()
-        check("個人結果の名前一覧と追加操作は初めは閉じている "+str(card),not pg.locator(".rc-who,.rc-sub").first.is_visible() and not pg.locator(".rc-sub").is_visible() and pg.locator(".more-result").is_visible())
+        check("個人結果の名前一覧と追加操作は初めは閉じている "+str((card,game)),not pg.locator(".rc-who,.rc-sub").first.is_visible() and not pg.locator(".rc-sub").is_visible() and pg.locator(".more-result").is_visible())
         pg.locator(".more-result").click()
-        check("個人結果の保存・戻る・メモの3ボタンに文字が収まる "+str(card),pg.evaluate("""()=>{
+        check("個人結果の保存・戻る・メモの3ボタンに文字が収まる "+str((card,game)),pg.evaluate("""()=>{
           const a=[...document.querySelectorAll('.rc-sub button')];
           return a.length===3 && a.every(e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight && e.clientHeight>=44)
         }"""))
         pg.locator(".group-heading .rc-close").click()
-        check("個人結果でメニュー外を押すとメニューだけ閉じる "+str(card),not pg.locator(".rc-sub").is_visible() and pg.locator(".result-back").is_visible())
+        check("個人結果でメニュー外を押すとメニューだけ閉じる "+str((card,game)),not pg.locator(".rc-sub").is_visible() and pg.locator(".result-back").is_visible())
         # 短くなった個人画面でもスクロールできる高さで復帰を確認
         pg.set_viewport_size(dict(width=320,height=440))
         pg.locator(".result-back").evaluate("e=>e.scrollTop=e.scrollHeight")
@@ -2647,19 +2669,19 @@ with sync_playwright() as pw:
         pg.locator(".more-result").click()
         pg.locator(".rc-sub [data-act=memo-open]").click()
         pg.locator(".memo-sheet [data-act=memo-close]").click()
-        check("個人結果からメモを閉じてもボタンの位置を保つ "+str(card),scrollBefore>0 and abs(pg.locator(".result-back").evaluate("e=>e.scrollTop")-scrollBefore)<2)
+        check("個人結果からメモを閉じてもボタンの位置を保つ "+str((card,game)),scrollBefore>0 and abs(pg.locator(".result-back").evaluate("e=>e.scrollTop")-scrollBefore)<2)
         pg.locator('.more-result').click()
         pg.locator('[data-act=back-to-input]').click()
-        check("同伴者の結果から戻っても自分のパットとスネークを表示 "+str(card),pg.evaluate("""()=>{
+        check("同伴者の結果から戻っても自分のパットと開始ホールを維持 "+str((card,game)),pg.evaluate("""game=>{
           const d=state.cdraft||state.draft;
           return (d.players?d.players[0].name==='たろう' && d.players[0].p[0]===2:d.player==='たろう' && d.holes[0].putts===2)
-            && d.game==='snake' && d.marks[17][0]===1 && d.ord[0]===9
-        }"""))
+            && (game?d.game==='snake' && d.marks[17][0]===1:!d.game) && d.ord[0]===9
+        }""",game))
         pg.locator('[data-act=cd-finish]' if card else '[data-act=finish]').first.click(timeout=4000)
         pg.wait_for_timeout(550)
-        check("再保存後も4人の順番とゲーム結果を維持 "+str(card),pg.evaluate("""state.resultGroup?.map(r=>r.id).join()==='z0,z1,z2,z3'
-          && state.result?.holes[0].putts===2 && state.resultEx?.marks[17]?.[0]===1 && state.resultGame==='snake'
-          && !!document.querySelector('.snake-summary')""") and not errs)
+        check("再保存後も4人の順番とゲーム結果を維持 "+str((card,game)),pg.evaluate("""game=>state.resultGroup?.map(r=>r.id).join()==='z0,z1,z2,z3'
+          && state.result?.holes[0].putts===2 && state.resultEx?.start===9 && (game?state.resultEx?.marks[17]?.[0]===1 && state.resultGame==='snake'
+          && !!document.querySelector('.snake-summary'):!state.resultGame && !!document.querySelector('.round-story'))""",game) and not errs)
         pg.context.close()
 
     pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう"),"sc.fields":ALL},offline=True)
@@ -2740,6 +2762,16 @@ with sync_playwright() as pw:
         pg.set_viewport_size(dict(width=w,height=568 if w==320 else 667))
         pg.evaluate("""n=>{state.resultGame='snake';state.resultEx={marks:{[n-1]:[1]}};render()}""",n)
         pg.wait_for_timeout(350)
+        more=pg.locator(".more-result")
+        check(f"結果の3点がボタンの中央 {n}H {w}px",more.evaluate("""el=>{
+          const rect=el.getBoundingClientRect(), dots=Array.from(el.children,e=>e.getBoundingClientRect());
+          return dots.length===3 && dots.every(d=>d.width===4 && d.height===4 && Math.abs(d.y+2-rect.y-rect.height/2)<0.5)
+            && Math.abs(dots[0].left+dots[2].right-rect.left-rect.right)<1;
+        }"""))
+        more.click()
+        check(f"その他メニューが開く {n}H {w}px",pg.locator(".rc-sub.open").is_visible())
+        pg.locator(".rc-band").click()
+        check(f"外を押すと閉じる {n}H {w}px",not pg.locator(".rc-sub.open").count())
         summary=pg.locator(".snake-summary")
         check(f"スネークと合計は各1回 {n}H {w}px",summary.count()==1 and f"{n}H" in summary.inner_text() and not pg.locator(".sn-counts").is_visible() and pg.locator(".grp-card .v1head").count()==1 and pg.locator(".breakdown thead").count()==int(n>9))
         if n==18: C(pg,'[data-act=result-half][data-i="1"]')
@@ -2865,6 +2897,204 @@ with sync_playwright() as pw:
     check("縦型の表: 列名と合計をすぐに更新",pg.inner_text('[data-yt="0"]')=='A' and pg.inner_text('[data-total=yards]')=='2020')
     C(pg,'[data-act=save-course]'); pg.wait_for_timeout(400)
     check("縦型の表: 修正後の4列を保存",pg.evaluate("state.courses.some(c=>c.name==='テストコース' && c.holes.length===18 && c.holes[0].yards===150 && c.holes[17].yards4===121 && courseGreens(c)[0]==='A')") and not errs)
+    pg.context.close()
+    # 12-119 今日の発見と今日のハイライト。結果画面の中身と保存時の対象を確認。
+    pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう")},offline=True,
+        repl={"function findingsFor(":"window.tryFind=findingsFor; function findingsFor("})
+    def story(rows,start=0,extra=None,game=None,ex=None):
+        return pg.evaluate("""([rows,start,extra,game,ex])=>{
+          const g=rows.map((row,i)=>({id:String(i),player:["たろう","はなこ","次郎"][i],courseId:"c1",courseName:"さくら",date:"2026-12-19",
+            holes:row.split("").map(s=>({strokes:+s,par:3,putts:0})),...extra}));
+          state.result=g[0];state.resultGroup=g;state.resultAll=true;state.resultGame=game;state.resultCarry=true;state.resultEx={start,...ex};render();
+          return document.querySelector(".grp-card .round-story")?.innerText||"";
+        }""",[rows,start,extra,game,ex])
+    for rows,term in [
+        (["333356518","333336566","333377755"],"8番でホールインワン"),
+        (["333356518","333336566","333377755"],"2打差を逆転"),
+        (["335","343"],"最終ホールで逆転"),
+        (["334","433"],"全員同スコア"),
+        (["334","433","444"],"首位タイ"),
+        (["313","344"],"ホールインワン"),
+        (["313","314"],"ホールインワン2回"),
+        (["333333333","433333333"],"全員30切り"),
+        (["333","334"],"1打差"),
+        (["333","335"],"全員パーが2回"),
+        (["3443","3553","3663"],"1番、4番"),
+        (["333","345","355"],"1番で全員パー"),
+        (["424","525"],"全員がバーディー"),
+        (["442","555"],"最後はバーディー"),
+        (["434343334","434343335"],"同点で最終ホールへ"),
+        (["444444444","544444444","644444444"],"上位2人は1打差"),
+        (["422444444","555555555"],"2連続バーディー"),
+        (["444444444","555555333"],"3連続パー")]:
+        check("ハイライト "+term,term in story(rows))
+    for rows in [["444","555"],["444444444","455555555","455555554"],["444444444","455555555","455555555"],["444444444","455555554","466666666"]]:
+        check("通常日は旗とホール数・パーのみ",story(rows).split()==[str(len(rows[0]))+"H","/","PAR",str(len(rows[0])*3)] and not pg.locator(".round-story strong,.round-story span").count())
+    for game,ex,term in [
+        ("snake",{"marks":{"1":[0],"8":[1]}},"最後にヘビが移動"),
+        ("nearpin",{"pins":{"0":0,"1":0}},"ニアピン2連続"),
+        ("olympic",{"medals":{"0":[4,0],"1":[0,4]}},"全員がメダル獲得"),
+        ("nassau",{},"ナッソーで3ポイント")]:
+        check("ゲームの見せ場 "+game,term in story(["444444444","555555555"],game=game,ex=ex))
+    check("同じ人の連続受取を移動扱いしない","ヘビ" not in story(["444444444","555555555"],game="snake",ex={"marks":{str(i):[0] for i in range(9)}}))
+    check("スキンズの持ち越し","3番で3枚獲得" in story(["444444444","445555555"],game="skins"))
+    check("マッチの決着","最終ホールで決着" in story(["344444443","534444444"],game="match"))
+    check("18Hの全員60切り","全員60切り" in story(["3"*18,"4"+"3"*17]))
+    check("5番スタートなら4番が最終ホール","最終ホールで逆転" in story(["333433333","333233334"],4))
+    check("途中終了・練習はハイライトなし",not story(["333","334"],extra={"nos":[2,3,4]}) and not story(["333","334"],extra={"practice":True}))
+    check("同名のプレーヤーを区別", "①" in story(["313","334"],extra={"player":"さくらさん"}))
+    groups=pg.evaluate("""()=>{
+      function r(s,p){return {holes:[...s].map((x,i)=>({strokes:+x,putts:+p[i],par:3}))}}
+      return [ [r('333344444','222211222')],[r('223444444','112222222')],[r('433333334','111222222')],[r('444444444','222222222'),r('333444444','111222222')],[r('334344444','112022222')] ].map(rs=>tryFind(rs).map(x=>x.key))
+    }""")
+    for key in ["parRun","greenRun","pars","steady","underRun","birds","oneRun","noThree","puttGain","better","scoreGain","zero","save"]:
+        check("個人の発見 "+key,any(key in group for group in groups))
+    # 12-122 個人の節目と追い上げ。実際に選ばれる一言も検証する。
+    def note(rows,putts=None,start=None,ghost=None):
+        return pg.evaluate("""([rows,putts,start,ghost])=>{
+          const rs=rows.map((s,k)=>({id:'note'+k,player:'たろう',courseName:'丘',courseId:'c1',createdAt:k+1,date:'2026-12-19',
+            holes:[...s].map((v,i)=>({par:3,strokes:+v,putts:+(putts?.[k]?.[i]||0)}))}));
+          const r=rs.at(-1);
+          state.rounds=rs;state.result=r;state.resultGroup=null;state.resultAll=false;state.resultGame=null;state.resultEx={start};
+          state.resultGhost=ghost?{id:r.id,strokes:[...ghost].map(Number),best:[...ghost].reduce((n,v)=>n+Number(v),0)}:null;
+          render();
+          return [document.querySelector(".discovery div")?.innerText||"",tryFind(rs,start).map(x=>x.key)];
+        }""",[rows,putts,start,ghost])
+    for rows,term in [
+        (["545454345"],"7番でパー"),(["545454245"],"7番は2打でバーディー"),
+        (["444454444"]*3+["444434444"],"5番でパー"),
+        (["554554554"]*3+["554544554"],"前の3回とも5打。"),
+        (["444464444","444444444"],"前回の6打から4打"),
+        (["444444444","334444446"],"前回と同じ36打"),
+        (["555555555","445555557"],"ボギー以内"),
+        (["333333333"],"すべてパーで")]:
+        check("今日の発見 "+term,term in note(rows)[0])
+    for n in [2,3,4,5,6,10,11]:
+        msg,keys=note(["454534455"]*n)
+        check("同じホールのパーの節目 "+str(n),("chain" in keys)==(n in (3,5,10)) and (n not in (3,5,10) or str(n)+"ラウンド連続" in msg))
+    check("同じホールのパーオンとパット", "前の3回は2パット" in note(["344444444"]*3+["244444444"],["222222222"]*3+["122222222"])[0])
+    check("パット未記録を比較に使わない","touch" not in note(["344444444"]*3+["244444444"],["222222222",None,"222222222","122222222"])[1])
+    check("5番スタートの最後は4番","最後の2ホール" in note(["553355555"],start=4)[0])
+    check("開始位置不明なら終盤と呼ばない","最後" not in note(["555555533"])[0])
+    check("終盤のボギー以内","最後の3ホール" in note(["555555444"],start=0)[0])
+    check("終盤のパット","最後の4ホール" in note(["555555555"],["333332222"],0)[0])
+    check("ゴーストの追い上げ","1打まで縮めました" in note(["744444442"],start=0,ghost="444444444")[0])
+    check("ゴーストに追いつく","最後は同点" in note(["744444442"],start=0,ghost="444444445")[0])
+    check("途中で逆転した後の同点","最後は同点" in note(["622444446"],start=0,ghost="444444444")[0])
+    check("初パーが複数でも合計数と区別","初めてパーを取れたホールが3つ" in note(["333444444"]*3+["444333444"])[0])
+    check("ゴーストの開始位置で途中の差が変わる","ゴースト" not in note(["744444442"],start=1,ghost="444444444")[0])
+    check("反省や架空のスコアを強制しない",not note(["555555555"],["333333333"])[0])
+    check("発見・ハイライトの表示エラーなし",not errs)
+    pg.context.close()
+    for card in (True,False):
+        for score in (2,3,4):
+            pg,errs=open_page(b,{"sc.v2":1,"sc.player":json.dumps("たろう"),"sc.fields":ALL},offline=True)
+            pg.evaluate("""([card,score])=>{
+              const r={id:'prev',courseId:'c1',courseName:'丘',player:'たろう',date:'2026-12-01',createdAt:1,
+                holes:Array.from({length:9},()=>({par:3,strokes:3,putts:2}))};
+              state.rounds=[r];state.tab="record";state.hole=8;
+              const d={...r,id:"current",date:'2026-12-19',game:'ghost',ord:[0],mates:[],
+                holes:r.holes.map((h,i)=>({...h,strokes:i===8?score:3,putts:i===8?1:2,sT:true,pT:true}))};
+              if(card) state.cdraft={...d,card:true,half:0,sel:null,players:[{name:r.player,s:d.holes.map(h=>h.strokes),p:d.holes.map(h=>h.putts)}]};
+              else state.draft=d;
+              render()
+            }""",[card,score])
+            C(pg,'[data-act=cd-finish]' if card else '[data-act=finish]')
+            pg.wait_for_timeout(500)
+            check(f"ゴースト {card} {score} の勝敗",pg.locator('.rc-game').count()==1 and {2:"ゴーストに勝利",3:"引き分け",4:"あと1打"}[score] in pg.inner_text('.rc-game') and not errs)
+            if score==2:
+                check("ゴーストに勝ったホールの発見",pg.locator(".discovery").count()==1 and "最後に1打の差" in pg.inner_text(".discovery"))
+                C(pg,"[data-act=back-to-input]");pg.wait_for_timeout(250)
+                check("入力に戻ってもゴーストを維持",pg.evaluate("(state.cdraft||state.draft)?.game==='ghost'"))
+                C(pg,'[data-act=cd-finish]' if card else '[data-act=finish]');pg.wait_for_timeout(500)
+                check("再保存で重複せずゴースト勝利を維持",pg.evaluate("state.rounds.length===2 && state.resultGhost?.best===27") and not errs)
+            C(pg,"[data-act=close-result]")
+            check("終了でゴーストを解除",pg.evaluate("!state.resultGhost && !state.result"))
+            pg.context.close()
+    # 12-123 グラフの前後、履歴の王冠、入力の左右端を実際に操作する
+    pg,err=open_page(b,{'sc.player':'"たろう"','sc.fields':ALL,'sc.v2':1},offline=True)
+    pg.evaluate("""()=>{state.rounds=Array.from({length:8},(_,i)=>({id:'z'+i,player:'たろう',courseId:i%2?'c2':'c1',courseName:i%2?'丘':'チェリー延岡ゴルフ倶楽部ショートコース',date:'2026-11-'+String(29-i).padStart(2,'0'),createdAt:70-i,holes:Array.from({length:i%4<2?18:9},(_,j)=>({par:3,strokes:(i%2?6:4)+(i>=4?1:0),putts:j%3?2:(i%3===0?1:3)}))}));state.tab='history';state.statTab='score';render()}""")
+    for w in (375,320):
+        pg.set_viewport_size(dict(width=w,height=667 if w==375 else 568))
+        pg.wait_for_timeout(300)
+        xx=pg.locator(".rcard .medalBest").evaluate_all("els=>els.map(e=>e.getBoundingClientRect().x)")
+        check("王冠の位置を2桁と3桁で統一 "+str(w),len(xx)>=2 and max(xx)-min(xx)<1)
+    C(pg,'nav [data-tab=stats]')
+    for w in (320,375):
+        pg.set_viewport_size(dict(width=w,height=667 if w==375 else 568))
+        pg.wait_for_timeout(200)
+        check("全ホール数が画面の中央 "+str(w),pg.locator("#f-holes").evaluate("e=>Math.abs(e.getBoundingClientRect().x+e.clientWidth/2-innerWidth/2)<1 && getComputedStyle(e).textAlign==='center'"))
+    for mode in (("total","diff","putt") if pg.evaluate("!!window.Chart") else ()):
+        if mode=="putt": C(pg,"[data-act=stat-tab][data-v=putt]")
+        else: C(pg,f"[data-act=trend-mode][data-v={mode}]")
+        sel='#ch-putt' if mode=='putt' else '#ch-score'
+        for w in (375,320):
+            pg.set_viewport_size(dict(width=w,height=667 if w==375 else 568))
+            pg.locator(sel).evaluate("e=>e.closest('.panel').scrollIntoView({block:'center',behavior:'instant'})")
+            pg.wait_for_timeout(1150)
+            def pos123():
+                return pg.locator(sel).evaluate("""e=>{const ch=Chart.getChart(e),a=e.getBoundingClientRect(),p=ch.getDatasetMeta(0).data[1];return [a.y,a.height,p.x+a.x,a.y+(p.y+Math.min(p.base,ch.chartArea.bottom))/2,p.height,ch.scales.y.ticks.map(t=>t.value)]}""")
+            before=pos123()
+            pg.mouse.click(*before[2:4]);pg.wait_for_timeout(360)
+            after=pos123()
+            check(mode+" 選択で棒と目盛りが動かない "+str(w),before==after and pg.evaluate("state.trendSel===1") and {"putt":"42パット","diff":"+36","total":"90打"}[mode] in pg.inner_text(".trend-cap"))
+            pg.mouse.click(*before[2:4]);pg.wait_for_timeout(250)
+            check(mode+" 解除でも動かない "+str(w),before==pos123() and pg.evaluate("state.trendSel==null"))
+    check("分析操作でエラーなし",not err)
+    pg.context.close()
+    pg,err=open_page(b,{'sc.player':'"たろう"','sc.fields':ALL,'sc.v2':1,'sc.courses':c1,'sc.favs':['c1'],'sc.lastCourse':'"c1"'},offline=True)
+    C(pg,'[data-act=start]')
+    pg.evaluate("""()=>{const d=state.draft; state.rounds=[{id:"g1",date:"2026-10-12",courseId:d.courseId,courseName:"丘",player:d.player,holes:d.holes.map(h=>({par:3,strokes:3,putts:2}))}];d.game="ghost";render()}""")
+    for w in (375,320,360,361,390,430):
+        pg.set_viewport_size(dict(width=w,height=568 if w==320 else 667));pg.wait_for_timeout(150)
+        check("ゴーストが1行で全文表示 "+str(w),pg.locator('.ghostrow .mn span').evaluate("e=>e.scrollWidth<=e.clientWidth && e.clientHeight<22"))
+        for club,edge,expected in [('PW',32,'1W'),('1W',w-32,'SW'),('SW',32,'1W')]:
+            pg.evaluate("c=>{state.draft.holes[0].club=c;render()}",club)
+            el=pg.locator('.fc[data-k=c]').first
+            el.scroll_into_view_if_needed()
+            r=el.bounding_box()
+            x,y=r['x']+r['width']/2,r['y']+r['height']/2
+            pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(edge,y,steps=6)
+            pg.mouse.up();pg.wait_for_timeout(90)
+            check(f"{w} 端から32pxで {club}→{expected}",pg.evaluate("state.draft.holes[0].club")==expected)
+    check("フリックでエラーなし",not err)
+    pg.context.close()
+    # 12-124 保存用PNG。外部に送らず、実際の画像から大きさと記号の色を読む。
+    pg,errs=open_page(b,{"sc.v2":1},offline=True,repl={
+        "async function shareFiles(files){":"async function shareFiles(files){window.pngFiles=files;return;"})
+    if pg.evaluate("!!window.html2canvas"):
+        # file:// の画像はブラウザの制限で書き出せないため、テスト中のロゴだけ埋め込む。
+        import base64
+        with open(os.path.join(ROOT,"mark.png"),"rb") as logo:
+            uri="data:image/png;base64,"+base64.b64encode(logo.read()).decode()
+        pg.evaluate("""uri=>{
+          const draw=window.html2canvas;
+          window.html2canvas=async(el,o)=>{
+            for(const img of el.querySelectorAll('img[src="mark.png"]')){img.src=uri;await img.decode()}
+            return draw(el,o);
+          };
+          const g=['たろう','はなこ'].map((player,k)=>({id:'p'+k,player,date:'2026-12-19',courseName:'丘',courseId:'h',
+            holes:[...'345632184'].map(x=>({par:3,strokes:+x,putts:0}))}));
+          state.resultGroup=g;state.result=g[0];state.resultAll=true;render()
+        }""",uri)
+        C(pg,"[data-panel=more]"); C(pg,"[data-act=save-all]")
+        pg.wait_for_function("window.pngFiles?.length===3",timeout=20000)
+        check("一括保存の全PNGで4倍の解像度、三角と二重四角の線を維持",pg.evaluate("""async()=>{
+          for(const file of pngFiles){
+            const img=await createImageBitmap(file);
+            const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+            const ctx=c.getContext('2d');ctx.drawImage(img,0,0);img.close();
+            const a=ctx.getImageData(0,0,c.width,c.height).data;
+            let triangle=0,frame=0,digit=0;
+            for(let i=0;i<a.length;i+=4){
+              if(a[i]===255 && a[i+1]===223 && a[i+2]===184) triangle++;
+              if(a[i]===196 && a[i+1]===120 && a[i+2]===128) frame++;
+              if(a[i]===135 && a[i+1]===36 && a[i+2]===51) digit++;
+            }
+            if(file.type!=='image/png' || c.width!==1420 || triangle<500 || frame<300 || digit<150) return false;
+          }
+          return state.resultAll;
+        }""") and not errs)
     pg.context.close()
     b.close()
 
