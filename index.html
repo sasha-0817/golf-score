@@ -3090,6 +3090,44 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .grp-card.export .snake-game .rs-n{font-size:13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4}
 .grp-card.export .snake-game .rs-c{display:none}
 .grp-card.export .snake-game .rs-row b{width:auto;text-align:center}
+.sc-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.sc-title button{border:0;border-radius:24px;height:40px;padding:0 19px;font:inherit;font-size:15px;font-weight:700;color:white;background:#087858}
+.course-form #c-name[aria-invalid=true]{border:1px solid #b63523}
+.course-form #sc-name-error{color:#a32b1d;font-size:13px}
+.course-form h2{font-size:20px;margin:0;letter-spacing:.02em}
+.sc-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#0b4036,#12614d);color:#fff;border-radius:18px;padding:14px 13px 10px;box-shadow:0 4px 10px #07372b12}
+.sc-hero .sc-art{position:absolute;z-index:-1;right:0;top:0;width:174px;height:83px;mask-image:linear-gradient(to right,transparent,#000 58%);-webkit-mask-image:linear-gradient(to right,transparent,#000 58%)}
+.sc-head{display:grid;gap:3px;margin:0 0 12px 2px;line-height:1.42}
+.sc-head strong{font-size:clamp(15px,4.45vw,18px)}
+.sc-head span{font-size:13px;color:#daf4e7}
+.sc-actions,.sc-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.course-form .sc-actions button,.course-form .sc-count button{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;height:46px;border:1px solid #ffffff66;background:#105343;color:white;font:inherit;font-size:15px;font-weight:700;border-radius:12px;padding:0}
+.course-form .sc-actions [data-act=ocr-camera]{background:white;color:#104c3e}
+.sc-hero small,.sc-dialog small{display:block;font-size:11px;line-height:1.4;text-align:center;color:#cce8df;margin-top:8px}
+.sc-success{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;color:#106044;background:#e2f4eb;font-size:15px;font-weight:700;border:1px solid #badfce;border-radius:13px}
+.sc-success button{margin-left:auto;background:white;color:#105343;font:inherit;font-size:13px;border:0;border-radius:9px;padding:0 12px;height:40px}
+.course-form .course-size{margin:8px 0 0;border:0;justify-content:space-between;padding:0}
+.course-form .course-size .fnh{width:auto;min-width:90px;justify-content:center;background:#edf4f0;padding:0 12px;border-radius:10px}
+.course-form .panel{box-shadow:0 2px 6px #173e3207}
+.course-form .panel .field{gap:7px}
+.course-form .panel .field input{height:44px}
+.course-form .par-actions{margin:0 3px 9px;gap:6px;flex-wrap:wrap}
+.course-form .par-actions .btn{font-size:13px;min-height:40px}
+.course-form .hole-panel{--par-width:48%}
+.course-form .par-cell,.course-form .yard-line{grid-template-columns:32px var(--par-width) minmax(0,1fr)}
+.course-form .yard-head{border-radius:9px 9px 0 0}
+.course-form .par-cell{min-height:56px}
+.course-form .par-cell .pars button,.course-form .par-cell input[type=number]{height:40px}
+.course-form .sc-dialog{gap:12px;padding-top:23px}
+.sc-dialog p{font-size:18px;margin:0;text-align:center}
+.sc-dialog .sc-hint,.sc-dialog small{color:var(--rec-muted);margin:0;text-align:center}
+.sc-dialog .sc-hint{font-size:14px}
+.course-form .sc-dialog .sc-actions button,.course-form .sc-count button{background:#e8f4ee;color:#105343;border:1px solid #b5d9ca}
+.course-form .sc-dialog .sc-actions [data-act=ocr-camera],.course-form .sc-dialog button.primary{background:#105343;color:white}
+.course-form .sc-count button{height:58px;font-size:17px}
+.sc-dialog .sc-cancel{background:none;border:none;color:var(--rec-muted);height:44px}
+.course-form .sc-actions button:active,.sc-count button:active,.sc-success button:active{opacity:.72}
+@media(max-width:360px){.sc-hero .sc-art{right:-24px}.sc-hero small{font-size:10px}.course-form .sc-actions button{font-size:14px}.course-form .par-cell,.course-form .yard-line{grid-template-columns:23px var(--par-width) minmax(0,1fr)}}
 </style>
 
 </head>
@@ -3242,7 +3280,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1002";
+const BUILD = "2026-12-125-1003";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5668,41 +5706,48 @@ async function ocrRun(file){
   }catch(e){ fail("読み取りに失敗しました。写真と通信状態を確かめてください。"); }
 }
 
-/* 9ホールしかないコースのスコアカードを「同じ表を2つ並べて18H」にしてあることがある → 前半と後半が全部同じなら、9ホールのコースとして入れられる */
+const scanIcon = (d)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+function scanActions(){
+  const camera=scanIcon('<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>');
+  const gallery=scanIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>');
+  return `<div class="sc-actions"><button data-act="ocr-camera">${camera}写真を撮る</button><button data-act="ocr-go">${gallery}写真を選ぶ</button></div>`;
+}
+function scanCard(e){
+  if(!state.ocrReady)return "";
+  const inputs='<input type="file" id="ocr-camera" accept="image/*" capture="environment" hidden><input type="file" id="ocr-file" accept="image/*" hidden>';
+  if(e.ocrNote)return inputs+`<div class="sc-success" role="status">${scanIcon('<circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/>')}読み取り完了<button data-act="ocr-pick">再読み取り</button></div>`;
+  return inputs+`<section class="sc-hero">
+    <svg class="sc-art" viewBox="0 0 174 83" aria-hidden="true">
+     <circle cx="131" cy="24" r="30" fill="#ffffff" opacity=".055"/>
+     <path d="M0 78Q38 32 85 43T174 20V83H0" fill="#287964"/>
+     <path d="M0 83Q44 67 95 47T174 45V83" fill="#39a57c"/>
+     <path d="M0 83Q76 43 174 65V83" fill="#83c893"/>
+     <ellipse cx="118" cy="60" rx="38" ry="7" fill="#bcdf9d"/>
+     <ellipse cx="114" cy="60" rx="5" ry="1.6" fill="#114c40"/>
+     <path d="M114 59V10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+     <path d="M115 11l26 8-26 8" fill="#ff983f"/>
+     <circle cx="93" cy="61" r="3.3" fill="white"/>
+    </svg>
+    <div class="sc-head"><strong>スコアカードを読み取る</strong><span>ホール数とパーを自動入力</span></div>
+    ${scanActions()}
+    <small>写真は読み取りのためCloudflare AIに送信します</small>
+  </section>`;
+}
 function ocrSheet(){
-  const o=state.ocr; if(!o) return ""; let body;
-  if(o.front&&!o.busy&&!o.err){
-    body=`<p>前半9ホールを読み取りました</p><p class="ocr-msg">次は後半のホール番号とパー、INの小計を写してください。</p><button data-act="ocr-go">後半を撮る・選ぶ</button><button data-act="ocr-close">中止する</button>`;
-  } else if(o.tip){
-    // 絵: 線画のスマホの中に、真ん中に折り目のある1枚のスコアカード。○は横向きで画面いっぱい、×は「小さい・影や反射・ななめ」
-    // スコアカード: 1枚の紙の真ん中に折り目、左右に表（ピンクの見出し・紺のホール番号・色つきのヤードの列・赤いパーの列・書きこむ欄）
-    const half=(x,y,w,h)=>{ const hd=h*.2, ty=y+hd, th=h-hd, cw=w*.085, n=6, cols=["#1E3A8A","#BBD9F2","#DADDDC","#F6E48C","#F2C4D4"]; let g=`<rect x="${x}" y="${y}" width="${w*.56}" height="${hd}" fill="#E9798C"/>`;
-      cols.forEach((c,k)=>{ g+=`<rect x="${x+cw*k}" y="${ty}" width="${cw}" height="${th}" fill="${c}"/>`; });
-      g+=`<rect x="${x+cw*5}" y="${ty}" width="${cw*.9}" height="${th}" fill="#fff"/><rect x="${x+cw*5+cw*.3}" y="${ty+th*.08}" width="${cw*.3}" height="${th*.84}" fill="#E5484D" opacity=".55"/>`;
-      for(let k=1;k<n;k++){ const yy=ty+th*k/n; g+=`<line x1="${x}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="#fff" stroke-width="${Math.max(.35,h*.012)}"/><line x1="${x+cw*5.9}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="#C3CAC7" stroke-width="${Math.max(.3,h*.01)}"/>`; }
-      for(let k=0;k<4;k++){ const xx=x+cw*5.9+(w-cw*5.9)*k/4; g+=`<line x1="${xx}" x2="${xx}" y1="${ty}" y2="${ty+th}" stroke="#C3CAC7" stroke-width="${Math.max(.3,h*.01)}"/>`; }
-      return g+`<rect x="${x}" y="${ty}" width="${w}" height="${th}" fill="none" stroke="#8D9793" stroke-width="${Math.max(.35,h*.012)}"/>`; };
-    const card=(x,y,w,h)=>{ const px=w*.05, py=h*.12, tw=(w-px*4)/2;
-      return `<rect x="${x+.8}" y="${y+1}" width="${w}" height="${h}" rx="1.2" fill="#1B2622" opacity=".16"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#fff"/>${half(x+px,y+py,tw,h-py*2)}${half(x+px*3+tw,y+py,tw,h-py*2)}<line x1="${x+w/2}" x2="${x+w/2}" y1="${y}" y2="${y+h}" stroke="#AEB7B3" stroke-width="${Math.max(.5,h*.014)}"/><rect x="${x+w/2}" y="${y}" width="${w*.03}" height="${h}" fill="#1B2622" opacity=".06"/>`; };
-    // スマホ: 黒いふちのカメラの画面（机の色のファインダー、黒い帯に白いシャッター）。land=横向き
-    let cid=0;
-    const phone=(x,y,w,h,land,inner)=>{ const b=3, r=land?h*.14:w*.2, sx=x+b, sy=y+b, sw=w-b*2, sh=h-b*2, st=land?Math.max(11,sw*.15):Math.max(11,sh*.2), vw=land?sw-st:sw, vh=land?sh:sh-st, id="tipc"+(++cid), cx=land?sx+vw+st/2:sx+sw/2, cy=land?sy+sh/2:sy+vh+st/2, rr=st*.3;
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#1B2622"/><clipPath id="${id}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${r-b}"/></clipPath><g clip-path="url(#${id})"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#D9C9AE"/><clipPath id="${id}v"><rect x="${sx}" y="${sy}" width="${vw}" height="${vh}"/></clipPath><g clip-path="url(#${id}v)">${inner}</g><rect x="${land?sx+vw:sx}" y="${land?sy:sy+vh}" width="${land?st:sw}" height="${land?sh:st}" fill="#0C1512"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${rr*1.45}" fill="none" stroke="#fff" stroke-width="${rr*.22}"/></g>`; };
-    const badge=(ok)=>`<i class="${ok?"ok":"ng"}"><svg viewBox="0 0 16 16" aria-hidden="true">${ok?`<path d="M4 8.4l2.7 2.7L12 5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M5 5l6 6M11 5l-6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`}</svg></i>`;
-    // 影と反射: 左に濃い影、表の上に白く飛んだ光（数字が見えなくなる）
-    const glare=`<defs><linearGradient id="tipgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="tipgl"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M8 60V16H26C30 30 27 46 34 60Z" fill="#1B2622" opacity=".42"/><path d="M40 12H58L66 58H48Z" fill="url(#tipgb)"/><ellipse cx="51" cy="30" rx="14" ry="11" fill="url(#tipgl)"/>`;
-    body=`<p>きれいに読み取るコツ</p><small>選んだ写真をCloudflareのAIに送って読み取ります。</small><div class="ocr-tipimg">
-      <div class="ok">${badge(true)}<svg viewBox="0 0 180 84" aria-hidden="true">${phone(24,5,132,74,true,card(31,13,99,58))}</svg><b>ホール番号とパーを大きく写してください</b></div>
-      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(22,1,44,68,false,card(27,19,34,19))}</svg><b>小さい</b></div>
-      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,card(13,19,48,32)+glare)}</svg><b>影・反射</b></div>
-      <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,`<g transform="rotate(-15 37 35)">${card(15,22,44,26)}</g>`)}</svg><b>ななめ</b></div></div>
-      <div class="ocr-modes" role="group" aria-label="撮り方">${[["auto","自動"],["full","18H 全体"],["split","18H 分割"]].map(([v,t])=>`<button data-act="ocr-mode" data-v="${v}" aria-pressed="${(o.mode||"auto")===v}">${t}</button>`).join("")}</div>
-      ${o.mode==="split"?"<p class='ocr-msg'>まず1〜9番とOUTの小計を写してください。次に後半を撮ります。</p>":""}
-      <button class="primary" data-act="ocr-go">${o.mode==="split"?"前半を撮る・選ぶ":"写真を撮る・選ぶ"}</button><button data-act="ocr-close">閉じる</button>`; }
-  else if(o.choose) body=`<p>前半と後半のパーが同じです</p><button data-act="ocr-pars" data-count="9">9Hを2周（9Hで登録）</button><button data-act="ocr-pars" data-count="18">18Hで登録</button><button data-act="ocr-close">閉じる</button>`;
-  else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else body=`<p>${o.verifyPar?"パーを確認してください":o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.length}Hのパーを反映する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
-  return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
+  const o=state.ocr;if(!o)return "";
+  const close='<button class="sc-cancel" data-act="ocr-close">閉じる</button>';
+  let body;
+  if(o.busy)body=`<p role="status">${o.turn?"向きを変えて確認中…":"パーを読み取り中…"}</p><div class="ocr-busy"><i class="spin"></i></div>`;
+  else if(o.choose)body=`<p>何ホールで登録しますか？</p><div class="sc-count">${[9,18].map(n=>`<button data-act="ocr-pars" data-count="${n}">${n}Hで登録</button>`).join("")}</div>${close}`;
+  else if(o.verifyPar)body=`<p>読み取り結果</p><div>${esc(o.err)}</div><button class="primary" data-act="ocr-pars">この内容を使う</button>${close}`;
+  else {
+    const title=o.err?"読み取れませんでした":o.front?"後半9Hを読み取る":o.mode==="split"?"前半9Hを読み取る":"もう一度読み取る";
+    const hint=o.err||(o.front?"後半のホール番号とパーを写してください。":o.mode==="split"?"前半のホール番号とパーを写してください。":"ホール番号とパーを大きく写してください。");
+    body=`<p>${title}</p><div class="sc-hint">${esc(hint)}</div>${scanActions()}<small>写真はCloudflare AIに送信します</small>
+      ${o.err&&o.mode!=="split"?'<button data-act="ocr-mode" data-v="split">18Hを前半・後半に分けて撮る</button>':""}${close}`;
+  }
+  return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet sc-dialog" role="dialog" aria-modal="true" aria-label="スコアカードの読み取り" data-stop="1">${body}</div></div>`;
+}
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
   return `<div class="sheet-back" data-act="close-holes"><div class="sheet holes-sheet" data-stop="1"><p>ホール数</p><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
@@ -5720,8 +5765,6 @@ function ocrApplyRes(pars){
   state.ocr=null;render();window.scrollTo({top:0});
 }
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
-const ocrNoteHTML = () => `<div class="ocr-note"><b>ホール数とパーを読み取りました。</b>カードと見比べて確認してください。ヤードは空欄でも保存できます。</div>`;
-
 /* ----- コース ----- */
 function yardTotal(e,key){
   return e.holes.every(h=>h[key]>0)?sum(e.holes,h=>h[key]):"—";
@@ -5731,11 +5774,10 @@ function viewCourses(){
   if(e){
     const keys=["yards"];
     return `<div class="course-form">
-      <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
-      ${e.ocrNote?ocrNoteHTML(e):""}
-      ${state.ocrReady?`<button class="ocr-btn" data-act="ocr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span><b>スコアカードの写真から入れる</b><small>ホール数とパーを自動入力。ヤードは手入力（任意）</small></span></button><input type="file" id="ocr-file" accept="image/*" hidden>`:""}
+      <div class="sc-title"><h2>${e.isNew?"コースを登録":"コースを編集"}</h2>${e.np>1?"":'<button data-act="save-course">保存</button>'}</div>
+      ${scanCard(e)}
       <div class="panel">
-        <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ"></div>
+        <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ" aria-describedby="sc-name-error"><span hidden role="alert" id="sc-name-error">コース名を入力してください</span></div>
         <div class="course-size">ホール数<button class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}</b><small>ホール ›</small></button></div>
       ${e.np>1?`<p class="ocr-note">保存すると先頭の「${esc(e.gn[0])}」だけが残り、${e.gn.slice(1,e.np).map(n=>"「"+esc(n)+"」").join("・")}のヤードは削除されます。</p>`:""}
       </div>
@@ -5751,7 +5793,7 @@ function viewCourses(){
         <div class="yard-line yard-totals"><span>計</span><span>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
       </div></div>
       <div class="err" id="c-err"></div>
-      <div class="navrow"><button class="btn" data-act="cancel-course">キャンセル</button><button class="btn primary" data-act="save-course">保存する</button></div>
+      <div class="navrow"><button class="btn" data-act="cancel-course">キャンセル</button><button class="btn primary" data-act="save-course">コースを保存</button></div>
       ${ocrSheet()}
       ${state.holesSheet?holesSheet():""}
     </div>`;
@@ -5768,8 +5810,10 @@ after.history = () => { const el=$("#h-course"); if(el) el.onchange=()=>{ state.
 after.courses = () => {
   const e=state.courseEdit; if(!e) return;
   ocrCheck();
-  const of=$("#ocr-file"); if(of) of.onchange=()=>{ const f=of.files&&of.files[0]; of.value=""; if(f) ocrRun(f); };
-  const nm=$("#c-name"); nm.oninput=()=>{ e.name=nm.value; };
+  for(const input of document.querySelectorAll("#ocr-file,#ocr-camera")){
+    input.onchange=()=>{const file=input.files?.[0];input.value="";if(file)ocrRun(file)};
+  }
+  const nm=$("#c-name"); nm.oninput=()=>{ e.name=nm.value; if(e.name.trim()){nm.removeAttribute("aria-invalid");$("#sc-name-error").hidden=true} };
   document.querySelectorAll("[data-yd],[data-ydk]").forEach(inp=>inp.oninput=()=>{
     const [i,k]=inp.dataset.ydk?inp.dataset.ydk.split(",").map(Number):[+inp.dataset.yd,0];
     const h=e.holes[i], key=YK[k], v=parseInt(inp.value,10);
@@ -6428,7 +6472,7 @@ document.addEventListener("click", async ev => {
     case "set-holes": setHoles(+b.dataset.n); break;
     case "ocr-pick": state.ocr={tip:true}; render(); break;
     case "ocr-mode": state.ocr={tip:true,mode:b.dataset.v}; render(); break;
-    case "ocr-go": { const f=$("#ocr-file"); if(f) f.click(); break; }
+    case "ocr-camera": case "ocr-go": { const f=$(b.dataset.act==="ocr-camera"?"#ocr-camera":"#ocr-file"); if(f) f.click(); break; }
     case "ocr-pars": if(state.ocr?.parsOnly) ocrApplyRes(state.ocr.parsOnly.slice(0,Number(b.dataset.count)||18)); break;
     case "ocr-close": state.ocr=null; render(); break;
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
@@ -6511,7 +6555,7 @@ document.addEventListener("click", async ev => {
     case "setpar": { const hh=state.courseEdit.holes[+b.dataset.i]; hh.par=+b.dataset.p; if(hh._n) hh._n.p=false; render(); break; }
     case "save-course": {
       const e=state.courseEdit;
-      if(!e.name.trim()){ $("#c-err").textContent="コース名を入れてください"; return; }
+      if(!e.name.trim()){ const nm=$("#c-name");nm.setAttribute("aria-invalid","true");$("#sc-name-error").hidden=false;nm.focus();nm.scrollIntoView({block:"center"});return; }
       if(!e.warned && e.holes.some(h=>needP(h)||(h._n&&h._n.y.some((f,j)=>f&&!h[YK[j]])))){ e.warned=true; $("#c-err").textContent="赤い枠のところは、読み取れませんでした。スコアカードを見て入れてください。このままでよければ、もう一度「保存する」を押してください。"; const r=document.querySelector(".par-grid .need"); if(r) r.scrollIntoView({block:"center",behavior:"smooth"}); return; }
       const c={ id:e.id, name:e.name.trim(), holes:e.holes.map(x=>({par:x.par,yards:x.yards||null})), createdAt:e.createdAt||Date.now() };
       if(e.presetKey) c.presetKey=e.presetKey;
