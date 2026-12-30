@@ -30,4 +30,18 @@ out.agree = j.ok && j.result.yardsSkipped === false && j.result.holes[0].yards[0
 // 何も読めない → エラー
 j = await post(mk(() => "nope", () => "nope"));
 out.none = j.ok === false && j.error === "unreadable";
+let calls=0;
+const failWith = e => ({async run(){calls++;throw e;}});
+j = await post(failWith(new Error("3036: daily free allocation")));
+out.quota = j.error==="quota" && calls===2;
+j = await post(failWith({code:3040}));
+out.busy = j.error==="busy" && calls===4;
+j = await post(failWith(new Error("timeout")));
+out.outage = j.error==="unavailable" && calls===6;
+j = await post({async run(){return {success:false,errors:[{code:3036}]};}});
+out.returnedError = j.error==="quota";
+j = await post(mk(()=>"broken",()=>{throw new Error("3036");}));
+out.parQuota = j.error==="quota";
+j = await post(mk(m=>{if(m.includes("llama"))throw new Error("timeout");return JSON.stringify({yard_columns:["1"],holes:Y.map((y,i)=>({hole:i+1,par:3,yards:[y]})),totals:{par:27,yards:[Y.reduce((a,b)=>a+b,0)]}});},()=>"broken"));
+out.stillReads = j.ok && j.result.holes[3].yards[0]===87;
 console.log(JSON.stringify(out));
