@@ -2460,7 +2460,7 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 "use strict";
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const captureTrial=['43','44','45'].includes(new URLSearchParams(location.search).get('capture'));
+const captureTrial=['43','44','45','46'].includes(new URLSearchParams(location.search).get('capture'));
 const sessionData=new Map()
 const trialStore=captureTrial?{getItem(k){return sessionData.get(k)??null},setItem(k,v){sessionData.set(k,String(v))},removeItem(k){sessionData.delete(k)}}:null
 const LS = {
@@ -2571,7 +2571,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-74-1045";
+const BUILD = "2026-12-74-1046";
 async function checkUpdate(){
   if(captureTrial)return;
   try{
@@ -3122,7 +3122,7 @@ const localLens=(()=>{
  <div id="live"><div id="stage"><canvas id="cv" hidden></canvas><div id="frame" hidden></div></div>
  <div id="tip" role="status">カメラを準備しています</div>
  <footer><button id="turn">標準カメラ</button><input hidden id="nativeTake" type="file" accept="image/*" capture="environment"><button id="snap" disabled aria-label="シャッター"></button><label>写真を選ぶ<input hidden id="file" type="file" accept="image/*"></label></footer>
- <small>枠の縦横は自動です。白枠でも撮れます。</small></div>
+ <small>白枠でも撮れます。緑は構図の目安です。</small></div>
  <div id="still" hidden><div id="photo"></div>
  <p><button id="rotate">↶ 左に90°回転</button>　写真をタップで拡大</p>
  <footer><button id="redo">撮り直す</button><button id="use">写真を見ながら入力</button></footer></div>
@@ -3132,7 +3132,7 @@ const localLens=(()=>{
   const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true
   vid.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;pointer-events:none'
   $('stage').prepend(vid)
-  let wide=false,switchCount=0,stream=null,timer=0,seq=0,last=-1,tick=0,stable=0,shot=null,disposed=false
+  let lastHint="",wide=false,switchCount=0,stream=null,timer=0,seq=0,last=-1,tick=0,stable=0,shot=null,disposed=false
   function lock(msg){stable=0;$('snap').disabled=!stream||vid.readyState<2||vid.paused;$('frame').className='';$('tip').className='';$('tip').textContent=msg}
   function stop(){seq++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;last=-1;lock('カメラを準備しています');$('frame').hidden=true}
   function close(){if(disposed)return;disposed=true;stop();dialog=null;host.remove();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',close);window.removeEventListener('resize',moved)}
@@ -3220,20 +3220,73 @@ function check(w,h,x,y,a,b,img){
    }
   }
  }
+ // Look outwards from the centre. Compare both colour and brightness so that
+ // bright clothing, wood or a tabletop need not be darker than the card.
+ const neutral=(u,v)=>{
+  const i=4*(v*w+u),g=p[i+1]
+  return g-.95*Math.max(Math.abs(p[i]-g),Math.abs(p[i+2]-g),Math.abs(p[i]-p[i+2]))
+ }
+ const mid=[],median=arr=>arr.sort((a,b)=>a-b)[arr.length>>1]
+ for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)mid.push(neutral(Math.round(w/2+i*sw/80),Math.round(h/2+j*sh/80)))
+ const tone=median(mid),cut=tone-30
+ const extent=[]
+ for(let side=0;side<4;side++){
+  const horizontal=side<2,length=horizontal?sw:sh,dir=side%2?1:-1,ends=[]
+  for(let k=-7;k<=7;k++){
+   const sample=d=>horizontal?neutral(Math.floor(w/2+dir*d),Math.floor(h/2+sh*k/60)):neutral(Math.floor(w/2+sw*k/60),Math.floor(h/2+dir*d))
+   let run=0,end=.5
+   for(let d=1;d<length*.5;d++){
+    run=sample(d)<cut?run+1:0
+    if(run>=Math.max(6,length*.023)){end=(d-run+1)/length;break}
+   }
+   ends.push(end)
+  }
+  const pos=median(ends)
+  extent.push({pos,solid:ends.filter(t=>Math.abs(t-pos)<.033).length>=10})
+ }
+ const [west,east,north,south]=extent.map(e=>e.pos)
+ const rw=west+east,rh=north+south
+ const centered=Math.abs(west-east)<.14&&Math.abs(north-south)<.14&&tone>124&&extent.every(e=>e.solid&&e.pos>.08&&e.pos<.48)&&Math.min(rw*sw,rh*sh)>.38*Math.max(rw*sw,rh*sh)
+ const nearEdge=extent.filter(e=>e.solid&&e.pos>=.48).length
+ const unsure='四隅と数字が写っているか確認してください'
+ const small=centered&&!fitted&&Math.max(rw*sw/a,rh*sh/b)<.66
+ if(small){
+  L=Math.round(w/2-west*sw);R=Math.round(w/2+east*sw)
+  T=Math.round(h/2-north*sh);B=Math.round(h/2+south*sh)
+ }
+ // A shadow or an inner grid line can mimic an edge. Check whether the
+ // material continues right to the image boundary in several directions.
+ let reaches=0
+ for(let k=0;k<4;k++){
+  const vertical=k<2
+  let similar=0
+  for(let j=0;j<25;j++){
+   const f=.23+j*.022
+   const sample=d=>{
+    const t=k%2?1-d:d
+    return neutral(Math.floor(sx+sw*(vertical?t:f)),Math.floor(sy+sh*(vertical?f:t)))
+   }
+   const outer=median([sample(.005),sample(.012),sample(.018)])
+   const inner=median([sample(.055),sample(.075),sample(.10)])
+   if(outer>84&&Math.abs(outer-inner)<32)similar++
+  }
+  if(similar>=14)reaches++
+ }
+
  let A=R-L,H=B-T
- if(A<.36*a||H<.36*b||lines.length<10)return '白いカードを枠の中央に置いてください'
- if(bg>170&&paperTone-bg<16&&A>sw*.95&&H>sh*.95)return 'カード全体を暗い台の上に置いてください'
- if(L<sx+3||T<sy+3||R>sx+sw-4||B>sy+sh-4)return '少し離れて、カード全体を入れてください'
+ const bounded=L>=sx+3&&T>=sy+3&&R<=sx+sw-4&&B<=sy+sh-4&&lines.length>=10
+ if(!fitted&&!small&&!bounded){
+  if((reaches>=2||nearEdge>=2||borders.filter(Boolean).length>=3)&&tone>110&&paperTone-tone<55&&middle[20]<paperTone-20)return '少し離れて、四隅を入れてください'
+  return unsure
+ }
+ if(A<.2*sw||H<.2*sh)return unsure
  if(Math.max(A/H,H/A)>1.13&&wide!==(A>H)){
   if(++switchCount>=2){wide=A>H;switchCount=0}
   return '枠を合わせています'
  }
  switchCount=0
- let sides=lines.filter(z=>z[2]>T+H*.2&&z[2]<B-H*.2)
- let i=sides[Math.floor(sides.length*.12)],j=sides[Math.floor(sides.length*.88)]
- if(!fitted&&(!i||!j||Math.max(Math.abs(i[0]-j[0]),Math.abs(i[1]-j[1]))>H*.085))return 'カードの真上から水平にしてください'
- if(L<x-.055*a||R>x+1.055*a||T<y-.055*b||B>y+1.055*b)return '少し離れて、枠の中央に合わせてください'
- if(A<a*.42||H<b*.42)return 'もう少し近づいてください'
+ if(Math.max(A/a,H/b)<.66)return 'もう少し近づいてください'
+ if(L<x-.055*a||R>x+1.055*a||T<y-.055*b||B>y+1.055*b)return 'カードを枠の中央に合わせてください'
  let edges=0,sharp=0,white=0,means=[],detail=[]
  for(let k=0;k<4;k++){let z=0,c=0,contrast=0
  for(let v=Math.ceil(T+H*.23);v<B-H*.08;v++)for(let u=Math.ceil(L+A*(.04+.23*k));u<L+A*(.27+.23*k);u++){
@@ -3242,10 +3295,10 @@ function check(w,h,x,y,a,b,img){
  means.push(z/Math.max(c,1));detail.push(contrast)}
  const range=Math.max(...means)-Math.min(...means)
  const shadow=means.indexOf(Math.min(...means))
- if(range>49&&(range>95||means[shadow]<120||detail[shadow]<n*.003))return '影がかからない向きにしてください'
+ if(range>49&&(range>95||means[shadow]<120||detail[shadow]<n*.003))return '影で数字が隠れていないか確認してください'
  if(sum/n<115)return 'もう少し明るくしてください'
  if(white/n>.93&&sharp/n<.005)return '光が反射しています'
- if(edges/n<.008||sharp/n<.002||sharp/edges<.06)return '数字にピントを合わせてください'
+ if(edges/n<.008||sharp/n<.002||sharp/edges<.06)return '数字がくっきり見えるか確認してください'
  return ''
 }
 
@@ -3261,9 +3314,14 @@ function check(w,h,x,y,a,b,img){
    const cv=$('cv');if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}else ctx.clearRect(0,0,w,h);ctx.drawImage(vid,sx,sy,sw,sh)
    $('frame').hidden=false;Object.assign($('frame').style,{left:x/w*100+'%',top:y/h*100+'%',width:a/w*100+'%',height:b/h*100+'%'})
    let status=check(w,h,x,y,a,b,[sx,sy,sw,sh])
-   if(status){lock(status);return}
+   if(status){
+    if(status!==lastHint){lastHint=status;lock('四隅と数字を確認してください')}
+    else if($('snap').disabled||$('tip').textContent!==status)lock(status)
+    return
+   }
+   lastHint=''
    let ok=++stable>=2
-   $('snap').disabled=false;$('frame').className=ok?'ok':'';$('tip').className=ok?'ready':'';$('tip').textContent=ok?'✓ 撮影できます':'そのまま止めてください'
+   $('snap').disabled=false;$('frame').className=ok?'ok':'';$('tip').className=ok?'ready':'';$('tip').textContent=ok?'✓ カードが枠に収まっています':'そのまま止めてください'
   }
   function show(src,w,h){
    const c=document.createElement('canvas'),s=Math.min(1,4096/Math.max(w,h),Math.sqrt(12500000/(w*h)));c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(src,0,0,c.width,c.height)
