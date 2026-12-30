@@ -3090,14 +3090,13 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .grp-card.export .snake-game .rs-n{font-size:13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4}
 .grp-card.export .snake-game .rs-c{display:none}
 .grp-card.export .snake-game .rs-row b{width:auto;text-align:center}
-.sc-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
-.sc-title button{border:0;border-radius:24px;height:40px;padding:0 19px;font:inherit;font-size:15px;font-weight:700;color:white;background:#087858}
+.sc-title{margin:6px 0 12px}
 .course-form #c-name[aria-invalid=true]{border:1px solid #b63523}
 .course-form #sc-name-error{color:#a32b1d;font-size:13px}
 .course-form h2{font-size:20px;margin:0;letter-spacing:.02em}
 .sc-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#0b4036,#12614d);color:#fff;border-radius:18px;padding:14px 13px 10px;box-shadow:0 4px 10px #07372b12}
-.sc-hero .sc-art{position:absolute;z-index:-1;right:0;top:0;width:174px;height:83px;mask-image:linear-gradient(to right,transparent,#000 58%);-webkit-mask-image:linear-gradient(to right,transparent,#000 58%)}
-.sc-head{display:grid;gap:3px;margin:0 0 12px 2px;line-height:1.42}
+.sc-hero .sc-art{position:absolute;z-index:-1;right:0;top:0;width:200px;height:90px;--fade:linear-gradient(to right,transparent 14%,#000 62%);mask-image:var(--fade);-webkit-mask-image:var(--fade)}
+.sc-head{display:grid;gap:3px;margin:0 0 18px 2px;line-height:1.42}
 .sc-head strong{font-size:clamp(15px,4.45vw,18px)}
 .sc-head span{font-size:13px;color:#daf4e7}
 .sc-actions,.sc-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -3127,7 +3126,7 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .sc-count button{height:58px;font-size:17px}
 .sc-dialog .sc-cancel{background:none;border:none;color:var(--rec-muted);height:44px}
 .course-form .sc-actions button:active,.sc-count button:active,.sc-success button:active{opacity:.72}
-@media(max-width:360px){.sc-hero .sc-art{right:-24px}.sc-hero small{font-size:10px}.course-form .sc-actions button{font-size:14px}.course-form .par-cell,.course-form .yard-line{grid-template-columns:23px var(--par-width) minmax(0,1fr)}}
+@media(max-width:360px){.sc-hero .sc-art{width:171px;height:77px;--fade:linear-gradient(to right,transparent 20%,#000 64%)}.sc-hero small{font-size:10px}.course-form .sc-actions button{font-size:14px}.course-form .par-cell,.course-form .yard-line{grid-template-columns:23px var(--par-width) minmax(0,1fr)}}
 </style>
 
 </head>
@@ -3280,7 +3279,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1004";
+const BUILD = "2026-12-125-1005";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5717,16 +5716,41 @@ function scanCard(e){
   const inputs='<input type="file" id="ocr-camera" accept="image/*" capture="environment" hidden><input type="file" id="ocr-file" accept="image/*" hidden>';
   if(e.ocrNote)return inputs+`<div class="sc-success" role="status">${scanIcon('<circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/>')}読み取り完了<button data-act="ocr-pick">再読み取り</button></div>`;
   return inputs+`<section class="sc-hero">
-    <svg class="sc-art" viewBox="0 0 174 83" aria-hidden="true">
-     <circle cx="131" cy="24" r="30" fill="#ffffff" opacity=".055"/>
-     <path d="M0 78Q38 32 85 43T174 20V83H0" fill="#287964"/>
-     <path d="M0 83Q44 67 95 47T174 45V83" fill="#39a57c"/>
-     <path d="M0 83Q76 43 174 65V83" fill="#83c893"/>
-     <ellipse cx="118" cy="60" rx="38" ry="7" fill="#bcdf9d"/>
-     <ellipse cx="114" cy="60" rx="5" ry="1.6" fill="#114c40"/>
-     <path d="M114 59V10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-     <path d="M115 11l26 8-26 8" fill="#ff983f"/>
-     <circle cx="93" cy="61" r="3.3" fill="white"/>
+    <svg class="sc-art" viewBox="0 0 200 90" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="scSky" x2=".25" y2="1"><stop stop-color="#124b4b"/><stop offset=".36" stop-color="#4c9886"/><stop offset=".61" stop-color="#f7d793"/></linearGradient>
+        <linearGradient id="scLawn" x2=".2" y2="1"><stop stop-color="#d1ed75"/><stop offset="1" stop-color="#3ab586"/></linearGradient>
+        <linearGradient id="scFlag"><stop stop-color="#ffac39"/><stop offset=".52" stop-color="#ff691f"/><stop offset="1" stop-color="#ffc657"/></linearGradient>
+        <radialGradient id="scBall" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#f8fffa"/><stop offset="1" stop-color="#9ecac4"/></radialGradient>
+        <clipPath id="scGreen"><path d="M58 77Q77 56 120 53T198 59Q222 66 179 78T58 77"/></clipPath>
+        <path id="scPine" d="M0 0l-3 8 1.6-.5L-5 14l2.6-1L-7 21h6v4h2v-4h6l-4.6-8L5 14 1.4 7.5 3 8Z"/>
+      </defs>
+      <path fill="url(#scSky)" d="M0 0h200v90H0z"/>
+      <circle cx="115" cy="31" r="15" fill="#ffe4a1"/>
+      <path d="M54 30h51l-22-2zm49 5h31l-23-1zm64-9h43l-19-2z" fill="#fff3cf" opacity=".75"/>
+      <path d="M0 48L62 22l38 16 25-7 21 7 34-15 20 9v37H0" fill="#438376"/>
+      <path d="M0 56L72 31l43 16 23-6 15 3 47-15v39H0" fill="#206255"/>
+      <g fill="#103f3b">
+        <use href="#scPine" transform="translate(181 32) scale(.82)"/><use href="#scPine" x="192" y="23"/><use href="#scPine" transform="translate(172 39) scale(.5)"/>
+        <use href="#scPine" x="80" y="30"/><use href="#scPine" transform="translate(91 39) scale(.64)"/>
+        <path d="M0 44Q120 64 200 41v49H0"/>
+      </g>
+      <path d="M0 77Q80 44 140 49T200 47V90H0" fill="#258c5d"/>
+      <path d="M56 66Q87 51 118 51Q85 57 80 68T129 85H0Z" fill="#76bc57"/>
+      <path d="M72 64q14-9 31-8l-16 5q-24 13-15 3" fill="#ffe5ae"/>
+      <g clip-path="url(#scGreen)">
+        <path d="M48 49h160v41H48z" fill="url(#scLawn)"/>
+        <path d="M118 50 40 87h29l59-37h10L99 87h32l16-37h9l5 37h32l-28-37h10l46 33V50" fill="#166a4b" opacity=".16"/>
+      </g>
+      <path d="m148 64 36 11 3-1-37-10z" fill="#196956" opacity=".55"/>
+      <ellipse cx="148" cy="64" rx="5" ry="1.7" fill="#124739"/>
+      <path d="M148 64V9" stroke="#fffcec" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M148 62V46" stroke="#123d36" stroke-width="2.2"/>
+      <path d="M149 10c13-6 21 8 34 3-9 12-21 5-34 15Z" fill="url(#scFlag)"/>
+      <path d="M149 10c13-6 21 8 34 3" stroke="#ffd780" stroke-width="1.2"/>
+      <ellipse cx="126" cy="70" rx="7" ry="1.6" fill="#12543a" opacity=".5"/>
+      <circle cx="123" cy="66" r="4.8" fill="url(#scBall)"/>
+      <path d="M0 82Q48 63 112 80T200 70V90H0" fill="#0c5944"/>
     </svg>
     <div class="sc-head"><strong>スコアカードを読み取る</strong><span>ホール数とパーを自動入力</span></div>
     ${scanActions()}
@@ -5774,7 +5798,7 @@ function viewCourses(){
   if(e){
     const keys=["yards"];
     return `<div class="course-form">
-      <div class="sc-title"><h2>${e.isNew?"コースを登録":"コースを編集"}</h2>${e.np>1?"":'<button data-act="save-course">保存</button>'}</div>
+      <div class="sc-title"><h2>${e.isNew?"コースを登録":"コースを編集"}</h2></div>
       ${scanCard(e)}
       <div class="panel">
         <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ" aria-describedby="sc-name-error"><span hidden role="alert" id="sc-name-error">コース名を入力してください</span></div>
