@@ -3242,7 +3242,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1000";
+const BUILD = "2026-12-125-1001";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5625,77 +5625,6 @@ const OCR_ERR = {
   busy:"読み取りが混み合っています。少し待ってお試しください。",
   unavailable:"今は写真を読み取れません。時間をおいてお試しください。",
   unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
-// サーバーがホールを振り直すため、OUTの行が混ざった兆候も端末でチェックする。
-function ocrProblem(r, expected){
-  const hs=r?.holes, n=hs?.length;
-  if(!Array.isArray(hs)||!n||n>18||!Array.isArray(r.cols)||r.cols.length>4||
-     hs.some((h,i)=>!h||!Array.isArray(h.yards)||h.yards.length!==r.cols.length||
-       (h.hole!=null&&h.hole!==i+1)||(h.par!=null&&![3,4,5].includes(h.par))||
-       h.yards.some(y=>y!=null&&(!Number.isInteger(y)||y<15||y>700)))) return "unsure";
-  if(expected && n!==expected) return "length";
-  // 空欄がある場合も残りの合計が取り得る範囲か確かめる。
-  const t=r.totals||{}, pars=hs.map(h=>h.par);
-  function possible(values,total,lo,hi){
-    if(total==null) return true;
-    const missing=values.filter(v=>v==null).length;
-    const rest=total-values.reduce((s,v)=>s+(v??0),0);
-    return Number.isInteger(total)&&rest>=lo*missing&&rest<=hi*missing;
-  }
-  if(n===18 && hs[9].par==null && hs[9].yards.every(y=>y==null)) return "row";
-  if(!pars.some(Boolean)) return "unsure";
-  if(!possible(pars,t.par,3,5)) return "par";
-  for(let k=0;k<r.cols.length;k++){
-    const ys=hs.map(h=>h.yards[k]), a=t.first?.[k], b=t.second?.[k], mid=Math.ceil(n/2);
-    const front=ys.slice(0,mid), back=ys.slice(mid);
-    const fits=(v,sum)=>possible(v,sum,15,700);
-    const both=a!=null&&b!=null&&n>1;
-    if(n===18 && (!fits(front,a)||!fits(back,b))) return "row";
-    // 自動判定では、印刷の総計だけを誤読しても独立した両小計が全て一致すれば採用。
-    // 分割撮影では9Hの小計を必ず照合。欠損した値を矛盾する計から補わない。
-    const verified=both && !ys.includes(null) && fits(front,a) && fits(back,b);
-    if(!fits(ys,t.yards?.[k]) && !(verified && expected!==9)) return n===18?"row":"half";
-    if(n===18 && both && !verified && t.yards?.[k]!=null && a+b!==t.yards[k]) return "row";
-  }
-  return "";
-}
-// 距離だけに矛盾があり、全ホールのパーが印刷の合計と一致する場合だけ提案する。
-function ocrParsOnly(r){
-  if(!r || r.holes.some(h=>h.par==null) || r.holes.reduce((s,h)=>s+h.par,0)!==r.totals?.par) return null;
-  return {cols:[],holes:r.holes.map(({hole,par})=>({hole,par,yards:[]})),totals:{par:r.totals.par},yardsSkipped:true};
-}
-function ocrJoin(a,b){
-  // 両方を読めても、ティーの並びが違うときは混ぜない。
-  if(a.cols.length!==b.cols.length || a.cols.some((x,k)=>String(x).trim().toLowerCase()!==String(b.cols[k]).trim().toLowerCase())) return null;
-  const holes=a.holes.concat(b.holes).map((h,i)=>({...h,hole:i+1}));
-  const first=a.totals?.yards||[], second=b.totals?.yards||[];
-  // 別々の小計から算出した値を独立した総計として使わない。
-  return {cols:a.cols.slice(),holes,totals:{first,second,yards:[]},yardsSkipped:!a.cols.length};
-}
-// 横長の表で数字が欠けたときは、周囲に余白を足してもう一度だけ読む。
-function ocrMargin(src){return new Promise((ok,ng)=>{
-  const im=new Image();
-  im.onerror=()=>ng(new Error("img"));
-  im.onload=()=>{ try{
-    const c=document.createElement("canvas"),w=im.width,h=im.height;
-    if(w<=3*h) return ok(null);
-    c.width=w; c.height=Math.max(h,Math.ceil(w/3));
-    const ctx=c.getContext("2d");
-    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,c.height);
-    ctx.drawImage(im,0,Math.floor((c.height-h)/2));
-    ok(c.toDataURL("image/jpeg",.9));
-  }catch(e){ng(e);} };
-  im.src=src;
-});}
-
-// 読み直した値は、元のパーと既知の距離を保ち、列別の合計まで一致するときだけ採用する。
-function ocrRetryMatches(a,b){
-  if(ocrProblem(b,a.holes.length) || !b.cols.length || !b.parOk || b.holes.some(h=>h.par==null)) return false;
-  if(a.cols.length && (a.cols.length!==b.cols.length || (a.cols.length>1 && a.cols.some((c,k)=>c!==b.cols[k])))) return false;
-  if(!a.holes.every((h,i)=>h.par===b.holes[i].par && h.yards.every((v,k)=>v==null||v===b.holes[i].yards[k]))) return false;
-  return b.cols.every((_,k)=>b.holes.every(h=>h.yards[k]!=null) &&
-    sum(b.holes,h=>h.yards[k])===b.totals?.yards?.[k] &&
-    (!a.cols.length || !a.holes.some(h=>h.yards[k]==null) || a.totals?.yards?.[k]==null || a.totals.yards[k]===b.totals.yards[k]));
-}
 async function ocrRun(file){
   const edit=state.courseEdit, mode=state.ocr?.mode||"auto", front=state.ocr?.front;
   if(!edit||state.ocr?.busy) return;
@@ -5704,8 +5633,8 @@ async function ocrRun(file){
   let job;
   const current=()=>state.courseEdit===edit&&state.ocr===job;
   const busy=turn=>{state.ocr=job={busy:true,turn};render();};
-  let parsOnly=null, conflict=false, previousColumns=0;
-  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err,parsOnly:conflict?null:parsOnly};render();}};
+  
+  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err};render();}};
   busy(false);
   try{
     const img=await ocrPrep(file); let j={},issue="";
@@ -5716,87 +5645,34 @@ async function ocrRun(file){
       if(q) busy(true);
       const image=q?await ocrTurn(img,q):img;
       if(!current()) return;
-      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
+      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,scope:"par"})});
       j=await r.json().catch(()=>({}));
       if(!current()) return;
       if(!j.ok){ if(!["unsure","unreadable"].includes(j.error)) return fail(OCR_ERR[j.error]||"読み取れませんでした。"); continue; }
-      issue=ocrProblem(j.result,expected);
-      // 回転でティーの列が消えても、残った列の合計だけは合う場合がある。
-      if(q && !issue && j.result.cols.length && j.result.cols.length<previousColumns){
-        parsOnly=null;
-        return fail("距離の列数が一致しません。使う列と合計を一緒に写してください。");
+      const hs=j.result?.holes;
+      if(!Array.isArray(hs)||!hs.length||hs.length>18||hs.some((h,i)=>h?.hole!==i+1||![3,4,5].includes(h.par))) continue;
+      if(expected&&hs.length!==expected){issue="length";continue}
+      if(j.result.totals?.par!=null&&sum(hs,h=>h.par)!==j.result.totals.par)continue;
+      const pars=hs.map(h=>h.par);
+      if(mode==="split"&&!front){state.ocr={mode,front:pars,firstImage:img};render();return}
+      const all=front?front.concat(pars):pars;
+      if(mode==="auto"&&all.length===18&&all.slice(0,9).every((p,i)=>p===all[i+9])){
+        state.ocr={choose:true,parsOnly:all};render();return
       }
-      if(issue==="row" || issue==="half" || issue==="par"){
-        previousColumns=Math.max(previousColumns,j.result.cols.length);
+      if(q&&mode!=="split"){
+        state.ocr={mode,parsOnly:all,verifyPar:true,err:all.length+"H・合計パー"+all.reduce((a,b)=>a+b,0)+"です。カードと合っていますか？"};render();return
       }
-      const first=j.result;
-      if(!q && mode==="auto" && (!issue||issue==="half") && first.holes.length===9 && first.parOk &&
-          (!first.cols.length || issue || first.holes.some(h=>h.yards.includes(null)))){
-        const padded=await ocrMargin(img).catch(()=>null);
-        if(!current()) return;
-        if(padded){
-          turns.pop(); // 向きの変更を含め、最大3回のまま。
-          busy("margin");
-          let extra;
-          try{
-            const reply=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:padded})});
-            extra=await reply.json();
-          }catch{} // 通信できなくても、最初の結果を失わない。
-          if(!current()) return;
-          if(extra?.ok && ocrRetryMatches(first,extra.result)){ j=extra; issue=""; }
-          else if(issue && ["limit","quota","busy","unavailable","server","not_ready"].includes(extra?.error)) return fail(OCR_ERR[extra.error]);
-        }
-      }
-      if(mode!=="split" && (issue==="half"||issue==="row") && j.result.cols.length){
-        const candidate=ocrParsOnly(j.result);
-        if(candidate && parsOnly && JSON.stringify(candidate.holes)!==JSON.stringify(parsOnly.holes)) conflict=true;
-        if(candidate) parsOnly=candidate;
-      }
-      if(!issue && j.result.cols.length){
-        const {holes,cols}=j.result;
-        // 実写で全18ホール104yd、合計も一致する誤読があった。
-        if(holes.length>=6 && holes.every(h=>h.yards.every((y,k)=>y!=null && y===holes[0].yards[k]))){
-          parsOnly=null;
-          return fail("全ホールが同じ距離に見えます。表を大きく撮り直すか、手で入力してください。");
-        }
-        const labels=cols.map(c=>String(c).trim().toLowerCase());
-        if(j.result.parOk===false && new Set(labels).size<labels.length){
-          parsOnly=null;
-          return fail("同じ列名があり、パーを確認できません。使うコースの表だけを撮ってください。");
-        }
-      }
-      if(!issue && front){
-        const joined=ocrJoin(front,j.result);
-        if(!joined) issue="cols";
-        else if(joined.cols.length && ocrRepeat(joined)) issue="same";
-        else { issue=ocrProblem(joined,18); j.result=joined; }
-      }
-      if(issue) continue;
-      if(mode==="split"&&!front){ state.ocr={mode,front:j.result,firstImage:img}; render(); return; }
-      if(!j.result.cols.length && j.result.holes.some(h=>h.par==null)){
-        parsOnly=null;
-        return fail("パーに読めない箇所があります。表を正面から大きく撮ってください。");
-      }
-      if(q && mode!=="split" && !j.result.cols.length){
-        const r=j.result;
-        state.ocr={mode,parsOnly:r,verifyPar:true,err:`${r.holes.length}H・パー${sum(r.holes,h=>h.par||0)}と読み取りました。カードと違う場合は、表だけを大きく撮り直してください。`};
-        render(); return;
-      }
-      ocrApplyRes(j.result,mode!=="auto"); return;
+      ocrApplyRes(all);return
     }
-    fail(({length:expected===18?"18ホール全部を確認できません。前半と後半を別々に撮ることもできます。":"9ホール分だけを大きく写してください。",half:mode==="split"?"距離と小計が一致しません。9ホール分とその小計だけを写してください。":"距離と合計が一致しません。合計欄を含めて撮り直してください。",row:"後半の並びや距離を確認できません。OUT・INの行も含めて撮り直してください。",par:"パーの数字が一致しません。表を大きく写してください。",cols:"前半と後半の距離の列が違います。同じ列が入るように撮ってください。",same:"前半と後半が同じです。10〜18番の写真を選んでください。"})[issue]||OCR_ERR[j.error]||OCR_ERR.unsure);
+    fail(issue==="length"?(expected===18?"18ホール全体を写すか、前半と後半を分けて撮ってください。":"9ホール分だけを写してください。"):OCR_ERR[j.error]||OCR_ERR.unsure);
   }catch(e){ fail("読み取りに失敗しました。写真と通信状態を確かめてください。"); }
 }
 
 /* 9ホールしかないコースのスコアカードを「同じ表を2つ並べて18H」にしてあることがある → 前半と後半が全部同じなら、9ホールのコースとして入れられる */
-function ocrRepeat(r){ const N=r.holes.length, H=N/2; if(N%2||N<6) return false;
-  if(!r.holes.some(h=>h.yards.some(y=>y!=null))) return false;   // ヤードがない（パーだけ読んだ）ときは、パーがたまたま同じ並びの18ホールかもしれないので、9ホールにしない
-  return r.holes.slice(0,H).every((h,i)=>{ const g=r.holes[i+H]; return h.par===g.par && h.yards.every((y,k)=>y===g.yards[k]); }); }
-const ocrHalf = o => !!(o.res && ocrRepeat(o.res));   // たまたま全部同じ、ということはないので、選ばせずに9ホールにする（あとでホール数を18にすれば後半も入る）
 function ocrSheet(){
   const o=state.ocr; if(!o) return ""; let body;
   if(o.front&&!o.busy&&!o.err){
-    body=`<p>前半9ホールを読み取りました</p><p class="ocr-msg">次は10〜18番とINの小計を写してください。距離の列は前半と同じ順で入れてください。</p><button data-act="ocr-go">後半を撮る・選ぶ</button><button data-act="ocr-close">中止する</button>`;
+    body=`<p>前半9ホールを読み取りました</p><p class="ocr-msg">次は後半のホール番号とパー、INの小計を写してください。</p><button data-act="ocr-go">後半を撮る・選ぶ</button><button data-act="ocr-close">中止する</button>`;
   } else if(o.tip){
     // 絵: 線画のスマホの中に、真ん中に折り目のある1枚のスコアカード。○は横向きで画面いっぱい、×は「小さい・影や反射・ななめ」
     // スコアカード: 1枚の紙の真ん中に折り目、左右に表（ピンクの見出し・紺のホール番号・色つきのヤードの列・赤いパーの列・書きこむ欄）
@@ -5816,50 +5692,35 @@ function ocrSheet(){
     // 影と反射: 左に濃い影、表の上に白く飛んだ光（数字が見えなくなる）
     const glare=`<defs><linearGradient id="tipgb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="tipgl"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M8 60V16H26C30 30 27 46 34 60Z" fill="#1B2622" opacity=".42"/><path d="M40 12H58L66 58H48Z" fill="url(#tipgb)"/><ellipse cx="51" cy="30" rx="14" ry="11" fill="url(#tipgl)"/>`;
     body=`<p>きれいに読み取るコツ</p><div class="ocr-tipimg">
-      <div class="ok">${badge(true)}<svg viewBox="0 0 180 84" aria-hidden="true">${phone(24,5,132,74,true,card(31,13,99,58))}</svg><b>スマホを横向きにして、表を画面いっぱいに</b></div>
+      <div class="ok">${badge(true)}<svg viewBox="0 0 180 84" aria-hidden="true">${phone(24,5,132,74,true,card(31,13,99,58))}</svg><b>ホール番号とパーを大きく写してください</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(22,1,44,68,false,card(27,19,34,19))}</svg><b>小さい</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,card(13,19,48,32)+glare)}</svg><b>影・反射</b></div>
       <div class="ng">${badge(false)}<svg viewBox="0 0 88 70" aria-hidden="true">${phone(7,12,74,46,true,`<g transform="rotate(-15 37 35)">${card(15,22,44,26)}</g>`)}</svg><b>ななめ</b></div></div>
       <div class="ocr-modes" role="group" aria-label="撮り方">${[["auto","自動"],["full","18H 全体"],["split","18H 分割"]].map(([v,t])=>`<button data-act="ocr-mode" data-v="${v}" aria-pressed="${(o.mode||"auto")===v}">${t}</button>`).join("")}</div>
       ${o.mode==="split"?"<p class='ocr-msg'>まず1〜9番とOUTの小計を写してください。次に後半を撮ります。</p>":""}
       <button class="primary" data-act="ocr-go">${o.mode==="split"?"前半を撮る・選ぶ":"写真を撮る・選ぶ"}</button><button data-act="ocr-close">閉じる</button>`; }
-  else if(o.busy) body=`<p>${o.turn==="margin"?"距離をもう一度確認しています":o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else body=`<p>${o.verifyPar?"パーを確認してください":o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.holes.length}Hのパーだけ入力する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
+  else if(o.choose) body=`<p>前半と後半のパーが同じです</p><button data-act="ocr-pars" data-count="9">9Hを2周（9Hで登録）</button><button data-act="ocr-pars" data-count="18">18Hで登録</button><button data-act="ocr-close">閉じる</button>`;
+  else if(o.busy) body=`<p>${o.turn?"向きを変えて読み直しています":"写真を読み取っています"}<small>${o.turn?"もう少しかかります":"10〜20秒かかります"}</small></p><div class="ocr-busy"><i class="spin"></i></div>`;
+  else body=`<p>${o.verifyPar?"パーを確認してください":o.parsOnly?"パーの合計は一致しました":"読み取れませんでした"}</p><p class="muted ocr-msg">${esc(o.err||"")}</p>${o.parsOnly?`<button class="primary" data-act="ocr-pars">${o.parsOnly.length}Hのパーを反映する</button>`:""}<button data-act="ocr-go">${o.front?"後半を撮り直す":"撮り直す"}</button><button data-act="ocr-mode" data-v="split">18Hを前半から分けて撮る</button><button data-act="ocr-close">閉じる</button>`;
   return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet" data-stop="1">${body}</div></div>`; }
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
   return `<div class="sheet-back" data-act="close-holes"><div class="sheet holes-sheet" data-stop="1"><p>ホール数</p><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
 function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
   e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
-/* 読み取った結果を、そのままコース編集に入れる。読めなかった数字（空欄）は赤い枠にする。
-   印刷の合計は画面には出さず、裏の計算に使う: 列の中の抜けが1か所だけなら、合計から引き算で出して入れる（赤い枠のまま、確認してもらう） */
-function ocrApplyRes(res,keep18=false){
-  const e=state.courseEdit; if(!e) return; const half=!keep18&&ocrHalf({res}), N=half?res.holes.length/2:res.holes.length;
-  if(N<1||N>18){ state.ocr={err:`ホール数が${N}になっています。表の全体が写るように撮り直してください。`}; render(); return; }
-  // 距離がヤードとメートルの併記なら、メートルの列を別ティーとして保存しない。
-  const metric=c=>/^(?:met(?:er|re)s?|メートル)$/i.test(String(c).normalize("NFKC").trim());
-  const use=res.cols.map((_,k)=>k).filter(k=>!metric(res.cols[k])).slice(0,4), names=res.cols.map((c,k)=>c||GN_DEF[k]), T=res.totals||{};
-  const fillOne=(vals, lo, hi, total)=>{ const ids=[]; for(let i=lo;i<hi;i++) ids.push(i); const nulls=ids.filter(i=>vals[i]==null); if(nulls.length!==1||total==null) return;
-    const v=total-ids.reduce((a,i)=>a+(vals[i]||0),0); if(v>=15&&v<=700) vals[nulls[0]]=v; };
-  const cols=use.map(k=>{ const vals=res.holes.map(h=>h.yards[k]), was=vals.map(v=>v==null), sure=vals.map(()=>false);
-    if(half) fillOne(vals,0,N,(T.first||[])[k]);
-    else { const h=Math.ceil(N/2), byHalf=vals.slice(), byTot=vals.slice();
-      if(N>=2){ fillOne(byHalf,0,h,(T.first||[])[k]); fillOne(byHalf,h,N,(T.second||[])[k]); } fillOne(byTot,0,N,(T.yards||[])[k]);
-      // 前半・後半の計から出した数字と、全体の合計から出した数字が同じなら、確かな数字として入れる（赤い枠にしない）
-      vals.forEach((v,i)=>{ if(v!=null) return; const a=byHalf[i], b=byTot[i]; if(a!=null&&b!=null){ if(a===b){ vals[i]=a; sure[i]=true; } } else if(a!=null||b!=null) vals[i]=a!=null?a:b; }); }
-    return {vals, was, sure}; });
-  const full=res.holes.map((h,i)=>{ const x={par:h.par||3, yards:null, _n:{p:h.par==null, y:[]}}; cols.forEach((c,j)=>{ x[YK[j]]=c.vals[i]||null; x._n.y[j]=c.was[i]&&!c.sure[i]; }); return x; });   // 全ホール分を覚えておく（あとでホール数を増やすと戻る）
-  // 登録済みの距離が空欄になる写真は反映しない。
-  if(!e.isNew && e.holes.some((h,i)=>YK.slice(0,e.np||1).some(k=>h[k]>0 && (i>=N || !full[i][k])))){
-    state.ocr={err:"登録済みの距離をすべて読み取れませんでした。元の入力を残しました。"};
-    render(); return;
+function ocrApplyRes(pars){
+  const e=state.courseEdit;if(!e)return;
+  const all=(e.all||[]).slice();
+  e.holes.forEach((h,i)=>{all[i]=h});
+  if(all.slice(pars.length,e.holes.length).some(h=>YK.some(k=>h?.[k]>0))){
+    state.ocr={err:"読み取ったホール数が少ないため、入力済みのヤードを残して変更を取り消しました。全ホールを写してください。"};render();return
   }
-  e.holes=full.slice(0,N); e.np=Math.max(1,use.length); e.two=e.np>1; e.gn=gnFull(use.map(k=>names[k])); e.all=full; e.warned=false;
-  const sl=e.holes;
-  e.ocrNote={ metric:res.cols.some(metric), readCols:use.length, repeat:half, blanks:sl.some(h=>h._n.p||h._n.y.some((f,j)=>f&&!h[YK[j]])), filled:sl.some(h=>h._n.y.some((f,j)=>f&&h[YK[j]])), noYards:!!res.yardsSkipped||!use.length };
-  state.ocr=null; render(); window.scrollTo({top:0}); }
+  pars.forEach((par,i)=>{all[i]={yards:null,...all[i],par}});
+  e.all=all;e.holes=all.slice(0,pars.length);e.ocrNote=true;e.warned=false;
+  state.ocr=null;render();window.scrollTo({top:0});
+}
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
-const ocrNoteHTML = e => `<div class="ocr-note"><b>写真から入れました。</b>${e.ocrNote.metric?"メートルの列は除きました。":""}スコアカードと見比べて、違う数字は直してください。${e.ocrNote.blanks?"<br>読み取れなかった数字は、赤い枠にしてあります。":""}${e.ocrNote.filled?"<br>合計から計算して入れた数字も、赤い枠です。スコアカードで確かめてください。":""}${e.ocrNote.noYards?"<br>パーだけを入れました（ヤードは入れていません）。ヤードは記録画面に出すための数字で、入れなくても記録と分析はできます。":""}${e.ocrNote.repeat?"<br>前半と後半が同じ数字なので、9ホールのコースとして入れました（ホール数を18にすると、後半も入ります）。":""}</div>`;
+const ocrNoteHTML = () => `<div class="ocr-note"><b>ホール数とパーを読み取りました。</b>カードと見比べて確認してください。入力済みのヤードは変わりません。</div>`;
 
 /* ----- コース ----- */
 function yardTotal(e,key){
@@ -5872,11 +5733,11 @@ function viewCourses(){
     return `<div class="course-form">
       <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
       ${e.ocrNote?ocrNoteHTML(e):""}
-      ${state.ocrReady?`<button class="ocr-btn" data-act="ocr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span><b>スコアカードの写真から入れる</b><small>表を撮ると、パーとヤードが入ります</small></span></button><input type="file" id="ocr-file" accept="image/*" hidden>`:""}
+      ${state.ocrReady?`<button class="ocr-btn" data-act="ocr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span><b>スコアカードの写真から入れる</b><small>ホール数とパーだけを読み取ります</small></span></button><input type="file" id="ocr-file" accept="image/*" hidden>`:""}
       <div class="panel">
         <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ"></div>
         <div class="course-size">ホール数<button class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}</b><small>ホール ›</small></button></div>
-      <div class="field np-field"><label>ヤードのパターン<small>${e.ocrNote?.readCols?`写真から${e.ocrNote.readCols}列を読み取りました。列名と数を確認してください。`:"ティーやグリーンが複数あるときに選択"}</small></label><div class="npseg" role="group" aria-label="ヤードのパターン数">${[1,2,3,4].map(n=>`<button data-act="set-np" data-n="${n}" aria-pressed="${(e.np||1)===n}">${n+"つ"}</button>`).join("")}</div></div>
+      <div class="field np-field"><label>ヤード（任意・手入力）<small>空欄でも保存できます。複数のティーやグリーンは列数を選んでください。</small></label><div class="npseg" role="group" aria-label="ヤードのパターン数">${[1,2,3,4].map(n=>`<button data-act="set-np" data-n="${n}" aria-pressed="${(e.np||1)===n}">${n+"つ"}</button>`).join("")}</div></div>
       ${(e.np||1)>1?`<div class="row gnames">${Array.from({length:e.np},(_,k)=>`<div class="field"><label for="c-g${k}">${k+1}つ目の名前</label><input id="c-g${k}" maxlength="6" value="${esc(e.gn[k])}"></div>`).join("")}</div>`:""}
       </div>
       <div class="panel hole-panel cols-${keys.length}" style="--yards:${keys.length}">
@@ -6571,7 +6432,7 @@ document.addEventListener("click", async ev => {
     case "ocr-pick": state.ocr={tip:true}; render(); break;
     case "ocr-mode": state.ocr={tip:true,mode:b.dataset.v}; render(); break;
     case "ocr-go": { const f=$("#ocr-file"); if(f) f.click(); break; }
-    case "ocr-pars": if(state.ocr?.parsOnly) ocrApplyRes(state.ocr.parsOnly,true); break;
+    case "ocr-pars": if(state.ocr?.parsOnly) ocrApplyRes(state.ocr.parsOnly.slice(0,Number(b.dataset.count)||18)); break;
     case "ocr-close": state.ocr=null; render(); break;
     case "set-np": { const e=state.courseEdit; if(e){ e.np=+b.dataset.n; e.two=e.np>1; render(); } break; }
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }

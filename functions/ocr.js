@@ -33,7 +33,7 @@ IMPORTANT: if any digit of a number is hidden or unclear (covered by ink, a mark
 Do not invent numbers.`;
 
 /* ヤードまで読めなかったとき用: パーだけを読む（どのスコアカードにもあり、数字が少ないので、ほぼ読める） */
-const PAR_PROMPT = `This is a photo of a golf course scorecard (it may be rotated sideways). Read ONLY the printed PAR of each hole, in hole order (1, 2, 3, ...). Ignore yardages, handicaps (HDCP), handwriting and player scores.
+const PAR_PROMPT = `This is a photo of a golf course scorecard (it may be rotated sideways). Read ONLY the printed PAR of each hole, in hole order (1, 2, 3, ...). Include all visible holes once across both tables, even when their pars repeat. If only the back nine is shown, report just those nine in order. Count only the visible holes, never pad to 9 or 18. Ignore yardages, handicaps (HDCP), handwriting and player scores.
 Return ONLY one JSON object, no explanation:
 {"pars":[4,5,3,4,4,3,4,5,4],"out":36,"in":null,"total":36}
 - "pars": one number (3, 4 or 5) per hole. Use null for a par you cannot read. Do not include subtotal or total rows.
@@ -47,11 +47,13 @@ export function parsePars(raw) {
   let obj;
   if (t && typeof t === "object") obj = t;
   else { t = String(t || ""); const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b <= a) return null; try { obj = JSON.parse(t.slice(a, b + 1)); } catch { return null; } }
-  if (!obj || !Array.isArray(obj.pars) || !obj.pars.length) return null;
-  const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n) : null; };
-  const holes = obj.pars.slice(0, 18).map((v, i) => ({ hole: i + 1, par: num(v, 3, 5), yards: [] }));
+  if (!obj || !Array.isArray(obj.pars) || !obj.pars.length || obj.pars.length > 18) return null;
+  const num = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
+  const holes = obj.pars.map((v, i) => ({ hole: i + 1, par: num(v, 3, 5), yards: [] }));
   let total = num(obj.total, 6, 100); const o = num(obj.out, 6, 60), n2 = num(obj.in, 6, 60);
+  if (holes.length === 18 && [o,n2].some((v,i)=>v!=null && holes.slice(i*9,i*9+9).reduce((n,h)=>n+h.par,0)!==v)) return null;
   if (total == null && o != null && n2 != null) total = o + n2;
+  if (total == null && n2 != null && holes.length <= 9) total = n2;
   if (total == null && o != null && holes.length <= 9) total = o;
   return { cols: [], holes, totals: { par: total, yards: [], first: [], second: [] } };
 }
@@ -209,6 +211,19 @@ export async function onRequestPost({ request, env }) {
     if (typeof image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > MAX_BYTES) return json({ ok: false, error: "bad_image" }, 400);
     if (!(await underLimit(env.DB))) return json({ ok: false, error: "limit" }, 429);
     const failures = new Set();
+    // Current course editor requests only hole count and par. Older clients
+    // still use the original response contract below.
+    if (body.scope === "par") {
+      const list = await readPair(env.AI, image, askPars, failures);
+      if (!list.length) return failures.size ? unavailable(failures) : json({ok:false,error:"unreadable"},422);
+      const first = list[0], holes = first.holes;
+      const conflict = list.some(x => x.holes.length !== holes.length ||
+        x.holes.some((h,i) => h.par == null || h.par !== holes[i].par) ||
+        (x.totals.par != null && !x.parOk));
+      if (conflict || (list.length < 2 && !first.parOk))
+        return failures.size ? unavailable(failures) : json({ok:false,error:"unsure"},422);
+      return json({ok:true,result:{holes:holes.map(({hole,par})=>({hole,par})), totals:{par:first.totals.par}}});
+    }
     const results = await readPair(env.AI, image, ask, failures);
     if (!results.length && failures.size) return unavailable(failures);
     let best = null;
