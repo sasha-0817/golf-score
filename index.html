@@ -3030,7 +3030,6 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .fnh{background:none;justify-content:end;height:44px;gap:4px;border:0}
 .course-form .fnh b,.course-form .fnh small{font-size:15px;color:#124b3b}
 .course-form .field label,.course-form .course-size{color:#486156;font-size:14px;font-weight:700}
-.course-form .course-size{display:flex;align-items:center;margin:6px 0 10px;padding-bottom:3px;border-bottom:1px solid var(--line);white-space:nowrap}
 .course-form .np-field{margin:0}
 .course-form .np-field small{display:block;margin:1px 0 5px;font-size:13px}
 .course-form .gnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}
@@ -3105,8 +3104,6 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .sc-hero small,.sc-dialog small{display:block;font-size:11px;line-height:1.4;text-align:center;color:#cce8df;margin-top:8px}
 .sc-success{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;color:#106044;background:#e2f4eb;font-size:15px;font-weight:700;border:1px solid #badfce;border-radius:13px}
 .sc-success button{margin-left:auto;background:white;color:#105343;font:inherit;font-size:13px;border:0;border-radius:9px;padding:0 12px;height:40px}
-.course-form .course-size{margin:8px 0 0;border:0;justify-content:space-between;padding:0}
-.course-form .course-size .fnh{width:auto;min-width:90px;justify-content:center;background:#edf4f0;padding:0 12px;border-radius:10px}
 .course-form .panel{box-shadow:0 2px 6px #173e3207}
 .course-form .panel .field{gap:7px}
 .course-form .panel .field input{height:44px}
@@ -3127,6 +3124,19 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .sc-dialog .sc-cancel{background:none;border:none;color:var(--rec-muted);height:44px}
 .course-form .sc-actions button:active,.sc-count button:active,.sc-success button:active{opacity:.72}
 @media(max-width:360px){.sc-hero .sc-art{width:171px;height:77px;--fade:linear-gradient(to right,transparent 20%,#000 64%)}.sc-hero small{font-size:10px}.course-form .sc-actions button{font-size:14px}.course-form .par-cell,.course-form .yard-line{grid-template-columns:23px var(--par-width) minmax(0,1fr)}}
+.course-form .course-info{display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,23vw,100px);gap:12px;align-items:start;padding:14px}
+.course-info .ocr-note{grid-column:1/-1;margin:0}
+.course-form .course-info .field{gap:6px}
+.course-form .course-info label{font-size:13px;line-height:1.4;color:#3d574f;padding-left:2px}
+.course-form .course-info #c-name,.course-form .course-info .fnh{height:46px;margin:0;border-radius:11px}
+.course-form .course-info #c-name{padding:0 11px;background:#f7f9f8;border:1px solid #d6e2dc;color:#102c24}
+.course-form .course-info #c-name::placeholder{color:#7a8b84;font-size:14px;opacity:1}
+.course-form .course-info #c-name:focus,.course-form .course-info .fnh:focus-visible{outline:2px solid #11825b;outline-offset:1px}
+.course-form .course-info #c-name[aria-invalid=true]{border-color:#b63523}
+.course-form .course-info .fnh{justify-content:space-between;padding:0 11px 0 14px;color:#106246;background:#e5f4ec;border:1px solid #c7e5d6}
+.course-form .course-info .fnh b{font-size:18px;color:inherit}
+.course-form .course-info .fnh:active{background:#c8e9d7}
+@media(max-width:350px){.course-form .course-info{gap:8px;padding:11px}.course-form .course-info .fnh{padding:0 9px}}
 </style>
 
 </head>
@@ -3279,7 +3289,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1005";
+const BUILD = "2026-12-125-1006";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5800,9 +5810,16 @@ function viewCourses(){
     return `<div class="course-form">
       <div class="sc-title"><h2>${e.isNew?"コースを登録":"コースを編集"}</h2></div>
       ${scanCard(e)}
-      <div class="panel">
-        <div class="field"><label for="c-name">コース名</label><input id="c-name" value="${esc(e.name)}" placeholder="例：〇〇パー3ゴルフ" aria-describedby="sc-name-error"><span hidden role="alert" id="sc-name-error">コース名を入力してください</span></div>
-        <div class="course-size">ホール数<button class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}</b><small>ホール ›</small></button></div>
+      <div class="panel course-info">
+        <div class="field">
+          <label for="c-name">コース名</label>
+          <input id="c-name" value="${esc(e.name)}" placeholder="コース名を入力" aria-describedby="sc-name-error">
+          <span hidden role="alert" id="sc-name-error">コース名を入力してください</span>
+        </div>
+        <div class="field">
+          <label for="c-holes">ホール数</label>
+          <button id="c-holes" class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}H</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
       ${e.np>1?`<p class="ocr-note">保存すると先頭の「${esc(e.gn[0])}」だけが残り、${e.gn.slice(1,e.np).map(n=>"「"+esc(n)+"」").join("・")}のヤードは削除されます。</p>`:""}
       </div>
       <div class="panel hole-panel cols-${keys.length}" style="--yards:${keys.length}">
