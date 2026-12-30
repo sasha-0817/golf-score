@@ -3280,7 +3280,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1003";
+const BUILD = "2026-12-125-1004";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5738,7 +5738,7 @@ function ocrSheet(){
   const close='<button class="sc-cancel" data-act="ocr-close">閉じる</button>';
   let body;
   if(o.busy)body=`<p role="status">${o.turn?"向きを変えて確認中…":"パーを読み取り中…"}</p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else if(o.choose)body=`<p>何ホールで登録しますか？</p><div class="sc-count">${[9,18].map(n=>`<button data-act="ocr-pars" data-count="${n}">${n}Hで登録</button>`).join("")}</div>${close}`;
+  else if(o.choose)body=`<p>前半と後半のパーが同じです</p><div class="sc-count">${[9,18].map(n=>`<button data-act="ocr-pars" data-count="${n}">${n}Hで登録</button>`).join("")}</div>${close}`;
   else if(o.verifyPar)body=`<p>読み取り結果</p><div>${esc(o.err)}</div><button class="primary" data-act="ocr-pars">この内容を使う</button>${close}`;
   else {
     const title=o.err?"読み取れませんでした":o.front?"後半9Hを読み取る":o.mode==="split"?"前半9Hを読み取る":"もう一度読み取る";
