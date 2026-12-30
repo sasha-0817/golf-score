@@ -2460,7 +2460,7 @@ body[data-tab=stats] #main .alld-lg span{font-size:13px}
 "use strict";
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const captureTrial=['43','44'].includes(new URLSearchParams(location.search).get('capture'));
+const captureTrial=['43','44','45'].includes(new URLSearchParams(location.search).get('capture'));
 const sessionData=new Map()
 const trialStore=captureTrial?{getItem(k){return sessionData.get(k)??null},setItem(k,v){sessionData.set(k,String(v))},removeItem(k){sessionData.delete(k)}}:null
 const LS = {
@@ -2571,7 +2571,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-74-1044";
+const BUILD = "2026-12-74-1045";
 async function checkUpdate(){
   if(captureTrial)return;
   try{
@@ -3172,6 +3172,54 @@ function check(w,h,x,y,a,b,img){
  if(r-l>sw*.14){L=Math.min(L,l);R=Math.max(R,r);T=Math.min(T,v);B=v;lines.push([l,r,v])}}
  if(peak<128)return '明るい場所に移動してください'
  // White paper can cover every corner. Check framing before judging glare.
+ // Fit a continuous boundary on each side instead of accepting isolated bright pixels.
+ function boundary(vertical,reverse){
+  const length=vertical?sw:sh,span=vertical?sh:sw
+  const origin=vertical?sx:sy,base=vertical?sy:sx
+  const near=reverse?Math.floor(origin+length)-1:Math.ceil(origin),sign=reverse?-1:1
+  const pts=[]
+  for(let k=0;k<31;k++){
+   const f=(k-15)/45,c=Math.floor(base+span*(.5+f))
+   const at=d=>vertical?q(near+sign*d,c):q(c,near+sign*d)
+   let best=20,depth=0
+   for(let d=4;d<length*.32;d++){
+    const outside=(at(d-4)+at(d-3)+at(d-2)+at(d-1))*.25
+    const inside=(at(d+1)+at(d+2)+at(d+3)+at(d+4))*.25
+    if(inside<65||inside-outside<19)continue
+    const score=Math.min(inside,(at(d+5)+at(d+7)+at(d+9))/3)-outside
+      -Math.abs(at(d+1)-at(d+4))*.6
+    if(score>best){best=score;depth=d}
+   }
+   if(depth)pts.push([f,near+sign*depth])
+  }
+  let support=[]
+  for(const [f,u] of pts)for(const [g,v] of pts){
+   if(g-f<.3)continue
+   const slope=(v-u)/(g-f)
+   if(Math.abs(slope)>span*.13)continue
+   let hits=0;for(const [t,p] of pts)if(Math.abs(p-u-(t-f)*slope)<Math.max(3,length*.012))hits++
+   if(hits>support.length)support=pts.filter(([t,p])=>Math.abs(p-u-(t-f)*slope)<Math.max(3,length*.012))
+  }
+  if(support.length<13)return null
+  let m=0,r=0,mm=0,mr=0
+  for(const [t,p] of support){m+=t;r+=p;mm+=t*t;mr+=t*p}
+  const count=support.length,slope=(mr-m*r/count)/(mm-m*m/count)
+  return {count,center:(r-m*slope)/count,slope}
+ }
+ const borders=[boundary(true,false),boundary(true,true),boundary(false,false),boundary(false,true)]
+ const fitted=borders.every(Boolean)&&borders.filter(e=>e.count>=18).length>=3
+ if(fitted){
+  const [left,right,top,bottom]=borders
+  L=Math.round(left.center);R=Math.round(right.center);T=Math.round(top.center);B=Math.round(bottom.center)
+  for(let k=0;k<4;k++){
+   const vertical=k<2,span=vertical?sh:sw,start=vertical?sy:sx
+   const edge=borders[k]
+   for(const t of vertical?[T,B]:[L,R]){
+    const end=edge.center+edge.slope*((t-start)/span-.5)
+    if(end<(vertical?sx:sy)+2||end>(vertical?sx+sw:sy+sh)-3)return '少し離れて、カード全体を入れてください'
+   }
+  }
+ }
  let A=R-L,H=B-T
  if(A<.36*a||H<.36*b||lines.length<10)return '白いカードを枠の中央に置いてください'
  if(bg>170&&paperTone-bg<16&&A>sw*.95&&H>sh*.95)return 'カード全体を暗い台の上に置いてください'
@@ -3183,7 +3231,7 @@ function check(w,h,x,y,a,b,img){
  switchCount=0
  let sides=lines.filter(z=>z[2]>T+H*.2&&z[2]<B-H*.2)
  let i=sides[Math.floor(sides.length*.12)],j=sides[Math.floor(sides.length*.88)]
- if(!i||!j||Math.max(Math.abs(i[0]-j[0]),Math.abs(i[1]-j[1]))>H*.085)return 'カードの真上から水平にしてください'
+ if(!fitted&&(!i||!j||Math.max(Math.abs(i[0]-j[0]),Math.abs(i[1]-j[1]))>H*.085))return 'カードの真上から水平にしてください'
  if(L<x-.055*a||R>x+1.055*a||T<y-.055*b||B>y+1.055*b)return '少し離れて、枠の中央に合わせてください'
  if(A<a*.42||H<b*.42)return 'もう少し近づいてください'
  let edges=0,sharp=0,white=0,means=[],detail=[]
