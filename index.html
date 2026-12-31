@@ -3089,7 +3089,10 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .grp-card.export .snake-game .rs-n{font-size:13px;white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.4}
 .grp-card.export .snake-game .rs-c{display:none}
 .grp-card.export .snake-game .rs-row b{width:auto;text-align:center}
-.sc-title{margin:6px 0 12px}
+.course-form .course-banner{display:flex;align-items:center;height:90px;margin:4px 0 12px;padding:0 16px}
+.course-form .course-banner h2{font-weight:700;margin:0;color:white;font-size:clamp(17px,5vw,21px);letter-spacing:.025em;line-height:1.3;text-shadow:0 1px 4px #08332e66}
+.course-form .par-cell input[type=number]::placeholder{color:#99a6a0;font-size:14px;font-weight:400;opacity:1}
+@media(max-width:360px){.course-form .course-banner{height:77px;padding:0 12px}}
 .course-form #c-name[aria-invalid=true]{border:1px solid #b63523}
 .course-form #sc-name-error{color:#a32b1d;font-size:13px}
 .course-form h2{font-size:20px;margin:0;letter-spacing:.02em}
@@ -3289,7 +3292,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1006";
+const BUILD = "2026-12-125-1007";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -4577,7 +4580,7 @@ function viewRecord(){
   }
   if(!d){
     if(state.mode==="connecting") return `<div class="panel empty">読み込み中…</div>`;
-    if(!pickableCourses().length) return `<div class="panel empty"><strong>はじめに、回るコースを登録します</strong>${state.ocrReady?"スコアカードの写真からも入れられます。":""}<button class="sl-go sm" data-act="goto-courses">コースを登録する</button></div>`;
+    if(!pickableCourses().length) return `<div class="panel empty"><strong>はじめに、回るコースを登録します</strong><button class="sl-go sm" data-act="goto-courses">コースを登録する</button></div>`;
     const last = LS.get("sc.player","");
     const pl = players();
     const mlist=matesList().map(x=>x.trim()).filter(Boolean);
@@ -5104,7 +5107,6 @@ function fitGapTip(){
 }
 after.record = () => {
   const rp=$("#r-player"); if(rp) rp.oninput=()=>{ state.sp=rp.value; };
-  if(!state.draft && !state.cdraft && state.tab==="record" && !pickableCourses().length) ocrCheck();   // コースがないときの案内に「写真から入れる」を出せるか調べる
   [0,1,2].forEach(i=>{ const el=$("#r-mate"+i); if(el) el.oninput=()=>{ state.mates=[0,1,2].map(j=>($("#r-mate"+j)||{}).value||"");
     if(TRY.mates==="m25") refreshMateSelection();
     if(TRY.mates==="m3"){   // お試し M3: 打ち始めたら、その文字で始まる人を3人まで（描き直すとキーボードが閉じるので、ここだけ書きかえる）
@@ -5612,120 +5614,23 @@ function viewHistory(){
   return demoBand + backupBar() + hfilter + (cards || `<div class="panel empty">${esc(state.fPlayer)}さんのラウンドはまだありません。</div>`);
 }
 
-/* ----- スコアカードの写真から読み取り（サーバーの functions/ocr.js。AI がつながっているときだけボタンを出す） ----- */
-async function ocrCheck(){ if(!ON_CF || state.ocrReady!=null) return; state.ocrReady=false;
-  try{ const r=await fetch("/ocr",{cache:"no-store"}); const j=await r.json(); state.ocrReady=!!(j&&j.ready); if(state.ocrReady && (state.courseEdit || (state.tab==="record" && !state.draft && !state.cdraft && !pickableCourses().length))) render(); }catch(e){} }
-// 小さい写真だけ、文字の周囲との明るさの差を強める。元のファイルは変更しない。
-function ocrDetail(c){
- const x=c.getContext("2d"),w=c.width,h=c.height;
- const raw=x.getImageData(0,0,w,h), a=raw.data;
- const sat=new Uint32Array((w+1)*(h+1)),s=w+1;
- for(let j=0;j<h;j++){
-   let sum=0;
-   for(let i=0;i<w;i++){
-     const k=(j*w+i)*4;
-     sum+=(a[k]+2*a[k+1]+a[k+2])>>2;
-     sat[(j+1)*s+i+1]=sat[j*s+i+1]+sum;
-   }
- }
- for(let j=0;j<h;j++){
-   const t=Math.max(0,j-12),b=Math.min(h,j+13);
-   for(let i=0;i<w;i++){
-     const l=Math.max(0,i-12),r=Math.min(w,i+13),k=(j*w+i)*4;
-     const bg=(sat[b*s+r]-sat[b*s+l]-sat[t*s+r]+sat[t*s+l])/((r-l)*(b-t));
-     const d=(a[k]+2*a[k+1]+a[k+2])/4-bg;
-     const delta=d*.65+(215-bg)*.32;
-     for(let z=k;z<k+3;z++) a[z]+=delta;
-   }
- }
- x.putImageData(raw,0,0);
+/* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
+function holesSheet(){ const n=state.courseEdit.holes.length;
+  return `<div class="sheet-back" data-act="close-holes"><div class="sheet holes-sheet" data-stop="1"><p>ホール数</p><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
+function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
+  e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
+const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
+/* ----- コース ----- */
+function yardTotal(e,key){
+  return e.holes.every(h=>h[key]>0)?sum(e.holes,h=>h[key]):"—";
 }
-function ocrPrep(file){ return new Promise((ok,ng)=>{
-  const url=URL.createObjectURL(file), img=new Image();
-  img.onload=()=>{
-    URL.revokeObjectURL(url);
-    const side=Math.max(img.width,img.height);
-    function renderPhoto(detail){
-      const k=detail?2:Math.min(1,1600/side), c=document.createElement("canvas");
-      c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      if(detail) ocrDetail(c);
-      const data=c.toDataURL("image/jpeg",detail ? .93 : .85);
-      if(!data.startsWith("data:image/jpeg;")) throw new Error("img");
-      return data;
-    }
-    if(side<800){
-      try{
-        const data=renderPhoto(true);
-        if(data.length<=2500000) return ok(data);
-      }catch(e){ /* 補正できない端末は従来の方法で続ける */ }
-    }
-    try{ok(renderPhoto(false));}catch(e){ng(e);}
-  };
-  img.onerror=()=>{ URL.revokeObjectURL(url); ng(new Error("img")); }; img.src=url;
-}); }
-/* 写真を90°ずつ回す（q=1: 右に90°、3: 左に90°） */
-function ocrTurn(src,q){ return new Promise((ok,ng)=>{ const img=new Image(); img.onload=()=>{ try{ const c=document.createElement("canvas"), sw=q%2===1; c.width=sw?img.height:img.width; c.height=sw?img.width:img.height;
-    const x=c.getContext("2d"); x.translate(c.width/2,c.height/2); x.rotate(q*Math.PI/2); x.drawImage(img,-img.width/2,-img.height/2); ok(c.toDataURL("image/jpeg",.85)); }catch(e){ng(e);} }; img.onerror=()=>ng(new Error("img")); img.src=src; }); }
-const OCR_ERR = {
-  quota:"読み取りの利用上限です。日本時間の午前9時以降にお試しください。",
-  busy:"読み取りが混み合っています。少し待ってお試しください。",
-  unavailable:"今は写真を読み取れません。時間をおいてお試しください。",
-  unsure:"スコアカードの数字を、正しく読み取れませんでした。表がまっすぐ・大きく写るように撮り直すか、手で入れてください。", not_ready:"読み取りの機能がまだ使えません。", too_big:"写真が大きすぎます。", bad_image:"写真を読み込めませんでした。", limit:"今日の読み取りの回数の上限に達しました。明日またお試しください。", unreadable:"スコアカードの表を読み取れませんでした。表全体がはっきり写るように撮り直してください。", server:"読み取りでエラーが出ました。しばらくしてからお試しください。" };
-async function ocrRun(file){
-  const edit=state.courseEdit, mode=state.ocr?.mode||"auto", front=state.ocr?.front;
-  if(!edit||state.ocr?.busy) return;
-  const firstImage=state.ocr?.firstImage;
-  const expected=mode==="full"?18:mode==="split"?9:0;
-  let job;
-  const current=()=>state.courseEdit===edit&&state.ocr===job;
-  const busy=turn=>{state.ocr=job={busy:true,turn};render();};
-  
-  const fail=err=>{if(current()){state.ocr={mode,front,firstImage,err};render();}};
-  busy(false);
-  try{
-    const img=await ocrPrep(file); let j={},issue="";
-    if(front&&firstImage===img) return fail("前半と同じ写真です。10〜18番の写真を選んでください。");
-    const turns=[0,3,1];
-    for(const q of turns){
-      if(!current()) return;
-      if(q) busy(true);
-      const image=q?await ocrTurn(img,q):img;
-      if(!current()) return;
-      const r=await fetch("/ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image,scope:"par"})});
-      j=await r.json().catch(()=>({}));
-      if(!current()) return;
-      if(!j.ok){ if(!["unsure","unreadable"].includes(j.error)) return fail(OCR_ERR[j.error]||"読み取れませんでした。"); continue; }
-      const hs=j.result?.holes;
-      if(!Array.isArray(hs)||!hs.length||hs.length>18||hs.some((h,i)=>h?.hole!==i+1||![3,4,5].includes(h.par))) continue;
-      if(expected&&hs.length!==expected){issue="length";continue}
-      if(j.result.totals?.par!=null&&sum(hs,h=>h.par)!==j.result.totals.par)continue;
-      const pars=hs.map(h=>h.par);
-      if(mode==="split"&&!front){state.ocr={mode,front:pars,firstImage:img};render();return}
-      const all=front?front.concat(pars):pars;
-      if(mode==="auto"&&all.length===18&&all.slice(0,9).every((p,i)=>p===all[i+9])){
-        state.ocr={choose:true,parsOnly:all};render();return
-      }
-      if(q&&mode!=="split"){
-        state.ocr={mode,parsOnly:all,verifyPar:true,err:all.length+"H・合計パー"+all.reduce((a,b)=>a+b,0)+"です。カードと合っていますか？"};render();return
-      }
-      ocrApplyRes(all);return
-    }
-    fail(issue==="length"?(expected===18?"18ホール全体を写すか、前半と後半を分けて撮ってください。":"9ホール分だけを写してください。"):OCR_ERR[j.error]||OCR_ERR.unsure);
-  }catch(e){ fail("読み取りに失敗しました。写真と通信状態を確かめてください。"); }
-}
-
-const scanIcon = (d)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-function scanActions(){
-  const camera=scanIcon('<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>');
-  const gallery=scanIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>');
-  return `<div class="sc-actions"><button data-act="ocr-camera">${camera}写真を撮る</button><button data-act="ocr-go">${gallery}写真を選ぶ</button></div>`;
-}
-function scanCard(e){
-  if(!state.ocrReady)return "";
-  const inputs='<input type="file" id="ocr-camera" accept="image/*" capture="environment" hidden><input type="file" id="ocr-file" accept="image/*" hidden>';
-  if(e.ocrNote)return inputs+`<div class="sc-success" role="status">${scanIcon('<circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/>')}読み取り完了<button data-act="ocr-pick">再読み取り</button></div>`;
-  return inputs+`<section class="sc-hero">
+function viewCourses(){
+  const e = state.courseEdit;
+  if(e){
+    const keys=["yards"];
+    return `<div class="course-form">
+      <div class="sc-hero course-banner">
+        <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
     <svg class="sc-art" viewBox="0 0 200 90" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="scSky" x2=".25" y2="1"><stop stop-color="#124b4b"/><stop offset=".36" stop-color="#4c9886"/><stop offset=".61" stop-color="#f7d793"/></linearGradient>
@@ -5762,54 +5667,7 @@ function scanCard(e){
       <circle cx="123" cy="66" r="4.8" fill="url(#scBall)"/>
       <path d="M0 82Q48 63 112 80T200 70V90H0" fill="#0c5944"/>
     </svg>
-    <div class="sc-head"><strong>スコアカードを読み取る</strong><span>ホール数とパーを自動入力</span></div>
-    ${scanActions()}
-    <small>写真は読み取りのためCloudflare AIに送信します</small>
-  </section>`;
-}
-function ocrSheet(){
-  const o=state.ocr;if(!o)return "";
-  const close='<button class="sc-cancel" data-act="ocr-close">閉じる</button>';
-  let body;
-  if(o.busy)body=`<p role="status">${o.turn?"向きを変えて確認中…":"パーを読み取り中…"}</p><div class="ocr-busy"><i class="spin"></i></div>`;
-  else if(o.choose)body=`<p>前半と後半のパーが同じです</p><div class="sc-count">${[9,18].map(n=>`<button data-act="ocr-pars" data-count="${n}">${n}Hで登録</button>`).join("")}</div>${close}`;
-  else if(o.verifyPar)body=`<p>読み取り結果</p><div>${esc(o.err)}</div><button class="primary" data-act="ocr-pars">この内容を使う</button>${close}`;
-  else {
-    const title=o.err?"読み取れませんでした":o.front?"後半9Hを読み取る":o.mode==="split"?"前半9Hを読み取る":"もう一度読み取る";
-    const hint=o.err||(o.front?"後半のホール番号とパーを写してください。":o.mode==="split"?"前半のホール番号とパーを写してください。":"ホール番号とパーを大きく写してください。");
-    body=`<p>${title}</p><div class="sc-hint">${esc(hint)}</div>${scanActions()}<small>写真はCloudflare AIに送信します</small>
-      ${o.err&&o.mode!=="split"?'<button data-act="ocr-mode" data-v="split">18Hを前半・後半に分けて撮る</button>':""}${close}`;
-  }
-  return `<div class="sheet-back" data-act="${o.busy?"":"ocr-close"}"><div class="sheet ocr-sheet sc-dialog" role="dialog" aria-modal="true" aria-label="スコアカードの読み取り" data-stop="1">${body}</div></div>`;
-}
-/* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
-function holesSheet(){ const n=state.courseEdit.holes.length;
-  return `<div class="sheet-back" data-act="close-holes"><div class="sheet holes-sheet" data-stop="1"><p>ホール数</p><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
-function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
-  e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
-function ocrApplyRes(pars){
-  const e=state.courseEdit;if(!e)return;
-  const all=(e.all||[]).slice();
-  e.holes.forEach((h,i)=>{all[i]=h});
-  if(all.slice(pars.length,e.holes.length).some(h=>YK.some(k=>h?.[k]>0))){
-    state.ocr={err:"読み取ったホール数が少ないため、入力済みのヤードを残して変更を取り消しました。全ホールを写してください。"};render();return
-  }
-  pars.forEach((par,i)=>{all[i]={yards:null,...all[i],par}});
-  e.all=all;e.holes=all.slice(0,pars.length);e.ocrNote=true;e.warned=false;
-  state.ocr=null;render();window.scrollTo({top:0});
-}
-const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
-/* ----- コース ----- */
-function yardTotal(e,key){
-  return e.holes.every(h=>h[key]>0)?sum(e.holes,h=>h[key]):"—";
-}
-function viewCourses(){
-  const e = state.courseEdit;
-  if(e){
-    const keys=["yards"];
-    return `<div class="course-form">
-      <div class="sc-title"><h2>${e.isNew?"コースを登録":"コースを編集"}</h2></div>
-      ${scanCard(e)}
+      </div>
       <div class="panel course-info">
         <div class="field">
           <label for="c-name">コース名</label>
@@ -5827,15 +5685,14 @@ function viewCourses(){
         <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
       ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、うまく読めなかったところです。スコアカードを見て確かめてください。合っていればそのまま保存できます。</p>`:""}
       <div class="par-grid">
-        <div class="yard-line yard-head"><span>H</span><span>パー</span>${keys.map((_,k)=>`<span data-yt="${k}">${"ヤード（任意）"}</span>`).join("")}</div>
+        <div class="yard-line yard-head"><span>H</span><span>パー</span>${keys.map((_,k)=>`<span data-yt="${k}">ヤード</span>`).join("")}</div>
         ${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}</div>
           <div class="pars" role="group" aria-label="${i+1}Hのパー">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
-          ${keys.map((key,k)=>`<input type="number" inputmode="numeric" class="${needY(h,k)?"need":""}" ${k?`data-ydk="${i},${k}"`:`id="yd-${i}" data-yd="${i}"`} value="${h[key]??""}" placeholder="—" aria-label="${i+1}番ホールの${keys.length===1?"":esc(e.gn[k])+"の"}ヤード">`).join("")}</div>`).join("")}
+          ${keys.map((key,k)=>`<input type="number" inputmode="numeric" class="${needY(h,k)?"need":""}" ${k?`data-ydk="${i},${k}"`:`id="yd-${i}" data-yd="${i}"`} value="${h[key]??""}" placeholder="任意" aria-label="${i+1}番ホールのヤード（任意）">`).join("")}</div>`).join("")}
         <div class="yard-line yard-totals"><span>計</span><span>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
       </div></div>
       <div class="err" id="c-err"></div>
       <div class="navrow"><button class="btn" data-act="cancel-course">キャンセル</button><button class="btn primary" data-act="save-course">コースを保存</button></div>
-      ${ocrSheet()}
       ${state.holesSheet?holesSheet():""}
     </div>`;
   }
@@ -5850,10 +5707,6 @@ function viewCourses(){
 after.history = () => { const el=$("#h-course"); if(el) el.onchange=()=>{ state.fCourse=el.value; state.fHoles=0; state.openRound=null; render(); }; };
 after.courses = () => {
   const e=state.courseEdit; if(!e) return;
-  ocrCheck();
-  for(const input of document.querySelectorAll("#ocr-file,#ocr-camera")){
-    input.onchange=()=>{const file=input.files?.[0];input.value="";if(file)ocrRun(file)};
-  }
   const nm=$("#c-name"); nm.oninput=()=>{ e.name=nm.value; if(e.name.trim()){nm.removeAttribute("aria-invalid");$("#sc-name-error").hidden=true} };
   document.querySelectorAll("[data-yd],[data-ydk]").forEach(inp=>inp.oninput=()=>{
     const [i,k]=inp.dataset.ydk?inp.dataset.ydk.split(",").map(Number):[+inp.dataset.yd,0];
@@ -6511,11 +6364,6 @@ document.addEventListener("click", async ev => {
     case "open-holes": state.holesSheet=true; render(); break;
     case "close-holes": state.holesSheet=false; render(); break;
     case "set-holes": setHoles(+b.dataset.n); break;
-    case "ocr-pick": state.ocr={tip:true}; render(); break;
-    case "ocr-mode": state.ocr={tip:true,mode:b.dataset.v}; render(); break;
-    case "ocr-camera": case "ocr-go": { const f=$(b.dataset.act==="ocr-camera"?"#ocr-camera":"#ocr-file"); if(f) f.click(); break; }
-    case "ocr-pars": if(state.ocr?.parsOnly) ocrApplyRes(state.ocr.parsOnly.slice(0,Number(b.dataset.count)||18)); break;
-    case "ocr-close": state.ocr=null; render(); break;
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
     case "open-clubs": state.clubScroll=$(".fields-sheet")?.scrollTop||0; state.clubBack=state.sheet; state.clubEdit=myClubs(); state.sheet="clubs"; render(); break;
     case "close-clubs": { const l=(state.clubEdit||[]).map(x=>String(x).trim()).filter(Boolean); setClubs(l.length?l:CLUBS); state.clubCustom=null; state.clubEdit=null; state.sheet=state.clubBack||null; state.clubBack=null; render(); if($(".fields-sheet")) $(".fields-sheet").scrollTop=state.clubScroll||0; break; }
