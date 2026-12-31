@@ -3131,7 +3131,7 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .course-info #c-name,.course-form .course-info .fnh{height:46px;margin:0;border-radius:11px}
 .course-form .course-info #c-name{padding:0 11px;background:#f7f9f8;border:1px solid #d6e2dc;color:#102c24}
 .course-form .course-info #c-name::placeholder{color:#7a8b84;font-size:14px;opacity:1}
-.course-form .course-info #c-name:focus,.course-form .course-info .fnh:focus-visible{outline:2px solid #11825b;outline-offset:1px}
+.course-form .course-info .fnh:focus-visible{outline:2px solid #11825b;outline-offset:1px}
 .course-form .course-info #c-name[aria-invalid=true]{border-color:#b63523}
 .course-form .course-info .fnh{justify-content:space-between;padding:0 11px 0 14px;color:#106246;background:#e5f4ec;border:1px solid #c7e5d6}
 .course-form .course-info .fnh b{font-size:18px;color:inherit}
@@ -3147,15 +3147,17 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .course-info .field{margin:0;gap:4px;min-width:0}
 .course-form .course-info label{color:white;font-size:12px;line-height:1.2;padding:0;text-shadow:0 1px 4px #08332377}
 .course-form .course-info #c-name,.course-form .course-info .fnh{height:40px;min-height:40px;color:white;font-size:16px;font-weight:600;line-height:normal}
-.course-form .course-info #c-name{background:transparent;border:none;border-bottom:1px solid #ffffff88;border-radius:0;padding:0}
+.course-form .course-info #c-name{background:transparent;border:none;border-radius:0;padding:0;appearance:none;-webkit-appearance:none;caret-color:#fcdb83;box-shadow:inset 0 -1px #ffffff88}
+.course-form .course-info #c-name:focus{outline:none;box-shadow:inset 0 -2px #adffd1}
+@media(forced-colors:active){.course-form .course-info #c-name:focus{outline:2px solid Highlight}}
 .course-form .course-info #c-name::placeholder{font-size:16px;color:white;font-weight:400}
 .course-form .course-info .fnh{background:#06362e59;border:1px solid #ffffff66;padding:0 10px 0 13px;border-radius:12px}
 .course-form .course-info .fnh b{font-size:16px;font-weight:600}
 .course-form .course-info .fnh small{font-size:14px;margin-left:1px}
 .course-form .course-info .fnh svg{color:#bfe8cc}
-.course-form .course-info #c-name:focus,.course-form .course-info .fnh:focus-visible{outline:2px solid #c6f1da;outline-offset:2px}
+.course-form .course-info .fnh:focus-visible{outline:2px solid #c6f1da;outline-offset:2px}
 .course-form .course-info #sc-name-error{color:#ffe3aa}
-.course-form .course-info #c-name[aria-invalid=true]{border-color:#ffe3aa}
+.course-form .course-info #c-name[aria-invalid=true]{box-shadow:inset 0 -2px #ffe3aa}
 .course-form .hole-panel{padding:0;margin:0}
 .course-form .par-actions{min-height:62px;margin:0;gap:3px}
 .course-form .par-actions .btn{font-size:12px;min-height:34px;height:34px;border-radius:18px;padding:0 8px}
@@ -3175,7 +3177,9 @@ dialog.holes-center::backdrop{background:transparent}
 dialog.holes-center{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--kb,0px)) env(safe-area-inset-left,0px);align-items:center;justify-content:center;background:#03292050;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .holes-center .holes-sheet{width:calc(100% - 28px);max-width:358px;max-height:96%;overflow:auto;padding:18px 14px 16px;border:none;border-radius:24px;box-shadow:0 14px 50px #062a2428;background:#fff;color:#163e34;gap:14px}
 .hole-title{display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 5px;font-size:16px;font-weight:600}
-.holes-sheet .hole-title button{width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:#f1f5f3;color:#49645c;font-size:22px;padding:0;font-weight:400}
+.holes-sheet .hole-title button{display:grid;place-items:center;width:44px;height:44px;margin:-5px -3px -5px 0;border-radius:50%;border:0;background:transparent;color:#415e55;padding:0;appearance:none;-webkit-appearance:none}
+.holes-sheet .hole-title button span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#edf3f0}
+.holes-sheet .hole-title button svg{display:block}
 .holes-center .holes-sheet .hgrid{gap:6px 4px;border-top:1px solid #e4ece8;padding-top:13px}
 .holes-center .holes-sheet .hgrid button{height:48px;border:0;background:transparent;font-size:18px;color:#163e34;border-radius:15px}
 .holes-center .holes-sheet .hgrid button[aria-pressed=true]{background:#0b6049;color:#fff}
@@ -3339,7 +3343,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1011";
+const BUILD = "2026-12-125-1012";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5331,7 +5335,7 @@ function viewHistory(){
 
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
-  return `<dialog class="sheet-back holes-center" data-act="close-holes" aria-label="ホール数を選択"><div class="sheet holes-sheet" data-stop="1"><div class="hole-title">ホール数を選択<button aria-label="閉じる" data-act="close-holes">×</button></div><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></dialog>`; }
+  return `<dialog class="sheet-back holes-center" data-act="close-holes" aria-label="ホール数を選択"><div class="sheet holes-sheet" data-stop="1"><div class="hole-title" tabindex="-1" autofocus>ホール数を選択<button aria-label="閉じる" data-act="close-holes"><span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span></button></div><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></dialog>`; }
 function openHoles(){
   document.activeElement?.blur();
   document.body.insertAdjacentHTML("beforeend",holesSheet());
