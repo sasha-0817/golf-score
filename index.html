@@ -3339,7 +3339,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1008";
+const BUILD = "2026-12-125-1009";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5742,8 +5742,8 @@ function viewCourses(){
 <path fill="#174d3b" opacity=".72" d="M-350 48Q-193 37 -98 62C-171 53 -190 86 -350 93Z"/>
 <path fill="url(#ridge)" d="M-350 78C-225 104 -187 60 -71 78C-174 76 -182 147 -350 134Z"/>
 <path fill="#a9cd63" opacity=".24" d="M-260 82Q-155 64 -71 78Q-156 70 -260 87Z"/>
-<linearGradient id="pinShade" gradientUnits="userSpaceOnUse" x1="148" y1="64" x2="174.26" y2="86"><stop stop-color="#123f32" stop-opacity=".78"/><stop offset="1" stop-color="#123f32" stop-opacity=".18"/></linearGradient>
-<path d="M147.3 64.8L173.4 87L175.1 85L148.7 63.2Z" fill="url(#pinShade)"/>
+<linearGradient id="pinShade" gradientUnits="userSpaceOnUse" x1="148" y1="64" x2="212" y2="130.27"><stop stop-color="#083e30" stop-opacity=".54"/><stop offset="1" stop-color="#062d27" stop-opacity=".27"/></linearGradient>
+<path d="M147.28 64.69L211.04 131.20L212.96 129.34L148.72 63.31Z" fill="url(#pinShade)"/>
 <ellipse cx="148" cy="64" rx="5" ry="1.7" fill="#124739"/>
       <path d="M148 64V9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
       
@@ -5766,7 +5766,7 @@ function viewCourses(){
           <button id="c-holes" class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}<small>H</small></b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div></div>
-      ${e.np>1?`<p class="ocr-note">保存すると先頭の「${esc(e.gn[0])}」だけが残り、${e.gn.slice(1,e.np).map(n=>"「"+esc(n)+"」").join("・")}のヤードは削除されます。</p>`:""}
+      ${e.np>1?`<p class="ocr-note">「${esc(e.gn[0])}」のヤードを表示しています。他の列もそのまま保存されます。</p>`:""}
       <div class="hole-panel cols-${keys.length}" style="--yards:${keys.length}">
       <div class="par-actions"><span class="muted" style="font-size:13px">合計パー <b class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
         <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
@@ -5798,7 +5798,7 @@ after.courses = () => {
   document.querySelectorAll("[data-yd],[data-ydk]").forEach(inp=>inp.oninput=()=>{
     const [i,k]=inp.dataset.ydk?inp.dataset.ydk.split(",").map(Number):[+inp.dataset.yd,0];
     const h=e.holes[i], key=YK[k], v=parseInt(inp.value,10);
-    h[key]=isNaN(v)?null:v;
+    h[key]=isNaN(v)||v===0?null:v;
     if(h._n){ h._n.y[k]=false; inp.classList.remove("need"); }
     $(`[data-total="${key}"]`).textContent=yardTotal(e,key);
   });
@@ -6533,7 +6533,17 @@ document.addEventListener("click", async ev => {
       const e=state.courseEdit;
       if(!e.name.trim()){ const nm=$("#c-name");nm.setAttribute("aria-invalid","true");$("#sc-name-error").hidden=false;nm.focus();nm.scrollIntoView({block:"center"});return; }
       if(!e.warned && e.holes.some(h=>needP(h)||(h._n&&h._n.y.some((f,j)=>f&&!h[YK[j]])))){ e.warned=true; $("#c-err").textContent="赤い枠のところは、読み取れませんでした。スコアカードを見て入れてください。このままでよければ、もう一度「保存する」を押してください。"; const r=document.querySelector(".par-grid .need"); if(r) r.scrollIntoView({block:"center",behavior:"smooth"}); return; }
-      const c={ id:e.id, name:e.name.trim(), holes:e.holes.map(x=>({par:x.par,yards:x.yards||null})), createdAt:e.createdAt||Date.now() };
+      const removed=(e.all||[]).slice(e.holes.length);
+      if(!e.isNew && removed.some(h=>YK.some(key=>h[key]!=null)) &&
+         !window.confirm(`${e.holes.length}Hで保存すると、${e.holes.length+1}番以降のヤードも削除されます。保存しますか？`)) return;
+      // 編集欄は先頭の距離だけ。既存の他の距離と列名は空欄も含めて引き継ぐ。
+      const holes=e.holes.map((x,i)=>{
+        const h={par:x.par,yards:x.yards??null};
+        for(const key of YK.slice(1)) if(Object.prototype.hasOwnProperty.call(x,key)) h[key]=x[key];
+        if(i===0 && Array.isArray(x.gn)) h.gn=x.gn.slice();
+        return h;
+      });
+      const c={id:e.id,name:e.name.trim(),holes,createdAt:e.createdAt||Date.now()};
       if(e.presetKey) c.presetKey=e.presetKey;
       if(e.pref) c.holes[0].pref=e.pref; if(e.area) c.holes[0].area=e.area;
       try{
