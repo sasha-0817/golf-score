@@ -3169,8 +3169,11 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .par-cell .h small{font-size:12px;opacity:.78;margin-left:2px}
 .course-form .par-cell input[type=number]{width:86%;justify-self:center;background:transparent;border:0}
 .course-form .par-cell input:focus{background:#edf6f1}
-.course-form .holes-center{align-items:center;justify-content:center;background:#03292050;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.holes-center .holes-sheet{width:calc(100% - 28px);max-width:358px;max-height:94dvh;overflow:auto;padding:18px 14px 16px;border:none;border-radius:24px;box-shadow:0 14px 50px #062a2428;background:#fff;color:#163e34;gap:14px}
+html:has(.holes-center[open]){overflow:hidden}
+dialog.holes-center:not([open]){display:none}
+dialog.holes-center::backdrop{background:transparent}
+dialog.holes-center{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--kb,0px)) env(safe-area-inset-left,0px);align-items:center;justify-content:center;background:#03292050;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.holes-center .holes-sheet{width:calc(100% - 28px);max-width:358px;max-height:96%;overflow:auto;padding:18px 14px 16px;border:none;border-radius:24px;box-shadow:0 14px 50px #062a2428;background:#fff;color:#163e34;gap:14px}
 .hole-title{display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 5px;font-size:16px;font-weight:600}
 .holes-sheet .hole-title button{width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:#f1f5f3;color:#49645c;font-size:22px;padding:0;font-weight:400}
 .holes-center .holes-sheet .hgrid{gap:6px 4px;border-top:1px solid #e4ece8;padding-top:13px}
@@ -3336,7 +3339,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1010";
+const BUILD = "2026-12-125-1011";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5328,13 +5331,55 @@ function viewHistory(){
 
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
-  return `<div class="sheet-back holes-center" data-act="close-holes"><div class="sheet holes-sheet" role="dialog" aria-modal="true" aria-label="ホール数を選択" data-stop="1"><div class="hole-title">ホール数を選択<button aria-label="閉じる" data-act="close-holes">×</button></div><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
-function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
-  e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
+  return `<dialog class="sheet-back holes-center" data-act="close-holes" aria-label="ホール数を選択"><div class="sheet holes-sheet" data-stop="1"><div class="hole-title">ホール数を選択<button aria-label="閉じる" data-act="close-holes">×</button></div><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></dialog>`; }
+function openHoles(){
+  document.activeElement?.blur();
+  document.body.insertAdjacentHTML("beforeend",holesSheet());
+  const box=document.body.lastElementChild;
+  box.onclose=()=>box.remove();
+  box.showModal();
+}
+function setHoles(n){
+  $(".holes-center[open]").close();
+  const e=state.courseEdit; if(!e || e.holes.length===n) return;
+  const top=window.scrollY;
+  e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
+  e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); render();
+  window.scrollTo(0,top);
+}
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
 /* ----- コース ----- */
 function yardTotal(e,key){
   return e.holes.every(h=>h[key]>0)?sum(e.holes,h=>h[key]):"—";
+}
+// パーの選択ではフォームを作り直さず、入力位置を保つ。
+function changePar(i,p){
+  const holes=state.courseEdit.holes;
+  holes.forEach((h,j)=>{
+    if(i!=null && i!==j) return;
+    h.par=p;
+    if(h._n) h._n.p=false;
+  });
+  document.querySelectorAll('.pars [data-act="setpar"]').forEach(btn=>{
+    if(i!=null && i!==+btn.dataset.i) return;
+    btn.setAttribute("aria-pressed",String(+btn.dataset.p===p));
+    btn.closest(".par-cell").classList.remove("need");
+  });
+  const total=sum(holes,h=>h.par);
+  document.querySelectorAll("[data-par-total]").forEach(el=>el.textContent=total);
+  if(!holes.some(h=>needP(h)||h._n?.y.some(Boolean))) $(".need-legend")?.remove();
+}
+let courseListTop=0;
+function showCourseEditor(){
+  courseListTop=window.scrollY;
+  render();
+  window.scrollTo(0,0);
+}
+function showCourseList(){
+  state.courseEdit=null;
+  render();
+  window.scrollTo(0,courseListTop);
+  courseListTop=0;
 }
 function viewCourses(){
   const e = state.courseEdit;
@@ -5433,7 +5478,7 @@ function viewCourses(){
       </div></div>
       ${e.np>1?`<p class="ocr-note">「${esc(e.gn[0])}」のヤードを表示しています。他の列もそのまま保存されます。</p>`:""}
       <div class="hole-panel cols-${keys.length}" style="--yards:${keys.length}">
-      <div class="par-actions"><span class="muted" style="font-size:13px">合計パー <b class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
+      <div class="par-actions"><span class="muted" style="font-size:13px">合計パー <b data-par-total class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
         <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
       ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、うまく読めなかったところです。スコアカードを見て確かめてください。合っていればそのまま保存できます。</p>`:""}
       <div class="par-grid">
@@ -5441,11 +5486,10 @@ function viewCourses(){
         ${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}<small>H</small></div>
           <div class="pars" role="group" aria-label="${i+1}Hのパー">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
           ${keys.map((key,k)=>`<input type="number" inputmode="numeric" class="${needY(h,k)?"need":""}" ${k?`data-ydk="${i},${k}"`:`id="yd-${i}" data-yd="${i}"`} value="${h[key]??""}" placeholder="任意" aria-label="${i+1}番ホールのヤード（任意）">`).join("")}</div>`).join("")}
-        <div class="yard-line yard-totals"><span>計</span><span>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
+        <div class="yard-line yard-totals"><span>計</span><span data-par-total>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
       </div></div>
       <div class="err" id="c-err"></div>
       <div class="navrow"><button class="btn" data-act="cancel-course">キャンセル</button><button class="btn primary" data-act="save-course">コースを保存</button></div>
-      ${state.holesSheet?holesSheet():""}
     </div>`;
   }
   const mine = myCourses();
@@ -6113,8 +6157,8 @@ document.addEventListener("click", async ev => {
       state.mates=v; LS.set("sc.mates",v); render(); break; }
     case "mate-clear": { const v=matesList(); v[+b.dataset.i]=""; state.mates=v; LS.set("sc.mates",v); render(); break; }
     // 同伴者の打数: 枠をタップすると大きな数字キーが出る。押すと次の人へ（最後の人で閉じる）
-    case "open-holes": state.holesSheet=true; render(); break;
-    case "close-holes": state.holesSheet=false; render(); break;
+    case "open-holes": openHoles(); break;
+    case "close-holes": b.closest("dialog").close(); break;
     case "set-holes": setHoles(+b.dataset.n); break;
     case "set-g": { const ni=+b.dataset.g; if((h.gi||0)===ni) break; d.holes.forEach(x=>{ if(x.ys){ x.gi=ni; x.yards=x.ys[ni]||null; } }); saveDraft(); render(); toast(`全ホールを${d.gn[ni]}のヤードにしました`); break; }
     case "open-clubs": state.clubScroll=$(".fields-sheet")?.scrollTop||0; state.clubBack=state.sheet; state.clubEdit=myClubs(); state.sheet="clubs"; render(); break;
@@ -6187,13 +6231,13 @@ document.addEventListener("click", async ev => {
       const r=state.rounds.find(x=>x.id===b.dataset.id); if(!r) return;
       openEdit(r,false); break;
     }
-    case "new-course": state.courseEdit=newCourse(); render(); break;
+    case "new-course": state.courseEdit=newCourse(); showCourseEditor(); break;
     case "edit-course": { if(b.dataset.id.startsWith("preset:")){ const pc=PRESET_COURSES.find(x=>"preset:"+x.key===b.dataset.id); if(!pc) break;
-        state.courseEdit={ id:uid(), name:pc.name, presetKey:pc.key, presetId:b.dataset.id, isNew:false, fromPreset:true, pref:pc.pref, area:pc.area, two:pc.holes.some(x=>x.yards2), np:(courseGreens({holes:pc.holes})||[1]).length, gn:gnFull(pc.holes[0].gn), holes:pc.holes.map(x=>({...x})) }; render(); window.scrollTo({top:0}); break; }
-      const c=state.courses.find(x=>x.id===b.dataset.id); const g=courseGreens(c); state.courseEdit={...JSON.parse(JSON.stringify(c)), isNew:false, two:!!g, np:g?g.length:1, gn:gnFull(g), pref:cPref(c), area:cArea(c)}; render(); break; }
-    case "cancel-course": state.courseEdit=null; render(); break;
-    case "allpar": state.courseEdit.holes.forEach(x=>x.par=+b.dataset.p); render(); break;
-    case "setpar": { const hh=state.courseEdit.holes[+b.dataset.i]; hh.par=+b.dataset.p; if(hh._n) hh._n.p=false; render(); break; }
+        state.courseEdit={ id:uid(), name:pc.name, presetKey:pc.key, presetId:b.dataset.id, isNew:false, fromPreset:true, pref:pc.pref, area:pc.area, two:pc.holes.some(x=>x.yards2), np:(courseGreens({holes:pc.holes})||[1]).length, gn:gnFull(pc.holes[0].gn), holes:pc.holes.map(x=>({...x})) }; showCourseEditor(); break; }
+      const c=state.courses.find(x=>x.id===b.dataset.id); const g=courseGreens(c); state.courseEdit={...JSON.parse(JSON.stringify(c)), isNew:false, two:!!g, np:g?g.length:1, gn:gnFull(g), pref:cPref(c), area:cArea(c)}; showCourseEditor(); break; }
+    case "cancel-course": showCourseList(); break;
+    case "allpar": changePar(null,+b.dataset.p); break;
+    case "setpar": changePar(+b.dataset.i,+b.dataset.p); break;
     case "save-course": {
       const e=state.courseEdit;
       if(!e.name.trim()){ const nm=$("#c-name");nm.setAttribute("aria-invalid","true");$("#sc-name-error").hidden=false;nm.focus();nm.scrollIntoView({block:"center"});return; }
@@ -6213,7 +6257,7 @@ document.addEventListener("click", async ev => {
       if(e.pref) c.holes[0].pref=e.pref; if(e.area) c.holes[0].area=e.area;
       try{
         store.saveCourse(c,e.presetId);
-        state.courseEdit=null; toast("コースを保存しました"); render();
+        toast("コースを保存しました"); showCourseList();
       }catch(err){ writeErr(err); }
       break;
     }
