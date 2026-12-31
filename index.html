@@ -3140,6 +3140,53 @@ body[data-tab=stats] #main .sec:before{content:"";height:15px;border-radius:2px;
 .course-form .course-info .fnh b{font-size:18px;color:inherit}
 .course-form .course-info .fnh:active{background:#c8e9d7}
 @media(max-width:350px){.course-form .course-info{gap:8px;padding:11px}.course-form .course-info .fnh{padding:0 9px}}
+/* コース登録 */
+.course-form{container-type:inline-size}
+.course-form .course-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#10493c;color:white;display:block;height:auto;padding:0;margin:4px 0 0}
+.course-banner .art{position:absolute;right:0;top:0;height:100%;width:auto;max-width:none;pointer-events:none;z-index:-2}
+.course-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#042d2977 0%,#042d2955 35%,transparent 72%),linear-gradient(174deg,transparent 30%,#002f2706 40%,#012b253c 62%,#022c2660 100%)}
+.course-form .course-banner h2{height:88px;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:clamp(17px,5.3vw,21px);text-shadow:0 1px 5px #062f3280}
+.course-form .course-info{padding:3px 16px 16px;gap:18px;grid-template-columns:minmax(0,1fr) 87px}
+.course-form .course-info .field{margin:0;gap:4px;min-width:0}
+.course-form .course-info label{color:white;font-size:12px;line-height:1.2;padding:0;text-shadow:0 1px 4px #08332377}
+.course-form .course-info #c-name,.course-form .course-info .fnh{height:40px;min-height:40px;color:white;font-size:16px;font-weight:600;line-height:normal}
+.course-form .course-info #c-name{background:transparent;border:none;border-bottom:1px solid #ffffff88;border-radius:0;padding:0}
+.course-form .course-info #c-name::placeholder{font-size:16px;color:white;font-weight:400}
+.course-form .course-info .fnh{background:#06362e59;border:1px solid #ffffff66;padding:0 10px 0 13px;border-radius:12px}
+.course-form .course-info .fnh b{font-size:16px;font-weight:600}
+.course-form .course-info .fnh small{font-size:14px;margin-left:1px}
+.course-form .course-info .fnh svg{color:#bfe8cc}
+.course-form .course-info #c-name:focus,.course-form .course-info .fnh:focus-visible{outline:2px solid #c6f1da;outline-offset:2px}
+.course-form .course-info #sc-name-error{color:#ffe3aa}
+.course-form .course-info #c-name[aria-invalid=true]{border-color:#ffe3aa}
+.course-form .hole-panel{padding:0;margin:0}
+.course-form .par-actions{min-height:62px;margin:0;gap:3px}
+.course-form .par-actions .btn{font-size:12px;min-height:34px;height:34px;border-radius:18px;padding:0 8px}
+.course-form .par-cell,.course-form .yard-line{grid-template-columns:18% 54% 28%;gap:0;background-image:linear-gradient(#cfdfd8,#cfdfd8),linear-gradient(#cfdfd8,#cfdfd8);background-position:18% center,72% center;background-size:1px 100%;background-repeat:no-repeat;border-radius:0}
+.course-form .yard-head{min-height:32px;font-size:12px;letter-spacing:.06em;background-color:var(--paper,#fff)}
+.course-form .yard-head span:first-child{font-size:11px;letter-spacing:.1em}
+.course-form .par-cell{min-height:59px}
+.course-form .par-cell .pars{margin:0 clamp(7px,2.7vw,12px);border-radius:14px;padding:3px}
+.course-form .par-cell .pars button{height:36px;font-size:16px;border-radius:10px}
+.course-form .par-cell .h{font-size:17px;color:#173d35}
+.course-form .par-cell .h small{font-size:12px;opacity:.78;margin-left:2px}
+.course-form .par-cell input[type=number]{width:86%;justify-self:center;background:transparent;border:0}
+.course-form .par-cell input:focus{background:#edf6f1}
+.course-form .holes-center{align-items:center;justify-content:center;background:#03292050;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.holes-center .holes-sheet{width:calc(100% - 28px);max-width:358px;max-height:94dvh;overflow:auto;padding:18px 14px 16px;border:none;border-radius:24px;box-shadow:0 14px 50px #062a2428;background:#fff;color:#163e34;gap:14px}
+.hole-title{display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 5px;font-size:16px;font-weight:600}
+.holes-sheet .hole-title button{width:34px;height:34px;min-height:0;border-radius:50%;border:0;background:#f1f5f3;color:#49645c;font-size:22px;padding:0;font-weight:400}
+.holes-center .holes-sheet .hgrid{gap:6px 4px;border-top:1px solid #e4ece8;padding-top:13px}
+.holes-center .holes-sheet .hgrid button{height:48px;border:0;background:transparent;font-size:18px;color:#163e34;border-radius:15px}
+.holes-center .holes-sheet .hgrid button[aria-pressed=true]{background:#0b6049;color:#fff}
+@container(max-width:320px){.course-banner:after{background:linear-gradient(95deg,#042d29aa 0%,#042d2999 42%,transparent 67%),linear-gradient(174deg,transparent 30%,#002f2706 40%,#012b253c 62%,#022c2660 100%)}.course-form .course-info{gap:10px}.course-form .par-actions .btn{padding-inline:5px}.course-form .par-cell .pars{margin-inline:6px}}
+@media(max-width:350px){.holes-center .holes-sheet{padding-inline:9px}.holes-center .holes-sheet .hgrid{gap:5px 1px}}
+body[data-tab=courses]:has(.course-form){background:#fff}
+.course-form .course-info .fnh small{color:inherit;opacity:.9}
+.course-form .course-info label{font-weight:600}
+.course-form .course-banner h2{letter-spacing:.025em}
+.course-form .par-cell .pars{background:#edf3ef}
+
 </style>
 
 </head>
@@ -3292,7 +3339,7 @@ const state = {
 
 if(state.draft && state.draft.cur>=0 && state.draft.cur<state.draft.holes.length) state.hole=state.draft.cur;
 /* ---------- 自動アップデート: 新しい版が公開されていたら読み直す ---------- */
-const BUILD = "2026-12-125-1007";
+const BUILD = "2026-12-125-1008";
 async function checkUpdate(){
   try{
     const res = await fetch(location.pathname + "?check=" + Date.now(), { cache:"no-store" });
@@ -5616,7 +5663,7 @@ function viewHistory(){
 
 /* ホール数: 押すと 6列×3行（1〜18）の数字が出て、タップで選ぶ。減らしても、増やし直すと元の数字が戻る */
 function holesSheet(){ const n=state.courseEdit.holes.length;
-  return `<div class="sheet-back" data-act="close-holes"><div class="sheet holes-sheet" data-stop="1"><p>ホール数</p><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
+  return `<div class="sheet-back holes-center" data-act="close-holes"><div class="sheet holes-sheet" role="dialog" aria-modal="true" aria-label="ホール数を選択" data-stop="1"><div class="hole-title">ホール数を選択<button aria-label="閉じる" data-act="close-holes">×</button></div><div class="hgrid">${Array.from({length:18},(_,i)=>`<button data-act="set-holes" data-n="${i+1}" aria-pressed="${i+1===n}">${i+1}</button>`).join("")}</div></div></div>`; }
 function setHoles(n){ const e=state.courseEdit; if(!e) return; e.all=e.all||[]; e.holes.forEach((h,i)=>{ e.all[i]=h; });
   e.holes=Array.from({length:n},(_,i)=>e.all[i]||(e.all[i]={par:3,yards:null})); state.holesSheet=false; render(); }
 const needP = h => !!(h._n && h._n.p), needY = (h,j) => !!(h._n && h._n.y[j]);
@@ -5629,46 +5676,86 @@ function viewCourses(){
   if(e){
     const keys=["yards"];
     return `<div class="course-form">
-      <div class="sc-hero course-banner">
-        <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
-    <svg class="sc-art" viewBox="0 0 200 90" fill="none" aria-hidden="true">
+      <div class="course-banner">
+      <svg class="art" viewBox="-350 0 550 172" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="scSky" x2=".25" y2="1"><stop stop-color="#124b4b"/><stop offset=".36" stop-color="#4c9886"/><stop offset=".61" stop-color="#f7d793"/></linearGradient>
-        <linearGradient id="scLawn" x2=".2" y2="1"><stop stop-color="#d1ed75"/><stop offset="1" stop-color="#3ab586"/></linearGradient>
-        <linearGradient id="scFlag"><stop stop-color="#ffac39"/><stop offset=".52" stop-color="#ff691f"/><stop offset="1" stop-color="#ffc657"/></linearGradient>
-        <radialGradient id="scBall" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#f8fffa"/><stop offset="1" stop-color="#9ecac4"/></radialGradient>
-        <clipPath id="scGreen"><path d="M58 77Q77 56 120 53T198 59Q222 66 179 78T58 77"/></clipPath>
-        <path id="scPine" d="M0 0l-3 8 1.6-.5L-5 14l2.6-1L-7 21h6v4h2v-4h6l-4.6-8L5 14 1.4 7.5 3 8Z"/>
-      </defs>
-      <path fill="url(#scSky)" d="M0 0h200v90H0z"/>
-      <circle cx="115" cy="31" r="15" fill="#ffe4a1"/>
-      <path d="M54 30h51l-22-2zm49 5h31l-23-1zm64-9h43l-19-2z" fill="#fff3cf" opacity=".75"/>
-      <path d="M0 48L62 22l38 16 25-7 21 7 34-15 20 9v37H0" fill="#438376"/>
-      <path d="M0 56L72 31l43 16 23-6 15 3 47-15v39H0" fill="#206255"/>
-      <g fill="#103f3b">
-        <use href="#scPine" transform="translate(181 32) scale(.82)"/><use href="#scPine" x="192" y="23"/><use href="#scPine" transform="translate(172 39) scale(.5)"/>
-        <use href="#scPine" x="80" y="30"/><use href="#scPine" transform="translate(91 39) scale(.64)"/>
-        <path d="M0 44Q120 64 200 41v49H0"/>
-      </g>
-      <path d="M0 77Q80 44 140 49T200 47V90H0" fill="#258c5d"/>
-      <path d="M56 66Q87 51 118 51Q85 57 80 68T129 85H0Z" fill="#76bc57"/>
-      <path d="M72 64q14-9 31-8l-16 5q-24 13-15 3" fill="#ffe5ae"/>
-      <g clip-path="url(#scGreen)">
-        <path d="M48 49h160v41H48z" fill="url(#scLawn)"/>
-        <path d="M118 50 40 87h29l59-37h10L99 87h32l16-37h9l5 37h32l-28-37h10l46 33V50" fill="#166a4b" opacity=".16"/>
-      </g>
-      <path d="m148 64 36 11 3-1-37-10z" fill="#196956" opacity=".55"/>
-      <ellipse cx="148" cy="64" rx="5" ry="1.7" fill="#124739"/>
-      <path d="M148 64V9" stroke="#fffcec" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M148 62V46" stroke="#123d36" stroke-width="2.2"/>
-      <path d="M149 10c13-6 21 8 34 3-9 12-21 5-34 15Z" fill="url(#scFlag)"/>
-      <path d="M149 10c13-6 21 8 34 3" stroke="#ffd780" stroke-width="1.2"/>
-      <ellipse cx="126" cy="70" rx="7" ry="1.6" fill="#12543a" opacity=".5"/>
-      <circle cx="123" cy="66" r="4.8" fill="url(#scBall)"/>
-      <path d="M0 82Q48 63 112 80T200 70V90H0" fill="#0c5944"/>
+        <linearGradient id="sc1Flag"><stop stop-color="#ffac39"/><stop offset=".52" stop-color="#ff691f"/><stop offset="1" stop-color="#ffc657"/></linearGradient>
+        <radialGradient id="sc1Ball" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#f8fffa"/><stop offset="1" stop-color="#9ecac4"/></radialGradient>
+        <path id="fir" d="M0 -30L-2 -23 -1 -23 -4 -18 -2 -19 -5 -14 -3 -14 -7 -8 -4 -9 -8 -4 -1 -5 -1 0H1V-5L7 -4 4 -9 6 -8 3 -14 5 -13 2 -19 4 -18 1 -24 2 -23Z"/>
+<linearGradient id="horizon" x2="0" y2="1"><stop stop-color="#134858"/><stop offset=".47" stop-color="#599a98"/><stop offset=".85" stop-color="#f7b677"/><stop offset="1" stop-color="#ffdb82"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fffcc4"/><stop offset=".28" stop-color="#ffcf7e" stop-opacity=".96"/><stop offset="1" stop-color="#ff9c72" stop-opacity="0"/></radialGradient>
+<linearGradient id="fair" x2="0" y2="1"><stop stop-color="#abce5d"/><stop offset=".36" stop-color="#50a85d"/><stop offset="1" stop-color="#0c543e"/></linearGradient>
+<radialGradient id="putt" gradientUnits="userSpaceOnUse" cx="108" cy="46" r="165" gradientTransform="translate(0 23) scale(1 .50)"><stop stop-color="#f8ef90"/><stop offset=".16" stop-color="#c6e072"/><stop offset=".35" stop-color="#79bf57"/><stop offset=".56" stop-color="#42944f"/><stop offset=".8" stop-color="#25794e"/><stop offset="1" stop-color="#176046"/></radialGradient>
+<path id="oval" d="M-48 111C-23 76 67 50 134 51.5Q182 52 215 63V151C111 184 -84 164 -48 111Z"/>
+<clipPath id="puttClip"><use href="#oval"/></clipPath>
+</defs>
+<path fill="url(#horizon)" d="M-350 0H200V52H-350Z"/>
+<ellipse cx="111" cy="33" rx="83" ry="50" fill="url(#glow)"/>
+<path fill="#ffe6ba" opacity=".55" d="M39 22L69 20L76 21L91 22ZM117 16L140 14L159 16ZM-82 20L-13 18L17 20Z"/>
+<circle cx="111" cy="33" r="12.8" fill="#fff6c8"/>
+<path d="M-350 12L-130 20L-96 16L-55 34L2 20L24 26L53 16L68 22L74 21L100 35L126 28L134 29L174 18L204 22V61H-350Z" fill="#49817c"/>
+<path d="M46 19L53 16L68 22L74 21L100 35L74 24L67 25L58 19L55 21Z" fill="#ffda94" opacity=".58"/>
+<path d="M-350 37L-153 28L-88 40L-43 25L15 36L32 31Q63 26 94 41L120 38L154 28L170 32L200 26V59H-350Z" fill="#265f59"/>
+<path d="M12 51Q58 40 98 43T208 33V64H12Z" fill="#427562"/>
+<g fill="#204f40"><use href="#fir" transform="translate(4.0 49.2) scale(0.18 0.20)"/><use href="#fir" transform="translate(6.0 49.5) scale(0.25 0.31)"/><use href="#fir" transform="translate(9.2 50.3) scale(0.11 0.13)"/><use href="#fir" transform="translate(10.5 51.0) scale(0.19 0.20)"/><use href="#fir" transform="translate(12.6 48.9) scale(0.38 0.38)"/><use href="#fir" transform="translate(16.4 49.5) scale(0.19 0.17)"/><use href="#fir" transform="translate(18.2 50.0) scale(0.29 0.28)"/><use href="#fir" transform="translate(21.1 50.0) scale(0.15 0.15)"/><use href="#fir" transform="translate(22.6 47.1) scale(0.24 0.22)"/><use href="#fir" transform="translate(24.8 49.9) scale(0.30 0.27)"/><use href="#fir" transform="translate(27.6 50.7) scale(0.31 0.34)"/><use href="#fir" transform="translate(31.1 48.8) scale(0.41 0.37)"/><use href="#fir" transform="translate(34.8 47.4) scale(0.32 0.39)"/><use href="#fir" transform="translate(38.8 50.9) scale(0.18 0.19)"/><use href="#fir" transform="translate(40.8 48.2) scale(0.30 0.32)"/><use href="#fir" transform="translate(44.0 48.4) scale(0.24 0.24)"/><use href="#fir" transform="translate(46.5 50.6) scale(0.31 0.30)"/><use href="#fir" transform="translate(49.6 50.4) scale(0.46 0.41)"/></g><g fill="#295444"><use href="#fir" transform="translate(149.0 46.7) scale(0.39 0.40)"/><use href="#fir" transform="translate(153.1 48.3) scale(0.27 0.25)"/><use href="#fir" transform="translate(155.7 45.6) scale(0.42 0.43)"/><use href="#fir" transform="translate(160.1 46.0) scale(0.34 0.30)"/><use href="#fir" transform="translate(163.1 45.2) scale(0.62 0.57)"/><use href="#fir" transform="translate(168.9 46.5) scale(0.36 0.41)"/><use href="#fir" transform="translate(173.1 46.8) scale(0.45 0.44)"/><use href="#fir" transform="translate(177.6 45.5) scale(0.46 0.44)"/><use href="#fir" transform="translate(182.1 48.9) scale(0.56 0.56)"/><use href="#fir" transform="translate(187.8 45.0) scale(0.15 0.19)"/><use href="#fir" transform="translate(189.8 46.2) scale(0.50 0.55)"/></g><g fill="#103f39"><use href="#fir" transform="translate(-190.0 52.8) scale(0.74 0.88)"/><use href="#fir" transform="translate(-181.0 52.2) scale(0.81 0.77)"/><use href="#fir" transform="translate(-173.2 52.2) scale(0.91 0.89)"/><use href="#fir" transform="translate(-164.0 54.5) scale(0.78 0.70)"/><use href="#fir" transform="translate(-156.9 53.6) scale(1.15 1.06)"/><use href="#fir" transform="translate(-146.1 55.9) scale(0.71 0.91)"/><use href="#fir" transform="translate(-136.8 52.9) scale(0.84 1.02)"/><use href="#fir" transform="translate(-126.4 55.4) scale(0.86 0.77)"/><use href="#fir" transform="translate(-118.6 55.3) scale(0.46 0.59)"/><use href="#fir" transform="translate(-112.5 53.2) scale(1.02 1.05)"/></g><g fill="#0b413e"><use href="#fir" transform="translate(28.0 48.4) scale(0.41 0.45)"/><use href="#fir" transform="translate(32.6 48.3) scale(0.36 0.39)"/><use href="#fir" transform="translate(36.6 51.2) scale(0.96 0.91)"/><use href="#fir" transform="translate(45.8 50.1) scale(0.38 0.44)"/><use href="#fir" transform="translate(50.3 48.4) scale(0.34 0.40)"/><use href="#fir" transform="translate(54.4 51.3) scale(0.98 0.91)"/><use href="#fir" transform="translate(63.7 48.8) scale(0.73 0.83)"/><use href="#fir" transform="translate(72.2 50.9) scale(0.77 0.71)"/></g><g fill="#103f38"><use href="#fir" transform="translate(186.0 47.6) scale(0.39 0.44)"/><use href="#fir" transform="translate(190.5 47.0) scale(0.43 0.45)"/><use href="#fir" transform="translate(195.1 46.8) scale(0.57 0.66)"/><use href="#fir" transform="translate(201.8 47.8) scale(0.44 0.49)"/></g><defs>
+<linearGradient id="rough" x1="0" y1="45" x2="0" y2="106" gradientUnits="userSpaceOnUse">
+<stop stop-color="#32794a"/><stop offset=".35" stop-color="#1a6743"/><stop offset="1" stop-color="#10493c"/></linearGradient>
+<radialGradient id="grass" gradientUnits="userSpaceOnUse" cx="116" cy="49" r="222" gradientTransform="translate(0 28.42) scale(1 .42)">
+<stop stop-color="#cedf72"/><stop offset=".22" stop-color="#9fcd5b"/><stop offset=".5" stop-color="#67b75c"/><stop offset=".8" stop-color="#46995b"/><stop offset="1" stop-color="#317f58"/></radialGradient>
+<path id="slope" d="M-350 110C-167 121 -107 78 -41 66S59 47 113 48S177 50 212 43V186H-350Z"/>
+<clipPath id="sward"><use href="#slope"/></clipPath>
+<linearGradient id="lineShade" x1="0" x2="0" y1="50" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#07563e" stop-opacity=".06"/><stop offset=".6" stop-color="#07563e" stop-opacity=".17"/><stop offset="1" stop-color="#07563e" stop-opacity=".05"/></linearGradient>
+</defs>
+<path fill="url(#rough)" d="M-350 45Q-162 38 -84 53T30 50Q68 46 113 47T200 41V185H-350Z"/>
+<path fill="#104639" d="M-350 46Q-70 36 -14 59 Q-68 73 -350 80Z"/>
+<use href="#slope" fill="url(#grass)"/>
+<g clip-path="url(#sward)" fill="url(#lineShade)">
+<path d="M-350 89L56 48H69L-350 110Z M-350 138L82 48H92L-350 183Z M-302 182L103 48H113L-155 182Z M-58 182L124 48H134L48 182Z M147 48L122 182H206L157 48Z M168 48L260 155V76L179 48Z"/></g>
+<path d="M-196 81C-72 84 12 42 131 48C15 45 -72 86 -196 81" fill="#c5df73" opacity=".72"/>
+<g transform="translate(-28 1)"><path d="M-13 69C-3 59 32 53 59 54 C82 55 60 59 46 60 C29 61 36 66 12 68 C-4 69 -20 74 -13 69" fill="#478742"/>
+<path d="M-9 69C3 60 29 55 57 55 C73 55 58 58 43 59 C28 60 31 65 12 66 C1 67 -14 71 -9 69" fill="#c7a361"/>
+<path d="M-9 69C11 61 32 56 60 56 C71 56 54 58 43 59 C28 60 31 65 12 66 C1 67 -14 71 -9 69" fill="#ffe0a3"/>
+</g><path d="M-62 112C-32 75 65 48 134 50Q185 51 216 60V160C104 196 -97 167 -62 112Z" fill="#358747" opacity=".35"/>
+<use href="#oval" fill="url(#putt)" opacity=".97"/>
+<g clip-path="url(#puttClip)" fill="#1a774a" opacity=".135">
+<path d="M-350 89L56 48H69L-350 110Z M-350 138L82 48H92L-350 183Z M-302 182L103 48H113L-155 182Z M-58 182L124 48H134L48 182Z M147 48L122 182H206L157 48Z M168 48L260 155V76L179 48Z"/></g>
+
+<path d="M-350 102C-128 90 -83 104 8 140C69 168 142 166 215 141V186H-350Z" fill="#0f724c" opacity=".14"/>
+<path d="M-350 103C-135 70 -100 142 -7 155S134 192 214 148V184H-350Z" fill="#09523c" opacity=".25"/>
+<defs>
+<linearGradient id="leftLight" x1="-40" y1="67" x2="-17" y2="168" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7eb454"/><stop offset=".45" stop-color="#368b52"/><stop offset="1" stop-color="#115742"/></linearGradient>
+<linearGradient id="ridge" x1="-97" y1="80" x2="-82" y2="142" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5ba353"/><stop offset=".57" stop-color="#246d44"/><stop offset="1" stop-color="#0b493c"/></linearGradient>
+<linearGradient id="bank" x1="-120" x2="-120" y1="58" y2="93" gradientUnits="userSpaceOnUse">
+<stop stop-color="#226449"/><stop offset=".38" stop-color="#418750"/><stop offset="1" stop-color="#83b859"/></linearGradient>
+<linearGradient id="fade" x1="-100" y1="99" x2="-65" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="blend"><path d="M-350 48H100V180H-350Z" fill="url(#fade)"/></mask>
+<path id="approach" d="M-350 92C-185 85 -64 65 37 72C-54 87 -99 138 40 179H-350Z"/>
+<clipPath id="approachClip"><use href="#approach"/></clipPath></defs>
+<g mask="url(#blend)">
+<use href="#approach" fill="url(#leftLight)"/>
+<g clip-path="url(#approachClip)" fill="#0a523c" opacity=".23">
+<path d="M-350 102Q-159 109 36 65Q-163 123 -350 120Z M-350 146Q-168 121 49 64Q-117 124 -350 184Z M-235 190Q-112 129 70 59Q-76 132 -140 190Z M-94 185L86 60L-27 185Z"/>
+</g></g>
+<path fill="url(#bank)" d="M-350 59C-198 82 -152 46 -84 65C-53 74 -40 75 -11 73C-87 87 -175 77 -350 108Z"/>
+<path fill="#174d3b" opacity=".72" d="M-350 48Q-193 37 -98 62C-171 53 -190 86 -350 93Z"/>
+<path fill="url(#ridge)" d="M-350 78C-225 104 -187 60 -71 78C-174 76 -182 147 -350 134Z"/>
+<path fill="#a9cd63" opacity=".24" d="M-260 82Q-155 64 -71 78Q-156 70 -260 87Z"/>
+<linearGradient id="pinShade" gradientUnits="userSpaceOnUse" x1="148" y1="64" x2="174.26" y2="86"><stop stop-color="#123f32" stop-opacity=".78"/><stop offset="1" stop-color="#123f32" stop-opacity=".18"/></linearGradient>
+<path d="M147.3 64.8L173.4 87L175.1 85L148.7 63.2Z" fill="url(#pinShade)"/>
+<ellipse cx="148" cy="64" rx="5" ry="1.7" fill="#124739"/>
+      <path d="M148 64V9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      
+      <path d="M149 10c10-4.5 16 6 26 2.3-7 9-16 4-26 11.5Z" fill="url(#sc1Flag)"/>
+      <path d="M149 10c10-4.5 16 6 26 2.3" stroke="#ffd780" stroke-width="1.2"/>
+      <ellipse cx="124.3" cy="74.5" rx="6.4" ry="3.1" transform="rotate(72.25 124.3 74.5)" fill="#145235" opacity=".38"/>
+<ellipse cx="123" cy="70.4" rx="3.6" ry="1.3" fill="#103f33" opacity=".65"/>
+      <circle cx="123" cy="66" r="4.5" fill="url(#sc1Ball)"/>
+      
     </svg>
-      </div>
-      <div class="panel course-info">
+      <h2>${e.isNew?"コースを登録":"コースを編集"}</h2>
+      <div class="course-info">
         <div class="field">
           <label for="c-name">コース名</label>
           <input id="c-name" value="${esc(e.name)}" placeholder="コース名を入力" aria-describedby="sc-name-error">
@@ -5676,17 +5763,17 @@ function viewCourses(){
         </div>
         <div class="field">
           <label for="c-holes">ホール数</label>
-          <button id="c-holes" class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}H</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="c-holes" class="fnh" data-act="open-holes" aria-label="ホール数 ${e.holes.length}。押すと選べます"><b>${e.holes.length}<small>H</small></b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
+      </div></div>
       ${e.np>1?`<p class="ocr-note">保存すると先頭の「${esc(e.gn[0])}」だけが残り、${e.gn.slice(1,e.np).map(n=>"「"+esc(n)+"」").join("・")}のヤードは削除されます。</p>`:""}
-      </div>
-      <div class="panel hole-panel cols-${keys.length}" style="--yards:${keys.length}">
+      <div class="hole-panel cols-${keys.length}" style="--yards:${keys.length}">
       <div class="par-actions"><span class="muted" style="font-size:13px">合計パー <b class="num" style="font-size:18px;color:var(--fg)">${sum(e.holes,h=>h.par)}</b></span>
         <span style="display:flex;gap:6px"><button class="btn small" data-act="allpar" data-p="3">全部パー3</button><button class="btn small" data-act="allpar" data-p="4">全部パー4</button></span></div>
       ${e.holes.some(h=>needP(h)||(h._n&&h._n.y.some(Boolean)))?`<p class="need-legend"><i></i>赤い枠は、うまく読めなかったところです。スコアカードを見て確かめてください。合っていればそのまま保存できます。</p>`:""}
       <div class="par-grid">
-        <div class="yard-line yard-head"><span>H</span><span>パー</span>${keys.map((_,k)=>`<span data-yt="${k}">ヤード</span>`).join("")}</div>
-        ${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}</div>
+        <div class="yard-line yard-head"><span>HOLE</span><span>パー</span>${keys.map((_,k)=>`<span data-yt="${k}">ヤード</span>`).join("")}</div>
+        ${e.holes.map((h,i)=>`<div class="par-cell ${needP(h)?"need":""}"><div class="h">${i+1}<small>H</small></div>
           <div class="pars" role="group" aria-label="${i+1}Hのパー">${[3,4,5].map(p=>`<button data-act="setpar" data-i="${i}" data-p="${p}" aria-pressed="${h.par===p}">${p}</button>`).join("")}</div>
           ${keys.map((key,k)=>`<input type="number" inputmode="numeric" class="${needY(h,k)?"need":""}" ${k?`data-ydk="${i},${k}"`:`id="yd-${i}" data-yd="${i}"`} value="${h[key]??""}" placeholder="任意" aria-label="${i+1}番ホールのヤード（任意）">`).join("")}</div>`).join("")}
         <div class="yard-line yard-totals"><span>計</span><span>${sum(e.holes,h=>h.par)}</span>${keys.map(key=>`<span data-total="${key}">${yardTotal(e,key)}</span>`).join("")}</div>
